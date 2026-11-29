@@ -9,3 +9,4 @@ export async function createRoom(input) {
 export async function joinRoom(code, displayName) {
   return api('/api/rooms/' + encodeURIComponent(code) + '/join', {method:'POST',body:JSON.stringify({displayName})});
 }
+\nexport async function selectFranchise(code, userId, franchiseId) {\n  return api('/api/rooms/' + encodeURIComponent(code) + '/franchise', {method:'POST',body:JSON.stringify({userId,franchiseId})});\n}\n

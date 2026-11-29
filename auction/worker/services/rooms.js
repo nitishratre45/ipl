@@ -30,7 +30,7 @@ export async function getRoom(db, code) {
   const room = await db.prepare("SELECT r.code,r.name,r.visibility,r.status,COUNT(m.user_id) AS memberCount FROM rooms r LEFT JOIN room_members m ON m.room_code=r.code WHERE r.code=? GROUP BY r.code")
     .bind(code).first();
   if (!room) throw Object.assign(new Error('Room not found'), {status:404});
-  const members = await db.prepare('SELECT display_name AS displayName, franchise_id AS franchiseId FROM room_members WHERE room_code=? ORDER BY joined_at')
+  const members = await db.prepare('SELECT user_id AS userId, display_name AS displayName, franchise_id AS franchiseId FROM room_members WHERE room_code=? ORDER BY joined_at')
     .bind(code).all();
   return {...room, members:members.results || []};
 }

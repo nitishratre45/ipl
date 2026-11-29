@@ -1,0 +1,11 @@
+{
+  "season": 2027,
+  "dataStatus": "rules-unverified",
+  "currency": "INR",
+  "roomCapacity": 10,
+  "franchisesPerRoom": 10,
+  "maxSquadSize": null,
+  "salaryCapCrores": null,
+  "basePriceTiers": [],
+  "notes": "Do not use speculative rules as official. Populate cap, squad limits, RTM, overseas limits and base-price tiers only after verifying official 2027 auction regulations."
+}

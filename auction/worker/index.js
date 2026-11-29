@@ -1,5 +1,5 @@
 import { json, errorResponse } from './lib/http.js';
-import { createRoomRecord, getRoom, listPublicRooms, joinRoomRecord } from './services/rooms.js';
+import { createRoomRecord, getRoom, listPublicRooms, joinRoomRecord, selectFranchise } from './services/rooms.js';
 export { AuctionRoom } from './durable-objects/auction-room.js';
 
 export default {
@@ -29,7 +29,7 @@ async function routeApi(request, env, url) {
     const input = await request.json();
     return json(await joinRoomRecord(env.DB, join[1], input.displayName));
   }
-  const get = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})$/);
+  const pick = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})\/franchise$/);\n  if (pick && request.method === 'POST') {\n    const input = await request.json();\n    return json(await selectFranchise(env.DB, pick[1], input.userId, input.franchiseId));\n  }\n  const get = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})$/);
   if (get && request.method === 'GET') return json({room:await getRoom(env.DB,get[1])});
   return errorResponse('Not found',404);
 }

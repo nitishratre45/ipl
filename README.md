@@ -1,30 +1,21 @@
 # IPL 2027 Multiplayer Mini Auction
 
-A modular, room-based IPL auction game. Each room has exactly 10 human-managed franchises and an independent auction state.
-
-## Project status
-This repository contains the initial modular application scaffold. Production multiplayer requires deploying the Cloudflare Worker, provisioning D1, setting secrets, and completing the live WebSocket integration tests.
+A modular room-based IPL auction game. Each room is independent and designed for 10 managers, one per franchise.
 
 ## Structure
-- `auction/`: standalone web application
-- `auction/frontend/`: page modules, styles, and client-side services
-- `auction/worker/`: Cloudflare Worker API and Durable Object auction coordinator
-- `auction/database/`: D1 schema and migrations
-- `auction/data/`: season rules, franchise metadata, and sample player records
-- `auction/docs/`: architecture and deployment notes
+- \`auction/frontend/\`: responsive web UI, player register, room pages and local display-name profile
+- \`auction/worker/\`: Cloudflare Worker API and per-room Durable Object
+- \`auction/database/\`: D1 schema and migrations
+- \`auction/data/\`: IPL 2027 franchise purse/slot snapshot and sourced player data
+- \`auction/docs/\`: architecture, deployment and data-source notes
+
+## Data accuracy
+Franchise purse, squad counts and open slots are from the BCCI/IPL 2027 auction-register advisory. The named player dataset currently contains only the 15 names and base prices explicitly stated by Cricbuzz; it is not the complete 1,220-player register. BCCI's final auction list is expected on 4 December 2026. See \`auction/docs/DATA_SOURCES.md\`.
+
+\`sample-players.json\` is test-only placeholder data and must never be used as the real auction pool.
 
 ## Local development
-1. Install Wrangler: `npm install`
-2. Copy `.dev.vars.example` to `.dev.vars` and fill in local values.
-3. Create a local D1 database or use Wrangler local persistence.
-4. Apply schema: `npm run db:migrate:local`
-5. Start: `npm run dev`
+From \`auction/\`: install dependencies with \`npm install\`, copy \`.dev.vars.example\` to \`.dev.vars\`, apply D1 schema with \`npm run db:migrate:local\`, then run \`npm run dev\`.
 
-## Cloudflare deployment
-See [auction/docs/DEPLOYMENT.md](auction/docs/DEPLOYMENT.md). Do not commit API secrets or service credentials.
-
-## Important data note
-The included player records are clearly marked as sample seed data. Replace them with a verified 2027 auction roster and published rules before enabling public competitive rooms. The app must not present speculative purse, retention, RTM, player availability, or auction-list data as official.
-
-## Room model
-Public and private rooms are separate instances. A room accepts at most 10 users; each user controls one franchise in that room. Bids, purse, squads, timer, and player lot are scoped to that room. Room state is coordinated by a Durable Object so simultaneous bids are serialized and validated server-side.
+## Production status
+This is a development scaffold, not yet a public-ready competitive game. Complete authentication/session protection, private-room authorization, franchise selection, live bid validation, reconnect/event replay and concurrency/load testing before launch. Configure D1 ID and Worker secrets before deployment.

@@ -1,0 +1,11 @@
+import { api } from './api.js';
+export async function listRooms(visibility='public') {
+  const result = await api(`/api/rooms?visibility=${encodeURIComponent(visibility)}`);
+  return result.rooms || [];
+}
+export async function createRoom(input) {
+  return api('/api/rooms', {method:'POST', body:JSON.stringify(input)});
+}
+export async function joinRoom(code) {
+  return api(`/api/rooms/${encodeURIComponent(code)}/join`, {method:'POST',body:'{}'});
+}

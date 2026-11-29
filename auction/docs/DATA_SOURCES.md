@@ -15,3 +15,10 @@ BCCI says the final auction list and player sets are expected on 4 Dec 2026. Rep
 
 ## Price semantics
 `basePrice` is the player's starting bid, not the amount a franchise will pay. Final sale price is created during the game auction and must be stored separately per room.
+
+## Retained franchise squads
+
+The 184 retained/picked player names by franchise are stored in `auction/data/retained-squads-2027.json`, sourced from the BCCI/IPL 2027 retention announcement:
+https://www.iplt20.com/news/article/tata-ipl-2027-player-retentions-announced
+
+The franchise purse and open-slot figures use the later 25 Nov 2026 BCCI auction-register table. This is why MI's purse may differ from the earlier 18 Nov retention announcement; always prefer the latest dated official auction register for purse/slot figures.

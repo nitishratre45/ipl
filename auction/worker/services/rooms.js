@@ -35,10 +35,28 @@ export async function getRoom(db, code) {
   return {...room, members:members.results || []};
 }
 
-export async function selectFranchise(db, code, userId, franchiseId) {\n  const allowed = ['CSK','DC','GT','KKR','LSG','MI','PBKS','RCB','RR','SRH'];\n  const uid = String(userId || '').trim();\n  const fid = String(franchiseId || '').trim().toUpperCase();\n  if (!uid || !allowed.includes(fid)) throw Object.assign(new Error('Choose a valid IPL franchise.'), {status:400});\n  const room = await getRoom(db, code);\n  if (room.status !== 'waiting') throw Object.assign(new Error('Franchise selection is closed because the auction has started.'), {status:409});\n  const member = await db.prepare('SELECT user_id FROM room_members WHERE room_code=? AND user_id=?').bind(code,uid).first();\n  if (!member) throw Object.assign(new Error('Your manager seat was not found. Rejoin this room.'), {status:403});\n  const taken = await db.prepare('SELECT display_name FROM room_members WHERE room_code=? AND franchise_id=? AND user_id<>?').bind(code,fid,uid).first();\n  if (taken) throw Object.assign(new Error('This franchise has already been selected by another manager.'), {status:409});\n  const result = await db.prepare('UPDATE room_members SET franchise_id=? WHERE room_code=? AND user_id=? AND NOT EXISTS (SELECT 1 FROM room_members WHERE room_code=? AND franchise_id=? AND user_id<>?)').bind(fid,code,uid,code,fid,uid).run();\n  if (!result.meta || result.meta.changes !== 1) throw Object.assign(new Error('That franchise is no longer available. Refresh and choose another.'), {status:409});\n  return {ok:true, franchiseId:fid};\n}\n\nexport async function joinRoomRecord(db, code, requestedName) {
+export async function selectFranchise(db, code, userId, franchiseId) {
+  const allowed = ['CSK','DC','GT','KKR','LSG','MI','PBKS','RCB','RR','SRH'];
+  const uid = String(userId || '').trim();
+  const fid = String(franchiseId || '').trim().toUpperCase();
+  if (!uid || !allowed.includes(fid)) throw Object.assign(new Error('Choose a valid IPL franchise.'), {status:400});
+  const room = await getRoom(db, code);
+  if (room.status !== 'waiting') throw Object.assign(new Error('Franchise selection is closed because the auction has started.'), {status:409});
+  const member = await db.prepare('SELECT user_id FROM room_members WHERE room_code=? AND user_id=?').bind(code,uid).first();
+  if (!member) throw Object.assign(new Error('Your manager seat was not found. Rejoin this room.'), {status:403});
+  const taken = await db.prepare('SELECT display_name FROM room_members WHERE room_code=? AND franchise_id=? AND user_id<>?').bind(code,fid,uid).first();
+  if (taken) throw Object.assign(new Error('This franchise has already been selected by another manager.'), {status:409});
+  const result = await db.prepare('UPDATE room_members SET franchise_id=? WHERE room_code=? AND user_id=? AND NOT EXISTS (SELECT 1 FROM room_members WHERE room_code=? AND franchise_id=? AND user_id<>?)').bind(fid,code,uid,code,fid,uid).run();
+  if (!result.meta || result.meta.changes !== 1) throw Object.assign(new Error('That franchise is no longer available. Refresh and choose another.'), {status:409});
+  return {ok:true, franchiseId:fid};
+}
+
+export async function joinRoomRecord(db, code, requestedName) {
   const name = normalizeDisplayName(requestedName);
   const room = await getRoom(db, code);
   if (room.status !== 'waiting') throw Object.assign(new Error('This room has already started'), {status:409});
+  const duplicate = await db.prepare('SELECT user_id FROM room_members WHERE room_code=? AND lower(display_name)=lower(?) LIMIT 1').bind(code,name).first();
+  if (duplicate) throw Object.assign(new Error('This manager name is already in this room. Choose a different name.'), {status:409});
   if (room.memberCount >= 10) throw Object.assign(new Error('Room is full (10/10)'), {status:409});
   const userId = crypto.randomUUID();
   const result = await db.prepare("INSERT INTO room_members (room_code,user_id,display_name,joined_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM room_members WHERE room_code=?) < 10 AND EXISTS (SELECT 1 FROM rooms WHERE code=? AND status='waiting')")

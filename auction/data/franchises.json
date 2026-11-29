@@ -1,12 +1,102 @@
 [
-  {"id":"CSK","name":"Chennai Super Kings"},
-  {"id":"DC","name":"Delhi Capitals"},
-  {"id":"GT","name":"Gujarat Titans"},
-  {"id":"KKR","name":"Kolkata Knight Riders"},
-  {"id":"LSG","name":"Lucknow Super Giants"},
-  {"id":"MI","name":"Mumbai Indians"},
-  {"id":"PBKS","name":"Punjab Kings"},
-  {"id":"RR","name":"Rajasthan Royals"},
-  {"id":"RCB","name":"Royal Challengers Bengaluru"},
-  {"id":"SRH","name":"Sunrisers Hyderabad"}
+  {
+    "id": "CSK",
+    "name": "Chennai Super Kings",
+    "players": 19,
+    "overseasPlayers": 6,
+    "spentCrore": 101.95,
+    "purseCrore": 28.05,
+    "slots": 6,
+    "overseasSlots": 2
+  },
+  {
+    "id": "DC",
+    "name": "Delhi Capitals",
+    "players": 16,
+    "overseasPlayers": 4,
+    "spentCrore": 90.5,
+    "purseCrore": 39.5,
+    "slots": 9,
+    "overseasSlots": 4
+  },
+  {
+    "id": "GT",
+    "name": "Gujarat Titans",
+    "players": 22,
+    "overseasPlayers": 6,
+    "spentCrore": 121.25,
+    "purseCrore": 8.75,
+    "slots": 3,
+    "overseasSlots": 2
+  },
+  {
+    "id": "KKR",
+    "name": "Kolkata Knight Riders",
+    "players": 17,
+    "overseasPlayers": 5,
+    "spentCrore": 88.35,
+    "purseCrore": 41.65,
+    "slots": 8,
+    "overseasSlots": 3
+  },
+  {
+    "id": "LSG",
+    "name": "Lucknow Super Giants",
+    "players": 18,
+    "overseasPlayers": 5,
+    "spentCrore": 82.55,
+    "purseCrore": 47.45,
+    "slots": 7,
+    "overseasSlots": 3
+  },
+  {
+    "id": "MI",
+    "name": "Mumbai Indians",
+    "players": 16,
+    "overseasPlayers": 6,
+    "spentCrore": 99.75,
+    "purseCrore": 30.25,
+    "slots": 9,
+    "overseasSlots": 2
+  },
+  {
+    "id": "PBKS",
+    "name": "Punjab Kings",
+    "players": 19,
+    "overseasPlayers": 6,
+    "spentCrore": 111.4,
+    "purseCrore": 18.6,
+    "slots": 6,
+    "overseasSlots": 2
+  },
+  {
+    "id": "RCB",
+    "name": "Royal Challengers Bengaluru",
+    "players": 20,
+    "overseasPlayers": 7,
+    "spentCrore": 115.85,
+    "purseCrore": 14.15,
+    "slots": 5,
+    "overseasSlots": 1
+  },
+  {
+    "id": "RR",
+    "name": "Rajasthan Royals",
+    "players": 19,
+    "overseasPlayers": 5,
+    "spentCrore": 102.95,
+    "purseCrore": 27.05,
+    "slots": 6,
+    "overseasSlots": 3
+  },
+  {
+    "id": "SRH",
+    "name": "Sunrisers Hyderabad",
+    "players": 18,
+    "overseasPlayers": 5,
+    "spentCrore": 89.85,
+    "purseCrore": 40.15,
+    "slots": 7,
+    "overseasSlots": 3
+  }
 ]

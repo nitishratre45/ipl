@@ -1,57 +1,12 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#071426">
-  <meta name="description" content="Create or join a room and build your IPL franchise in a live multiplayer auction.">
-  <title>IPL Auction 2027</title>
-  <link rel="stylesheet" href="/css/app.css">
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="IPL Auction home"><span class="brand-mark">IPL</span><span>AUCTION <small>2027</small></span></a>
-    <nav><a href="#rooms">Rooms</a><a href="#how">How to play</a></nav>
-    <span class="live-pill"><i></i> MULTIPLAYER</span>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="eyebrow">THE ULTIMATE CRICKET GM EXPERIENCE</div>
-      <h1>Build your <em>dynasty.</em><br>Win the auction.</h1>
-      <p>Join a room of 10 managers. Pick your franchise, outbid rivals and build a championship squad.</p>
-      <div class="hero-actions"><a class="button primary" href="#rooms">Explore rooms <span>↗</span></a><a class="button ghost" href="#how">How it works</a></div>
-      <div class="hero-foot"><span>10 MANAGERS / ROOM</span><span>LIVE BIDDING</span><span>ROOM-BASED LEAGUES</span></div>
-    </section>
-
-    <section id="rooms" class="section">
-      <div class="section-head"><div><div class="eyebrow">FIND YOUR TABLE</div><h2>Auction rooms</h2></div><button id="refresh-rooms" class="button ghost small">↻ Refresh</button></div>
-      <div class="room-toolbar"><div class="tabs"><button class="tab active" data-room-filter="public">Public rooms</button><button class="tab" data-room-filter="private">Private rooms</button></div><button id="create-room" class="button primary small">＋ Create room</button></div>
-      <div id="room-list" class="room-grid"><div class="loading-card">Loading rooms…</div></div>
-      <p class="hint" id="room-note">Every room has 10 seats and its own auction, purse and squad.</p>
-    </section>
-
-    <section id="how" class="section how-section">
-      <div class="eyebrow">YOUR AUCTION. YOUR STRATEGY.</div><h2>One room. Ten rivals.</h2>
-      <div class="steps">
-        <article><b>01</b><h3>Join a room</h3><p>Enter a public room or use a private invite code. Each room holds up to ten managers.</p></article>
-        <article><b>02</b><h3>Pick a franchise</h3><p>Choose one of the ten IPL franchises. Only one manager can own each franchise in a room.</p></article>
-        <article><b>03</b><h3>Build your squad</h3><p>Bid live, track your remaining purse and manage squad composition.</p></article>
-      </div>
-    </section>
-  </main>
-  <footer><span>IPL AUCTION 2027</span><span>Fan-made strategy game · Not affiliated with the IPL or BCCI</span></footer>
-
-  <dialog id="room-dialog">
-    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
-    <div class="eyebrow">CREATE A TABLE</div><h2>Open an auction room</h2>
-    <form id="create-room-form">
-      <label>Room name<input name="name" maxlength="32" placeholder="Saturday Night Auction" required></label>
-      <label>Room visibility<select name="visibility"><option value="public">Public</option><option value="private">Private (invite code)</option></select></label>
-      <label>Room password (optional)<input name="password" type="password" minlength="4" maxlength="32" placeholder="At least 4 characters"></label>
-      <button class="button primary" type="submit">Create room</button>
-      <p class="form-message" id="form-message"></p>
-    </form>
-  </dialog>
-  <script type="module" src="/js/app.js"></script>
-</body></html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071426"><meta name="description" content="Create or join a room and build your IPL franchise in a live multiplayer auction."><title>IPL Auction 2027</title><link rel="stylesheet" href="/css/app.css"></head>
+<body><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<header class="topbar"><a class="brand" href="/" aria-label="IPL Auction home"><span class="brand-mark">IPL</span><span>AUCTION <small>2027</small></span></a><nav><a href="#rooms">Rooms</a><a href="/players.html">Players</a><a href="#how">How to play</a></nav><button id="manager-name" class="button ghost small">Set manager name</button></header>
+<main><section class="hero"><div class="eyebrow">THE ULTIMATE CRICKET GM EXPERIENCE</div><h1>Build your <em>dynasty.</em><br>Win the auction.</h1><p>Join a room of 10 managers. Pick your franchise, outbid rivals and build a championship squad.</p><div class="hero-actions"><a class="button primary" href="#rooms">Explore rooms <span>↗</span></a><a class="button ghost" href="/players.html">View player list</a></div><div class="hero-foot"><span>10 MANAGERS / ROOM</span><span>LIVE BIDDING</span><span>ROOM-BASED LEAGUES</span></div></section>
+<section id="rooms" class="section"><div class="section-head"><div><div class="eyebrow">FIND YOUR TABLE</div><h2>Auction rooms</h2></div><button id="refresh-rooms" class="button ghost small">↻ Refresh</button></div><div class="room-toolbar"><div class="tabs"><button class="tab active" data-room-filter="public">Public rooms</button><button class="tab" data-room-filter="private">Private rooms</button></div><button id="create-room" class="button primary small">＋ Create room</button></div><div id="room-list" class="room-grid"><div class="loading-card">Loading rooms…</div></div><p class="hint" id="room-note">Every room has 10 seats and its own auction, purse and squad.</p></section>
+<section id="how" class="section how-section"><div class="eyebrow">YOUR AUCTION. YOUR STRATEGY.</div><h2>One room. Ten rivals.</h2><div class="steps"><article><b>01</b><h3>Join a room</h3><p>Enter a public room or use a private invite code. Each room holds up to ten managers.</p></article><article><b>02</b><h3>Pick a franchise</h3><p>Choose one of the ten IPL franchises. Only one manager can own each franchise in a room.</p></article><article><b>03</b><h3>Build your squad</h3><p>Bid live, track your remaining purse and manage squad composition.</p></article></div></section></main>
+<footer><span>IPL AUCTION 2027</span><span>Fan-made strategy game · Not affiliated with the IPL or BCCI</span></footer>
+<dialog id="profile-dialog"><form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form><div class="eyebrow">YOUR LOCAL PROFILE</div><h2>Choose a manager name</h2><form id="profile-form"><label>Display name<input id="display-name" name="displayName" maxlength="24" minlength="2" placeholder="Enter your name" required></label><p class="hint">Only your display name is saved in this browser. No email or password is requested.</p><button class="button primary" type="submit">Save name</button><p class="form-message" id="profile-message"></p></form></dialog>
+<dialog id="room-dialog"><form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form><div class="eyebrow">CREATE A TABLE</div><h2>Open an auction room</h2><form id="create-room-form"><label>Room name<input name="name" maxlength="32" placeholder="Saturday Night Auction" required></label><label>Room visibility<select name="visibility"><option value="public">Public</option><option value="private">Private (invite code)</option></select></label><button class="button primary" type="submit">Create room</button><p class="form-message" id="form-message"></p></form></dialog>
+<script type="module" src="/js/app.js"></script></body></html>

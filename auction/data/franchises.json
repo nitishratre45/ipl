@@ -1,0 +1,12 @@
+[
+  {"id":"CSK","name":"Chennai Super Kings"},
+  {"id":"DC","name":"Delhi Capitals"},
+  {"id":"GT","name":"Gujarat Titans"},
+  {"id":"KKR","name":"Kolkata Knight Riders"},
+  {"id":"LSG","name":"Lucknow Super Giants"},
+  {"id":"MI","name":"Mumbai Indians"},
+  {"id":"PBKS","name":"Punjab Kings"},
+  {"id":"RR","name":"Rajasthan Royals"},
+  {"id":"RCB","name":"Royal Challengers Bengaluru"},
+  {"id":"SRH","name":"Sunrisers Hyderabad"}
+]

@@ -131,3 +131,20 @@ footer span:first-child:hover{letter-spacing:.24em}
     animation:none!important;transition:none!important
   }
 }
+
+/* Franchise picker */
+.franchise-panel h2{font-family:'Space Grotesk';font-size:clamp(23px,3vw,32px);letter-spacing:-.045em;margin:12px 0 8px}
+.franchise-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0}
+.franchise-option{min-height:118px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(19,45,69,.95),rgba(8,24,40,.96));color:var(--text);transition:transform .25s var(--ease-out),border-color .25s,box-shadow .25s,background .25s}
+.franchise-option:hover:not(:disabled){transform:translateY(-4px);border-color:rgba(245,189,85,.55);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.franchise-option.selected{border-color:var(--gold);background:linear-gradient(145deg,rgba(93,66,31,.42),rgba(17,39,57,.98));box-shadow:inset 0 0 0 1px rgba(245,189,85,.18),0 0 24px rgba(245,189,85,.08)}
+.franchise-option.taken{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
+.franchise-code{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffdf9b,#e99b37);color:#172333;font-family:'Space Grotesk';font-weight:800;font-size:12px;box-shadow:0 7px 20px rgba(245,189,85,.12)}
+.franchise-name{font-size:11px;font-weight:800;text-align:center;line-height:1.35}
+.franchise-state{font-size:8px;font-weight:800;letter-spacing:.13em;color:var(--green)}
+.franchise-option.taken .franchise-state{color:var(--red)}
+.franchise-option.selected .franchise-state{color:var(--gold2)}
+.franchise-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:17px}
+.franchise-actions .hint{margin:0}
+@media(max-width:850px){.franchise-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.franchise-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.franchise-option{min-height:108px}.franchise-actions{align-items:stretch;flex-direction:column}.franchise-actions .button{width:100%}}

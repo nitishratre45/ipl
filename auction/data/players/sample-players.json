@@ -1,0 +1,9 @@
+{
+  "dataStatus": "sample-only",
+  "season": 2027,
+  "players": [
+    {"id":"sample-player-001","name":"Sample Batter","role":"BAT","nationality":"IND","basePrice":0,"verified":false},
+    {"id":"sample-player-002","name":"Sample All-rounder","role":"AR","nationality":"OVERSEAS","basePrice":0,"verified":false},
+    {"id":"sample-player-003","name":"Sample Bowler","role":"BOWL","nationality":"IND","basePrice":0,"verified":false}
+  ]
+}

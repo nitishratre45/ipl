@@ -59,7 +59,9 @@ async function loadRoom() {
   title.textContent = room.name || 'Auction room';
   codeLabel.textContent = room.code || code;
   status.textContent = (room.status || 'Waiting').toUpperCase() + '  /  ' + Number(room.memberCount || 0) + ' OF 10 MANAGERS';
-  renderManagers(room.members || []);\n  const rosterHint = document.querySelector('#roster-hint');\n  if (rosterHint) rosterHint.textContent = 'Each manager gets one seat. A franchise can only be assigned once in this room.';
+  renderManagers(room.members || []);
+  const rosterHint = document.querySelector('#roster-hint');
+  if (rosterHint) rosterHint.textContent = 'Each manager gets one seat. A franchise can only be assigned once in this room.';
   renderFranchises();
 }
 

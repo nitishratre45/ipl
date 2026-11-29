@@ -59,8 +59,16 @@ export async function joinRoomRecord(db, code, requestedName) {
   if (duplicate) throw Object.assign(new Error('This manager name is already in this room. Choose a different name.'), {status:409});
   if (room.memberCount >= 10) throw Object.assign(new Error('Room is full (10/10)'), {status:409});
   const userId = crypto.randomUUID();
-  const result = await db.prepare("INSERT INTO room_members (room_code,user_id,display_name,joined_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM room_members WHERE room_code=?) < 10 AND EXISTS (SELECT 1 FROM rooms WHERE code=? AND status='waiting')")
-    .bind(code, userId, name, new Date().toISOString(), code, code).run();
+  let result;
+  try {
+    result = await db.prepare("INSERT INTO room_members (room_code,user_id,display_name,joined_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM room_members WHERE room_code=?) < 10 AND EXISTS (SELECT 1 FROM rooms WHERE code=? AND status='waiting')")
+      .bind(code, userId, name, new Date().toISOString(), code, code).run();
+  } catch (error) {
+    if (/unique|constraint/i.test(String(error?.message || error))) {
+      throw Object.assign(new Error('This manager name is already in this room. Choose a different name.'), {status:409});
+    }
+    throw error;
+  }
   if (!result.meta || result.meta.changes !== 1) {
     const latest = await getRoom(db, code);
     if (latest.memberCount >= 10) throw Object.assign(new Error('Room is full (10/10)'), {status:409});

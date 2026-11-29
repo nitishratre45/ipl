@@ -18,7 +18,7 @@ new_sqlite_classes = ["AuctionRoom"]
 [[d1_databases]]
 binding = "DB"
 database_name = "ipl-auction"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "be22b5e8-6ee9-4f78-838b-5bde7c9c2959"
 
 [vars]
 APP_ENV = "production"

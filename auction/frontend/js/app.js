@@ -64,7 +64,8 @@ form.addEventListener('submit', async event => {
   const data = new FormData(form);
   try {
     const room = await createRoom({name:data.get('name'),visibility:data.get('visibility')});
-    await joinRoom(room.code, managerName());
+    const membership = await joinRoom(room.code, managerName());
+    localStorage.setItem('ipl-room-user:' + room.code, membership.userId);
     window.location.href = '/room.html?code=' + encodeURIComponent(room.code);
   } catch(error) { message.textContent = error.message; }
 });
@@ -74,6 +75,7 @@ list.addEventListener('click', async event => {
   if (!requireName()) return;
   try {
     const room = await joinRoom(button.dataset.join, managerName());
+    localStorage.setItem('ipl-room-user:' + room.code, room.userId);
     window.location.href = '/room.html?code=' + encodeURIComponent(room.code);
   } catch(error) { note.textContent = error.message; }
 });

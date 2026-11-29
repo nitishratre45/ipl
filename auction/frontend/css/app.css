@@ -12,3 +12,122 @@ dialog{width:min(440px,calc(100% - 30px));padding:30px;border:1px solid rgba(245
 @media(max-width:900px){.room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar nav{gap:17px}.hero{padding-top:78px}}
 @media(max-width:650px){.topbar{height:66px;padding:0 16px;gap:10px}.topbar nav{gap:12px;font-size:10px}.topbar nav a:nth-child(4){display:none}.brand{font-size:10px}.brand-mark{width:36px;height:36px}.topbar>.button,.topbar>#manager-name{padding:8px 9px;font-size:9px}.hero{padding:68px 0 55px}.hero>p{font-size:14px}.hero-foot{gap:13px;margin-top:42px}.section{padding:43px 0 50px}.room-grid,.steps,.team-grid{grid-template-columns:1fr}.room-toolbar{align-items:stretch;flex-direction:column}.room-toolbar>.button{align-self:flex-start}.player-tools{grid-template-columns:1fr}.section-head{align-items:center}.manager-list{grid-template-columns:1fr}.room-hero{padding:38px 0 25px}footer{padding:20px 18px;flex-direction:column;gap:7px}.squad-list{grid-template-columns:1fr 1fr}.team-stats b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* ── IPL AUCTION 2027 · premium motion layer ───────────────────────── */
+:root{
+  --gold-glow:rgba(245,189,85,.22);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+body{isolation:isolate;overflow-x:hidden}
+body:after{
+  content:"";position:fixed;inset:-30%;z-index:-2;pointer-events:none;
+  background:conic-gradient(from 90deg at 50% 50%,transparent 0 28%,rgba(28,111,130,.075) 38%,transparent 52%,rgba(203,143,57,.055) 68%,transparent 82%);
+  animation:ambient-drift 34s linear infinite;
+}
+::selection{background:rgba(245,189,85,.28);color:#fff}
+a,button,input,select{ -webkit-tap-highlight-color:transparent }
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.topbar{box-shadow:0 8px 34px rgba(0,0,0,.12);transition:background .3s,border-color .3s}
+.brand-mark{position:relative;isolation:isolate;transition:transform .35s var(--ease-out),box-shadow .35s}
+.brand-mark:after{content:"";position:absolute;inset:-4px;border:1px solid rgba(255,220,139,.38);border-radius:16px;opacity:0;transform:scale(.82);transition:.35s}
+.brand:hover .brand-mark{transform:rotate(-7deg) scale(1.06);box-shadow:0 10px 32px var(--gold-glow)}
+.brand:hover .brand-mark:after{opacity:1;transform:scale(1)}
+.topbar nav a{position:relative;padding:9px 0}
+.topbar nav a:after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--gold);transition:right .28s var(--ease-out)}
+.topbar nav a:hover:after{right:0}
+.button{position:relative;isolation:isolate;overflow:hidden;will-change:transform;transition:transform .25s var(--ease-out),box-shadow .25s,border-color .25s,background .25s}
+.button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.24) 48%,transparent 72%);transform:translateX(-130%);transition:transform .65s var(--ease-out)}
+.button:hover:before{transform:translateX(130%)}
+.button.primary:hover{box-shadow:0 13px 34px rgba(233,163,62,.28);transform:translateY(-3px)}
+.button.ghost:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.18)}
+.button:active{transform:translateY(0) scale(.98)}
+.hero{isolation:isolate}
+.hero:after{animation:wordmark-float 8s ease-in-out infinite}
+.hero .eyebrow{animation:fade-up .7s .05s both}
+.hero h1{animation:fade-up .8s .13s both}
+.hero>p{animation:fade-up .8s .22s both}
+.hero-actions{animation:fade-up .8s .3s both}
+.hero-foot{animation:fade-up .8s .4s both}
+.hero h1 em,.page-title em{text-shadow:0 0 38px rgba(245,189,85,.16)}
+.ambient{animation:ambient-pulse 12s ease-in-out infinite alternate}
+.ambient-two{animation-delay:-5s}
+.section{animation:fade-up .7s both}
+.section:nth-of-type(2){animation-delay:.08s}
+.section:nth-of-type(3){animation-delay:.14s}
+.room-card,.steps article,.team-card,.room-panel{
+  position:relative;isolation:isolate;overflow:hidden;
+  transition:transform .32s var(--ease-out),border-color .32s,box-shadow .32s,background .32s;
+}
+.room-card:before,.steps article:before,.team-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 0 0,rgba(245,189,85,.13),transparent 58%);
+  transition:opacity .35s;
+}
+.room-card:hover,.steps article:hover,.team-card:hover{
+  transform:translateY(-5px);border-color:rgba(245,189,85,.38);
+  box-shadow:0 20px 48px rgba(0,0,0,.24),0 0 0 1px rgba(245,189,85,.035);
+}
+.room-card:hover:before,.steps article:hover:before,.team-card:hover:before{opacity:1}
+.room-card{animation:card-enter .55s var(--ease-out) both}
+.room-card:nth-child(2){animation-delay:.06s}.room-card:nth-child(3){animation-delay:.12s}
+.room-card:nth-child(4){animation-delay:.18s}.room-card:nth-child(5){animation-delay:.24s}
+.room-card:nth-child(6){animation-delay:.30s}
+.status:before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(117,223,168,.55);animation:live-pulse 2s infinite}
+.seats span{position:relative;overflow:hidden}
+.seats span:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transform:translateX(-100%);animation:progress-shine 3.5s ease-in-out infinite}
+.tab{transition:color .2s,background .2s,transform .2s}
+.tab:hover{color:#fff;transform:translateY(-1px)}
+.steps article{min-height:170px}
+.steps article b{letter-spacing:.1em}
+.steps article h3{transition:color .25s}
+.steps article:hover h3{color:var(--gold2)}
+input,select{transition:border-color .2s,box-shadow .2s,background .2s}
+input:hover,select:hover{border-color:rgba(173,204,232,.3)}
+.player-table tbody tr{transition:background .2s,transform .2s}
+.player-table tbody tr:hover{transform:translateX(3px)}
+.player-table tbody tr:hover td{background:rgba(245,189,85,.045);color:#fff}
+.player-table tbody tr td:first-child{transition:color .2s}
+.player-table tbody tr:hover td:first-child{color:var(--gold2)}
+.team-card{animation:card-enter .55s var(--ease-out) both}
+.team-card[open] .team-head{color:var(--gold2)}
+.team-card[open] .squad-list{animation:fade-up .3s var(--ease-out) both}
+.manager-item{transition:transform .22s,border-color .22s,background .22s}
+.manager-item:hover{transform:translateY(-2px);border-color:rgba(85,214,208,.3);background:rgba(85,214,208,.045)}
+.room-panel{box-shadow:0 24px 65px rgba(0,0,0,.16)}
+.room-code{box-shadow:inset 0 0 0 1px rgba(245,189,85,.12);animation:code-glow 3s ease-in-out infinite}
+dialog{animation:dialog-in .3s var(--ease-out) both}
+dialog[open]::backdrop{animation:backdrop-in .25s ease both}
+.dialog-close button{transition:transform .2s,color .2s}
+.dialog-close button:hover{transform:rotate(90deg);color:var(--gold2)}
+.loading-card{min-height:150px;position:relative;overflow:hidden}
+.loading-card:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:skeleton-sweep 1.8s ease-in-out infinite}
+footer span:first-child{transition:letter-spacing .25s}
+footer span:first-child:hover{letter-spacing:.24em}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(117,223,168,.2);border-radius:999px;background:rgba(117,223,168,.06);color:var(--green);font-size:9px;font-weight:800;letter-spacing:.12em}
+.live-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);animation:live-pulse 2s infinite}
+@keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes card-enter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ambient-drift{to{transform:rotate(360deg)}}
+@keyframes ambient-pulse{from{transform:translate3d(0,0,0) scale(.92);opacity:.07}to{transform:translate3d(28px,-18px,0) scale(1.08);opacity:.14}}
+@keyframes wordmark-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(12px) rotate(1deg)}}
+@keyframes live-pulse{0%{box-shadow:0 0 0 0 rgba(117,223,168,.48)}70%{box-shadow:0 0 0 7px rgba(117,223,168,0)}100%{box-shadow:0 0 0 0 rgba(117,223,168,0)}}
+@keyframes progress-shine{0%,45%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+@keyframes skeleton-sweep{to{transform:translateX(100%)}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes code-glow{0%,100%{box-shadow:0 0 0 rgba(245,189,85,0)}50%{box-shadow:0 0 22px rgba(245,189,85,.10)}}
+@media(max-width:650px){
+  .hero:after{right:-7%;top:34px;font-size:clamp(150px,48vw,240px);opacity:.7}
+  .room-card:hover,.steps article:hover,.team-card:hover{transform:translateY(-2px)}
+  .button:hover{transform:none}
+  .topbar nav a:after{display:none}
+  .player-table tbody tr:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  body:after,.ambient,.hero:after,.hero .eyebrow,.hero h1,.hero>p,.hero-actions,.hero-foot,
+  .section,.room-card,.steps article,.team-card,.status:before,.seats span:after,
+  .loading-card:after,.room-code,.live-pill:before,dialog,dialog[open]::backdrop{
+    animation:none!important;transition:none!important
+  }
+}

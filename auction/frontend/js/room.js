@@ -25,7 +25,8 @@ function renderManagers(members=[]) {
   }
   list.innerHTML = members.map((member,index) => {
     const mine = userId ? member.userId === userId : getDisplayName() && member.displayName === getDisplayName();
-    return '<div class="manager-item"><strong>' + String(index+1).padStart(2,'0') + ' · ' + esc(member.displayName || 'Manager') + (mine ? ' <span>(You)</span>' : '') + '</strong><span>' + esc(franchises.find(f => f.id === member.franchiseId)?.name || member.franchiseId || 'Choose franchise') + '</span></div>';
+    const franchise = franchises.find(f => f.id === member.franchiseId);
+    return '<article class="manager-item ' + (mine ? 'is-you' : '') + '"><div class="manager-avatar">' + esc((member.displayName || 'M').trim().charAt(0).toUpperCase()) + '</div><div class="manager-details"><div class="manager-name-line"><span class="manager-number">' + String(index+1).padStart(2,'0') + '</span><strong>' + esc(member.displayName || 'Manager') + '</strong>' + (mine ? '<span class="you-tag">YOU</span>' : '') + '</div><span class="manager-franchise">' + esc(franchise?.name || (member.franchiseId || 'Franchise not selected')) + '</span></div><span class="manager-seat-state">' + (member.franchiseId ? 'TEAM PICKED' : 'PENDING') + '</span></article>';
   }).join('');
 }
 
@@ -57,8 +58,8 @@ async function loadRoom() {
   roomData = room;
   title.textContent = room.name || 'Auction room';
   codeLabel.textContent = room.code || code;
-  status.textContent = (room.status || 'Waiting') + ' · ' + Number(room.memberCount || 0) + '/10 managers';
-  renderManagers(room.members || []);
+  status.textContent = (room.status || 'Waiting').toUpperCase() + '  /  ' + Number(room.memberCount || 0) + ' OF 10 MANAGERS';
+  renderManagers(room.members || []);\n  const rosterHint = document.querySelector('#roster-hint');\n  if (rosterHint) rosterHint.textContent = 'Each manager gets one seat. A franchise can only be assigned once in this room.';
   renderFranchises();
 }
 

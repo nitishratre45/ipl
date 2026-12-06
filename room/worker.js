@@ -212,15 +212,20 @@ export default {async fetch(request,env){
     if(!state.current_member_id)return fail("No bids placed on this player.");
     const buyer=await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=? AND team_id=?").bind(state.current_member_id,roomCode,state.current_team_id).first();
     if(!buyer||buyer.purse_remaining<state.current_bid||buyer.team_id!==state.current_team_id)return fail("Winning team purse or ownership check failed.");
-    await env.DB.batch([
-     env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=? WHERE id=?").bind(state.current_team_id,state.current_bid,state.current_player_id),
-     env.DB.prepare("UPDATE members SET purse_remaining=purse_remaining-? WHERE id=? AND purse_remaining>=?").bind(state.current_bid,buyer.id,state.current_bid),
-     env.DB.prepare("INSERT INTO squads(room_code,team_id,player_id,price) VALUES(?,?,?,?)").bind(roomCode,state.current_team_id,state.current_player_id,state.current_bid),
-     env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,deadline_ms=0,updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(roomCode)
+    const sold=await env.DB.batch([
+     env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=? WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_member_id=? AND current_team_id=?)").bind(state.current_team_id,state.current_bid,state.current_player_id,roomCode,state.current_player_id,state.current_member_id,state.current_team_id),
+     env.DB.prepare("UPDATE members SET purse_remaining=purse_remaining-? WHERE id=? AND room_code=? AND team_id=? AND purse_remaining>=? AND EXISTS(SELECT 1 FROM players WHERE id=? AND status='sold' AND sold_to=? AND sold_price=?)").bind(state.current_bid,buyer.id,roomCode,state.current_team_id,state.current_bid,state.current_player_id,state.current_team_id,state.current_bid),
+     env.DB.prepare("INSERT OR IGNORE INTO squads(room_code,team_id,player_id,price) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND status='sold' AND sold_to=? AND sold_price=?)").bind(roomCode,state.current_team_id,state.current_player_id,state.current_bid,state.current_player_id,state.current_team_id,state.current_bid),
+     env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,deadline_ms=0,updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_member_id=? AND current_team_id=?").bind(roomCode,state.current_player_id,state.current_member_id,state.current_team_id)
     ]);
-     const rosters=await loadSquads(env);await saveRoomSquads(env,roomCode,rosters,true);
+    if(!Number(sold[0]?.meta?.changes||0))return fail("This player was already closed. Refresh the room.",409);
+    const rosters=await loadSquads(env);await saveRoomSquads(env,roomCode,rosters,true);
    }else{
-    await env.DB.batch([env.DB.prepare("UPDATE players SET status='unsold' WHERE id=?").bind(state.current_player_id),env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(roomCode)]);
+    const closed=await env.DB.batch([
+     env.DB.prepare("UPDATE players SET status='unsold' WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=?)").bind(state.current_player_id,roomCode,state.current_player_id),
+     env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,deadline_ms=0,updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=?").bind(roomCode,state.current_player_id)
+    ]);
+    if(!Number(closed[0]?.meta?.changes||0))return fail("This player was already closed. Refresh the room.",409);
    }
    const nextPlayer=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();
    if(nextPlayer)await env.DB.batch([env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(nextPlayer.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(nextPlayer.id,nextPlayer.base_price,Date.now(),roomCode)]);

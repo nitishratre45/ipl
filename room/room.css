@@ -362,11 +362,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
  .side-column{width:100%}
 }
 
-/* Pro loading, interaction and auction polish */
-.global-loader{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,10,18,.72);backdrop-filter:blur(9px);color:#f7f8fb;font-size:13px;font-weight:800;letter-spacing:.04em}
-.global-loader[hidden]{display:none}.loader-ball{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#f5c45d,#a56b13);box-shadow:0 0 45px #f5bd4f55;font-size:28px;animation:loaderPulse .9s ease-in-out infinite alternate}
-@keyframes loaderPulse{to{transform:translateY(-7px) rotate(-12deg);box-shadow:0 0 65px #f5bd4f88}}
-.is-loading{cursor:progress}.primary-btn,.small-btn,.team-card,.waiting-team,.modal-tabs button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+/* Instant interactions: no blocking full-page loader */.primary-btn,.small-btn,.team-card,.waiting-team,.modal-tabs button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
 .primary-btn:hover,.small-btn:hover,.team-card:hover,.waiting-team:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd36a;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -430,3 +426,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .waiting-lobby .waiting-team.selected{border:2px solid #ffad22;background:#34260f;opacity:1}
 .waiting-lobby .waiting-team.taken{opacity:.34}
 @media(max-width:680px){.room-banner-actions{gap:5px}.top-start-btn{padding:8px 10px;font-size:10px}.waiting-lobby .waiting-teams{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.waiting-lobby .waiting-team{min-height:66px;padding:5px 2px}.waiting-lobby .waiting-team i{width:29px;height:29px}.waiting-lobby .waiting-team b{font-size:8px}.waiting-lobby .waiting-team small{font-size:7px}}
+
+#placeBid{transition:transform .12s ease,box-shadow .12s ease,background .12s ease}#placeBid:active{transform:scale(.985)}

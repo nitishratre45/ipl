@@ -1,28 +1,32 @@
 # IPL Auction Rooms
 
-This folder contains the multiplayer auction room interface.
+Multiplayer IPL 2027 auction rooms, hosted by the `ipl-auction-rooms-api` Worker in the **NITISH 4** Cloudflare account.
 
 ## Files
-- `index.html` — create/join/browse room UI and auction room dashboard
-- `room.css` — responsive navy/blue/amber room styling
-- `room.js` — room creation, joining, polling, host controls and bidding client
-- `schema.sql` — D1 schema reference
+- `index.html` — room setup, Play Online lobby, join flow and auction dashboard
+- `room.css` — responsive auction-room UI
+- `room.js` — room lobby, polling, bidding, chat, host controls
+- `schema.sql` — D1 schema reference, including live chat
 - `worker.js` — deployed Cloudflare Worker API source
 
 ## Live services
 - Pages route: `/room/`
-- API Worker: `ipl-auction-rooms-api`
-- API base: `https://ipl-auction-rooms-api.nitish-4.workers.dev/api`
-- D1 database: `ipl-auction-rooms` (Nitish 4 account, APAC primary, automatic read replicas)
+- API: `https://ipl-auction-rooms-api.nitish-4.workers.dev/api`
+- D1 database: `ipl-auction-rooms` (NITISH 4)
+- KV namespace: `IPL_2027_AUCTION_KV` (NITISH 4)
 
-## Current auction flow
-1. Create a public or private room and select a franchise.
-2. Invite participants using the unique six-character Room ID.
-3. Host loads players in `Name | Role | Country | Base price` format.
-4. Host starts the auction and calls the next player.
-5. Participants bid in ₹25 lakh increments.
-6. Host marks each player SOLD or UNSOLD.
-7. SOLD players move to the franchise squad and reduce that franchise's remaining purse.
-8. Host completes the auction after all players are resolved.
+## IPL 2027 roster initialization
+When a room is created, the Worker reads `ipl2027:squads` from KV and initializes all 10 franchises' current roster players in that room. Existing players are marked as assigned to their listed team and their `winningBid` values are converted from crore to lakh for purse accounting. The franchise purse starts at ₹120 crore (₹12,000 lakh), less the listed roster values. This uses the data supplied in the connected KV; it is not an independent verification of official IPL 2027 rosters.
 
-Each room has isolated room, member, player, bid, squad and auction-state records in D1. Public rooms appear in the lobby; private rooms are accessible by Room ID.
+## Room experience
+- Public rooms appear in the homepage Play Online section and the room lobby; live rooms can be viewed publicly.
+- Private rooms are accessible by Room ID.
+- Each franchise can be claimed once per room, even if the franchise owner is otherwise offline.
+- When all 10 franchises have joined, the room automatically moves from waiting to live. The host can also start early.
+- Host can add auction-pool players, call the next player, mark SOLD/UNSOLD, complete the auction, and remove participants.
+- Members bid in ₹25 lakh increments; bids are checked against the selected franchise's remaining purse.
+- Live chat, current bid, bid history, squads and remaining purse refresh automatically.
+- Room data is isolated by room ID. Existing team-roster players are pre-assigned; additional auction-pool players are added by the host.
+
+## Notes
+A room's 184 preloaded roster entries are not auction lots. Add the players available for that room's auction through the host's player-list control.

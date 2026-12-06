@@ -347,7 +347,7 @@ function renderRoom(d){
  $("leaderboardCount").textContent=spending.length;
  renderPlayerModal(d);
 
- const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||20);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
+ const timerSelect=$("auctionTimerSelect"),timerTrigger=$("auctionTimerTrigger"),timerMenu=$("auctionTimerMenu"),timerValue=$("auctionTimerValue");if(timerSelect&&timerTrigger&&timerMenu){timerSelect.value=String(d.state?.timer_seconds||20);timerValue.textContent=timerSelect.value+" sec";timerTrigger.disabled=!host;timerTrigger.onclick=()=>{const open=timerMenu.hidden;timerMenu.hidden=!open;timerTrigger.setAttribute("aria-expanded",String(open));};timerMenu.querySelectorAll("[data-seconds]").forEach(option=>{const active=Number(option.dataset.seconds)===Number(timerSelect.value);option.classList.toggle("active",active);option.setAttribute("aria-selected",String(active));option.onclick=()=>{const seconds=Number(option.dataset.seconds);timerSelect.value=String(seconds);timerValue.textContent=seconds+" sec";timerMenu.hidden=true;timerTrigger.setAttribute("aria-expanded","false");timerMenu.querySelectorAll("[data-seconds]").forEach(x=>{const selected=Number(x.dataset.seconds)===seconds;x.classList.toggle("active",selected);x.setAttribute("aria-selected",String(selected));});action("timer",{seconds});};});}
  const stageStart=$("stageStartAuction");if(stageStart){stageStart.disabled=!host||!waiting||!canStartAuction;stageStart.onclick=()=>action("start");}
  applyAuctionResultHold();
 }

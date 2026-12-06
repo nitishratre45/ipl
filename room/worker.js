@@ -43,6 +43,17 @@ async function buildRoomSnapshot(env,roomCode){
  const pauseInfo=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":auction-pause",{type:"json"});
  return {room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,auctionPaused:!!pauseInfo?.paused,pausedRemainingMs:Number(pauseInfo?.remainingMs||0),bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results};
 }
+function snapshotForViewer(snapshot,memberId){
+ const viewer=snapshot.members.find(m=>m.id===memberId),isHost=!!viewer?.is_host;
+ const members=snapshot.members.map(m=>{
+  if(isHost||m.id===memberId)return m;
+  const {id:privateId,...publicMember}=m;
+  return publicMember;
+ });
+ const bidder=snapshot.members.find(m=>m.id===snapshot.state?.current_member_id);
+ const state=snapshot.state?{...snapshot.state,current_member_id:null}:null;
+ return {...snapshot,members,joins:members,state,currentBidder:bidder?{display_name:bidder.display_name,team_id:bidder.team_id}:null};
+}
 
 
 async function publishRoom(env,roomCode,event="refresh",snapshot=null){
@@ -157,7 +168,7 @@ export default {async fetch(request,env){
   }
   if(action==="detail"&&request.method==="GET"){
    const cached=roomDetailCache.get(roomCode);
-   if(cached&&Date.now()<cached.until)return json(cached.data);
+   if(cached&&Date.now()<cached.until)return json(snapshotForViewer(cached.data,safeText(url.searchParams.get("memberId"),100)));
    if(env.ROOM_HUB){
     try{
      const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));
@@ -165,14 +176,14 @@ export default {async fetch(request,env){
      const stored=await response.json();
      if(stored.snapshot?.room?.code===roomCode){
       roomDetailCache.set(roomCode,{data:stored.snapshot,until:Date.now()+1500});
-      return json(stored.snapshot);
+      return json(snapshotForViewer(stored.snapshot,safeText(url.searchParams.get("memberId"),100)));
      }
     }catch(e){console.warn("Room snapshot cache read failed",e);}
    }
    const snapshot=await buildRoomSnapshot(env,roomCode);
    if(!snapshot)return fail("Room not found. Check the Room ID.",404);
    await publishRoom(env,roomCode,"refresh",snapshot);
-   return json(snapshot);
+   return json(snapshotForViewer(snapshot,safeText(url.searchParams.get("memberId"),100)));
   }
   if(action==="sync"&&request.method==="POST"){
    const b=await parse(request),memberId=safeText(b.memberId,100);

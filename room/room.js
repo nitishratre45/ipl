@@ -234,7 +234,7 @@ function applyRoomTab(){
 }
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id),paused=!!d.auctionPaused;
- const waiting=r.status==="waiting",allUsersJoined=d.members.length>=10,canStartAuction=allUsersJoined;
+ const waiting=r.status==="waiting",megaRoom=r.auctionType==="mega"||r.auction_type==="mega",allFranchisesJoined=d.members.length>=10,canStartAuction=!megaRoom||allFranchisesJoined;
  const canJoinRoom=!me&&r.status!=="completed"&&d.members.length<10;
  const showJoinLobby=waiting||canJoinRoom;
  $("waitingLobby").hidden=!showJoinLobby;

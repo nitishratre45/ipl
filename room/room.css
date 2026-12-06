@@ -572,3 +572,15 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 .auction-hub-tabs{padding:6px 0;margin:0 0 10px;border:0;border-bottom:1px solid #ffffff16;border-radius:0;grid-template-columns:repeat(4,minmax(0,1fr))}.auction-hub-tabs button{font-size:10px;padding:10px 5px}.auction-hub-tabs button.active{background:#26364c;color:#fff}.auction-hub-body{padding:4px 0;max-height:65vh;min-height:120px;overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.auction-hub-body .category-filter,.auction-hub-body .auction-set,.auction-hub-body .modal-section-title,.auction-hub-body .result-row{grid-column:1/-1}.auction-hub-body .modal-player,.auction-hub-body .result-row{background:#172235;border-color:#ffffff12}.room-layout[hidden],.auction-hub-panel[hidden]{display:none!important}
 @media(max-width:680px){.room-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px}.room-tabs button{font-size:8px;padding:9px 1px}.auction-hub-panel{padding:11px;margin:8px 0}.auction-hub-head h3{font-size:19px}.auction-hub-tabs button{font-size:8px;padding:8px 2px}.auction-hub-body{grid-template-columns:1fr;max-height:68vh}.auction-hub-body .auction-player-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.room-tabs button,.auction-hub-panel *{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+
+/* Clear online/offline presence indicators */
+.presence-overview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;margin:0 0 8px;border:1px solid #ffffff12;border-radius:10px;background:linear-gradient(100deg,#14243a,#101b2c)}
+.presence-overview>span{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:99px;background:#ffffff08;color:#b8c7dc;font-size:9px;font-weight:900;letter-spacing:.06em}
+.presence-overview .presence-dot{width:7px;height:7px;margin:0;flex:0 0 7px}
+.owner-presence-pill{display:inline-flex!important;align-items:center;gap:5px;padding:3px 7px;border:1px solid;border-radius:99px;font-size:8px!important;font-weight:900;letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+.owner-presence-pill>i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.owner-presence-pill.online{color:#5be6a2;border-color:#36cf8a55;background:#22c55e12}
+.owner-presence-pill.offline{color:#a6b1c2;border-color:#8290a344;background:#8290a312}
+.squad-owner-inline{gap:6px!important}
+@media(max-width:680px){.presence-overview{padding:7px;gap:6px}.presence-overview>span{font-size:8px;padding:5px 7px}.owner-presence-pill{font-size:7px!important;padding:3px 6px}}

@@ -396,7 +396,8 @@ export default {async fetch(request,env){
     env.DB.prepare("INSERT INTO bids(room_code,player_id,member_id,team_id,amount) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_bid=? AND current_member_id=? AND current_team_id=?)").bind(roomCode,state.current_player_id,member.id,member.team_id,amount,roomCode,state.current_player_id,amount,member.id,member.team_id)
    ]);
    if(!results[0]?.meta?.changes||!results[1]?.meta?.changes){await publishRoom(env,roomCode,"bid-conflict");return fail("Bid not accepted: the auction changed or the timer expired. Room refreshed; try again.",409);}
-   await publishRoom(env,roomCode,"bid");
+   const freshSnapshot=await buildRoomSnapshot(env,roomCode);
+   await publishRoom(env,roomCode,"bid",freshSnapshot);
    return json({ok:true,amount,deadlineMs:now+(Number(state.timer_seconds)||10)*1000});
   }
   if((action==="sell"||action==="unsold")&&request.method==="POST"){

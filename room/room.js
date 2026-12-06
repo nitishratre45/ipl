@@ -266,13 +266,21 @@ function renderRoom(d){
      btn.setAttribute("aria-label",teamName(btn.dataset.waitTeam)+(taken?" already selected":btn.dataset.waitTeam===selected?" selected":" available"));
     });
     if(selected&&occupied.has(selected)){
-     selected="";
-     selectedLabel.textContent="That franchise was just taken. Please choose another.";
-     selectedLabel.classList.remove("has-selection");
-     selectedRetentions.clear();
-     retentionGrid.innerHTML="";
-     retentionSummary.textContent="";
-     refreshJoin();
+     const owner=occupied.get(selected),sameName=String(owner?.display_name||"").trim().toLowerCase()===String(nameInput.value||"").trim().toLowerCase();
+     if(sameName){
+      // This is the invitee's previously saved join. Keep the selected team so the
+      // retry can reach the Worker idempotent-recovery path.
+      selectedLabel.textContent="✓ Already saved: "+teamName(selected)+" · restoring your session…";
+      selectedLabel.classList.add("has-selection");
+     }else{
+      selected="";
+      selectedLabel.textContent="That franchise was just taken. Please choose another.";
+      selectedLabel.classList.remove("has-selection");
+      selectedRetentions.clear();
+      retentionGrid.innerHTML="";
+      retentionSummary.textContent="";
+      refreshJoin();
+     }
     }
    };
    const refreshJoin=()=>{joinBtn.disabled=checkingTeams||!(nameInput.value.trim().length>0&&selected);};

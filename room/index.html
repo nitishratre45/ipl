@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18">
+<title>IPL Auction Rooms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><a class="back-link" href="../">← Back to home</a></header>
+<main class="shell">
+<section class="page-intro"><div class="eyebrow">MULTIPLAYER AUCTION EXPERIENCE</div><h1>CREATE YOUR <span>AUCTION ROOM.</span></h1><p>Host a private battle with friends or open a public room for everyone. Choose your franchise and start building a champion squad.</p></section>
+<div class="tabs"><button class="tab active" data-tab="create">Create Room</button><button class="tab" data-tab="join">Join with ID</button><button class="tab" data-tab="browse">Public Rooms <span id="publicCount">0</span></button></div>
+<section class="panel active" id="createPanel">
+<div class="panel-head"><div><span class="kicker">START A NEW ROOM</span><h2>Set up your auction</h2></div><span class="step">01 / ROOM SETUP</span></div>
+<form id="createForm" class="form-grid">
+<label class="field full">Room name<input id="roomName" maxlength="32" placeholder="e.g. Sunday Night Auction" required></label>
+<label class="field">Your name<input id="hostName" maxlength="24" placeholder="Enter your display name" required></label>
+<label class="field">Choose your franchise<select id="hostTeam" required><option value="">Select a team</option></select></label>
+<div class="field full"><span class="field-title">Room visibility</span><div class="choice-row">
+<label class="choice selected"><input type="radio" name="visibility" value="public" checked><span class="choice-icon">🌐</span><span><b>Public Room</b><small>Anyone can find and join</small></span></label>
+<label class="choice"><input type="radio" name="visibility" value="private"><span class="choice-icon">🔒</span><span><b>Private Room</b><small>Join only with Room ID</small></span></label>
+</div></div>
+<div class="field full"><span class="field-title">Auction format</span><div class="choice-row format-choices">
+<label class="choice selected"><input type="radio" name="auctionType" value="mega"><span class="choice-icon">♛</span><span><b>Mega Auction</b><small>Full squad rebuild</small></span></label>
+<label class="choice"><input type="radio" name="auctionType" value="mini"><span class="choice-icon">⚡</span><span><b>Mini Auction</b><small>Targeted team upgrades</small></span></label>
+</div></div>
+<div class="form-foot full"><span>Each room gets a unique 6-character ID.</span><button class="primary-btn" type="submit">Create Auction Room <b>→</b></button></div>
+</form></section>
+<section class="panel" id="joinPanel"><div class="panel-head"><div><span class="kicker">HAVE A ROOM CODE?</span><h2>Join your friends</h2></div><span class="step">02 / JOIN ROOM</span></div>
+<form id="joinForm" class="form-grid"><label class="field full">Room ID<input id="joinCode" maxlength="6" placeholder="Enter 6-character Room ID" required></label><label class="field">Your name<input id="joinName" maxlength="24" placeholder="Display name" required></label><label class="field">Choose your franchise<select id="joinTeam" required><option value="">Select a team</option></select></label><div class="form-foot full"><span>Private and public rooms both accept Room IDs.</span><button class="primary-btn" type="submit">Join Room <b>→</b></button></div></form></section>
+<section class="panel" id="browsePanel"><div class="panel-head"><div><span class="kicker">OPEN LOBBY</span><h2>Public rooms</h2></div><button class="small-btn" id="refreshRooms">↻ Refresh</button></div><div id="publicRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
+<div id="notice" class="notice" role="status"></div>
+<section id="roomView" class="room-view" hidden>
+<div class="room-banner"><div><span class="kicker">YOUR AUCTION ROOM</span><h2 id="roomTitle">Room</h2><div class="room-meta"><span id="roomCodeText"></span><span id="roomTypeText"></span><span id="roomStatus"></span></div></div><button class="copy-btn" id="copyRoom">Copy Room ID</button></div>
+<div class="room-layout">
+<div class="main-column">
+<div class="auction-stage" id="auctionStage"><div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>Waiting for the auction</h3><p>Host can add the player list and start the auction when everyone is ready.</p></div></div>
+<div class="host-tools" id="hostTools" hidden>
+<div class="tools-head"><div><span class="kicker">HOST CONTROL</span><h3>Auction controls</h3></div><span class="host-pill">ROOM HOST</span></div>
+<label class="field">Add players <small class="hint">One player per line: Name | Role | Country | Base price (₹ lakh)</small><textarea id="playerInput" rows="5" placeholder="Virat Kohli | Batter | India | 200&#10;Jasprit Bumrah | Bowler | India | 200&#10;Travis Head | Batter | Australia | 150"></textarea></label>
+<div class="tool-actions"><button class="secondary-btn" id="addPlayers">Add player list</button><button class="primary-btn" id="startAuction">Start Auction →</button><button class="secondary-btn" id="nextPlayer">Call next player</button><button class="sell-btn" id="sellPlayer">SOLD</button><button class="unsold-btn" id="unsoldPlayer">UNSOLD</button></div>
+</div>
+<div class="bid-panel" id="bidPanel" hidden><div><span class="kicker">CURRENT BID</span><strong id="currentBid">₹0 L</strong><small id="currentBidder">Waiting for first bid</small></div><button class="bid-btn" id="placeBid">Bid + ₹25 L</button></div>
+<div class="history-panel"><div class="panel-head"><div><span class="kicker">LIVE ACTIVITY</span><h3>Recent bids</h3></div><span class="live-tag"><i></i> LIVE UPDATES</span></div><div id="bidHistory" class="bid-history"><div class="empty">No bids yet.</div></div></div>
+</div>
+<aside class="side-column"><div class="side-card"><div class="side-head"><h3>Franchises in room</h3><span id="memberCount">0/10</span></div><div id="membersList" class="members-list"></div></div>
+<div class="side-card"><div class="side-head"><h3>Squad summary</h3><span id="soldCount">0 SOLD</span></div><div id="squadSummary" class="squad-summary"><div class="empty">No players sold yet.</div></div></div>
+<div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><div id="playerList" class="player-list"><div class="empty">Players will appear here.</div></div></div></aside>
+</div></section>
+</main>
+<script src="room.js"></script>
+</body></html>

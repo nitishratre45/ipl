@@ -1,12 +1,35 @@
 const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
-const TEAMS=[["CSK","Chennai Super Kings"],["MI","Mumbai Indians"],["RCB","Royal Challengers Bengaluru"],["KKR","Kolkata Knight Riders"],["SRH","Sunrisers Hyderabad"],["RR","Rajasthan Royals"],["DC","Delhi Capitals"],["PBKS","Punjab Kings"],["GT","Gujarat Titans"],["LSG","Lucknow Super Giants"]];
+const TEAMS=[
+["CSK","Chennai Super Kings","#f5d800","#0869ad","https://www.chennaisuperkings.com/assets/images/mainlogo.png"],
+["DC","Delhi Capitals","#173d8d","#ef4549","https://toppng.com/uploads/preview/delhi-capitals-115628697247engstghus.png"],
+["GT","Gujarat Titans","#061b31","#bda15d","https://img.ipl.com/upload/20260109/6d0de6666936b27eaafa37462841054c.png"],
+["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://image.pngaaa.com/436/52436-middle.png"],
+["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://d13ir53smqqeyp.cloudfront.net/flags/cr-flags/FC-LSG1%402x.png"],
+["MI","Mumbai Indians","#075d91","#e8ce83","https://www.pngfind.com/pngs/m/671-6711175_mumbai-indians-logo-png-mumbai-indians-logo-download.png"],
+["PBKS","Punjab Kings","#e50919","#ffdfb0","https://www.punjabkingsipl.in/static-assets/images/cssimages/logo.png"],
+["RR","Rajasthan Royals","#ed0870","#162d6c","https://img1.hscicdn.com/image/upload/f_auto/lsci/db/PICTURES/CMS/313400/313423.logo.png"],
+["RCB","Royal Challengers Bengaluru","#e20a20","#092c5c","https://www.iplt20.com/_next/image?q=75&url=%2Fapi%2Fteam-assets%3Fpathname%3Dstatic%252Fteams%252F2138%252Fapps%252Ffixture_team_logo_light.png%26brand%3Dipl&w=3840"],
+["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://www.vhv.rs/dpng/d/423-4231288_sunrisers-hyderabad-logo-png-transparent-png.png"]
+];
 const $=id=>document.getElementById(id);
 let currentRoom=null,currentMember=null,pollTimer=null,latestData=null;
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN")+" L";
 function notice(message,error=false){const el=$("notice");el.textContent=message;el.className="notice show"+(error?" error":"");}
 function clearNotice(){$("notice").className="notice";}
-function fillTeams(){["hostTeam","joinTeam"].forEach(id=>{TEAMS.forEach(([code,name])=>{const o=document.createElement("option");o.value=code;o.textContent=name;$(id).append(o)})})}
+function fillTeams(){
+ ["hostTeam","joinTeam"].forEach((id,index)=>{
+  const select=$(id),grid=$(index===0?"hostTeamCards":"joinTeamCards");
+  TEAMS.forEach(([code,name,primary,secondary,logo])=>{
+   const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);
+   const card=document.createElement("button");card.type="button";card.className="team-card";card.dataset.team=code;card.style.setProperty("--team-primary",primary);card.style.setProperty("--team-secondary",secondary);
+   card.innerHTML='<span class="team-art"><img loading="lazy" src="'+logo+'" alt="'+name+' logo"><span class="team-fallback">'+code+'</span></span><span class="team-name">'+name+'</span>';
+   card.addEventListener("click",()=>{select.value=code;grid.querySelectorAll(".team-card").forEach(x=>x.classList.toggle("selected",x===card));});
+   const img=card.querySelector("img");img.addEventListener("error",()=>{img.style.display="none";card.querySelector(".team-fallback").style.display="grid"});
+   grid.append(card);
+  });
+ });
+}
 function tab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name+"Panel"));clearNotice()}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));

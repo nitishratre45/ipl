@@ -657,3 +657,15 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 @keyframes teamSelectedPulse{from{box-shadow:0 0 0 2px #39e6a033,0 0 8px #39e6a022}to{box-shadow:0 0 0 3px #39e6a066,0 0 20px #39e6a077}}
 @keyframes teamChecking{from{transform:scale(1)}to{transform:scale(.97)}}
 @media(prefers-reduced-motion:reduce){.waiting-team.selected,.waiting-team.checking{animation:none}}
+
+/* Join-by-room franchise availability */
+.team-card .team-availability{display:grid;place-items:center;min-height:27px;padding:5px 8px;background:#123c31;color:#70f5bd;font-size:10px;font-weight:900;letter-spacing:.035em;text-transform:uppercase}
+.team-card.taken{opacity:.52;filter:grayscale(.82) saturate(.55);cursor:not-allowed!important;border-color:#ff667055!important;transform:none!important;box-shadow:none!important;position:relative}
+.team-card.taken .team-art:after{background:#303747;opacity:.72}
+.team-card.taken .team-availability{background:#48232a;color:#ffb0b0}
+.team-card.taken:after{content:"✕";position:absolute;right:9px;top:9px;z-index:3;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#9e2638;color:white;font-weight:1000;box-shadow:0 2px 9px #0006}
+.team-card.selected:not(.taken){outline:2px solid #49f0a9;outline-offset:2px;box-shadow:0 0 0 4px #49f0a933,0 0 22px #49f0a966;animation:joinTeamGlow 1.25s ease-in-out infinite alternate}
+.team-card.selected:not(.taken) .team-availability{background:#087d56;color:#fff}
+.team-grid.checking-availability .team-card:not(.taken){opacity:.78}
+@keyframes joinTeamGlow{from{box-shadow:0 0 0 2px #49f0a922,0 0 8px #49f0a933}to{box-shadow:0 0 0 4px #49f0a955,0 0 22px #49f0a977}}
+@media(prefers-reduced-motion:reduce){.team-card.selected{animation:none}}

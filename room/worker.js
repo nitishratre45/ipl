@@ -278,6 +278,15 @@ export default {async fetch(request,env){
    if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
    const deviceKey="room:"+roomCode+":device:"+deviceToken,existingDevice=await env.IPL_2027_AUCTION_KV.get(deviceKey,{type:"json"});
    if(existingDevice?.memberId){const existingMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE id=? AND room_code=?").bind(existingDevice.memberId,roomCode).first();if(existingMember)return json({memberId:existingMember.id,roomCode,alreadyJoined:true,teamId:existingMember.team_id,displayName:existingMember.display_name});await safeKvDelete(env,deviceKey);}
+   // Recover a previously persisted join when the browser lost its short-lived device token.
+   // This makes Retry / Check Join idempotent instead of rejecting the already-occupied team.
+   const priorMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE room_code=? AND team_id=? AND lower(display_name)=lower(?) AND is_host=0 LIMIT 1").bind(roomCode,team,name).first();
+   if(priorMember){
+    await env.IPL_2027_AUCTION_KV.put(deviceKey,JSON.stringify({memberId:priorMember.id,teamId:priorMember.team_id,createdAt:Date.now()}));
+    const retained=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();
+    try{const snapshot=await buildRoomSnapshot(env,roomCode);await publishRoom(env,roomCode,"join-recovered",snapshot);}catch(error){console.warn("Recovered join snapshot refresh failed",roomCode,error);}
+    return json({memberId:priorMember.id,roomCode,alreadyJoined:true,recovered:true,teamId:priorMember.team_id,displayName:priorMember.display_name,retainedPlayers:Number(retained?.total||0)});
+   }
    if(!["waiting","live"].includes(room.status))return fail("This auction room is already closed.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");

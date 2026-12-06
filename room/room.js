@@ -35,6 +35,15 @@ function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.re
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{"content-type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");return data;}
 const body=data=>({method:"POST",body:JSON.stringify(data)});
+async function seedAuctionPool(code,memberId){
+ const response=await fetch("./auction-players.json",{cache:"force-cache"});
+ if(!response.ok)throw new Error("Could not load the auction player list.");
+ const pool=await response.json();
+ const players=(pool.players||[]).map(p=>({id:code+"-pool-"+p.id,name:p.displayName,country:p.nationality||"India",role:p.role||"All-Rounder",basePrice:Math.round(Number(p.basePrice||0.3)*100)}));
+ if(!players.length)throw new Error("Auction player list is empty.");
+ const result=await api("/rooms/"+code+"/players",body({memberId,players}));
+ return result.added||players.length;
+}
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
 async function enterRoom(code,memberId){
  currentRoom=code;currentMember=memberId||null;if(memberId)saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
@@ -44,7 +53,7 @@ async function enterRoom(code,memberId){
 }
 $("createForm").addEventListener("submit",async e=>{
  e.preventDefault();clearNotice();const btn=e.submitter;btn.disabled=true;btn.textContent="Creating room…";
- try{const data=await api("/rooms",body({name:"IPL 2027 Auction",hostName:$("hostName").value,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType:"mini"}));await enterRoom(data.room.code,data.memberId);}
+ try{const data=await api("/rooms",body({name:"IPL 2027 Auction",hostName:$("hostName").value,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType:"mini"}));await enterRoom(data.room.code,data.memberId);try{const added=await seedAuctionPool(data.room.code,data.memberId);await loadRoom(true);notice(added+" auction players added successfully.");}catch(poolError){notice("Room created, but player pool could not be added: "+poolError.message,true);}}
  catch(err){notice(err.message,true);}finally{btn.disabled=false;btn.innerHTML='Create Auction Room <b>→</b>';}
 });
 $("joinForm").addEventListener("submit",async e=>{

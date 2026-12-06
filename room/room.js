@@ -41,15 +41,6 @@ async function api(path,options={}){const {silent=false,...fetchOptions}=options
 let audioContext=null;
 function playSound(kind="bid"){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(kind==="sold"?880:kind==="unsold"?260:kind==="bid"?620:440,now);osc.frequency.exponentialRampToValueAtTime(kind==="sold"?1320:kind==="unsold"?180:kind==="bid"?820:660,now+.11);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.19);}catch{}}
 const body=data=>({method:"POST",body:JSON.stringify(data)});
-async function seedAuctionPool(code,memberId){
- const response=await fetch("./auction-players.json",{cache:"force-cache"});
- if(!response.ok)throw new Error("Could not load the auction player list.");
- const pool=await response.json();
- const players=(pool.players||[]).slice().sort((a,b)=>Number(a.setNumber||999)-Number(b.setNumber||999)||Number(a.serialNo||a.id)-Number(b.serialNo||b.id)).map(p=>({id:code+"-pool-"+String(p.serialNo||p.id).padStart(4,"0")+"-"+p.id,name:p.displayName,country:p.nationality||"India",role:p.role||"All-Rounder",basePrice:Math.round(Number(p.basePrice||0.3)*100)}));
- if(!players.length)throw new Error("Auction player list is empty.");
- const result=await api("/rooms/"+code+"/players",body({memberId,players}));
- return result.added||players.length;
-}
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
@@ -69,7 +60,7 @@ async function enterRoom(code,memberId){
 }
 $("createForm").addEventListener("submit",async e=>{
  e.preventDefault();clearNotice();const btn=e.submitter;btn.disabled=true;btn.textContent="Creating room…";
- try{const data=await api("/rooms",body({name:"IPL 2027 Auction",hostName:$("hostName").value,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType:"mini"}));await enterRoom(data.room.code,data.memberId);try{const added=await seedAuctionPool(data.room.code,data.memberId);await loadRoom(true);notice(added+" auction players added successfully.");}catch(poolError){notice("Room created, but player pool could not be added: "+poolError.message,true);}}
+ try{const data=await api("/rooms",body({name:"IPL 2027 Auction",hostName:$("hostName").value,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType:"mini"}));await enterRoom(data.room.code,data.memberId);notice((data.auctionPlayers||282)+" auction players loaded from KV.");}
  catch(err){notice(err.message,true);}finally{btn.disabled=false;btn.innerHTML='Create Auction Room <b>→</b>';}
 });
 $("joinForm").addEventListener("submit",async e=>{

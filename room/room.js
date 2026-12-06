@@ -40,7 +40,7 @@ async function seedAuctionPool(code,memberId){
  const response=await fetch("./auction-players.json",{cache:"force-cache"});
  if(!response.ok)throw new Error("Could not load the auction player list.");
  const pool=await response.json();
- const players=(pool.players||[]).map(p=>({id:code+"-pool-"+p.id,name:p.displayName,country:p.nationality||"India",role:p.role||"All-Rounder",basePrice:Math.round(Number(p.basePrice||0.3)*100)}));
+ const players=(pool.players||[]).slice().sort((a,b)=>Number(a.setNumber||999)-Number(b.setNumber||999)||Number(a.serialNo||a.id)-Number(b.serialNo||b.id)).map(p=>({id:code+"-pool-"+String(p.serialNo||p.id).padStart(4,"0")+"-"+p.id,name:p.displayName,country:p.nationality||"India",role:p.role||"All-Rounder",basePrice:Math.round(Number(p.basePrice||0.3)*100)}));
  if(!players.length)throw new Error("Auction player list is empty.");
  const result=await api("/rooms/"+code+"/players",body({memberId,players}));
  return result.added||players.length;

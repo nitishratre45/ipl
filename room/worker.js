@@ -395,7 +395,8 @@ export default {async fetch(request,env){
     env.DB.prepare("UPDATE auction_state SET current_bid=?,current_member_id=?,current_team_id=?,deadline_ms=(? + timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_bid<? AND deadline_ms>? AND (current_team_id IS NULL OR current_team_id<>?)").bind(amount,member.id,member.team_id,now,roomCode,state.current_player_id,amount,now,member.team_id),
     env.DB.prepare("INSERT INTO bids(room_code,player_id,member_id,team_id,amount) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_bid=? AND current_member_id=? AND current_team_id=?)").bind(roomCode,state.current_player_id,member.id,member.team_id,amount,roomCode,state.current_player_id,amount,member.id,member.team_id)
    ]);
-   if(!results[0]?.meta?.changes||!results[1]?.meta?.changes)return fail("Another team placed a higher bid. Refresh and try again.",409);
+   if(!results[0]?.meta?.changes||!results[1]?.meta?.changes){await publishRoom(env,roomCode,"bid-conflict");return fail("Bid not accepted: the auction changed or the timer expired. Room refreshed; try again.",409);}
+   await publishRoom(env,roomCode,"bid");
    return json({ok:true,amount,deadlineMs:now+(Number(state.timer_seconds)||10)*1000});
   }
   if((action==="sell"||action==="unsold")&&request.method==="POST"){

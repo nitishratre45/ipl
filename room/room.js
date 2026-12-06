@@ -105,10 +105,29 @@ function renderRoom(d){
  $("liveTabs").hidden=waiting;
  if(waiting){
   const invite=location.origin+location.pathname+"?id="+r.code;
-  $("waitingLobby").innerHTML='<div class="wait-card invite-card"><div class="wait-title"><b>↗ Invite Friends</b><span>'+Math.max(0,10-d.members.length)+' teams free</span></div><p>Share the room link and invite friends to join your auction.</p><div class="invite-row"><input readonly value="'+escapeHtml(invite)+'" id="inviteUrl"><button id="copyInvite" class="small-btn">▢</button><button id="whatsappInvite" class="small-btn whatsapp-btn">WhatsApp</button></div></div><div class="wait-card"><div class="wait-title"><b>♙ Select Your Team</b><span>'+(me?escapeHtml(teamName(me.team_id))+" selected":"Choose an available franchise")+'</span></div><div class="waiting-teams">'+TEAMS.map(t=>{const m=d.members.find(x=>x.team_id===t[0]);return '<button class="waiting-team '+(m?'taken':'')+' '+(me?.team_id===t[0]?'mine':'')+'" data-wait-team="'+t[0]+'" '+(m||me?'disabled':'')+'><i style="--team-primary:'+t[2]+'">'+t[0].slice(0,1)+'</i><b>'+escapeHtml(t[1].replace(/(Super Kings|Capitals|Titans|Knight Riders|Super Giants|Indians|Kings|Royals|Challengers Bengaluru|Sunrisers)/g,""))+'</b><small>'+(m?escapeHtml(m.display_name):"Available")+'</small></button>';}).join("")+'</div>'+(me?'<p class="joined-note">✓ You joined as '+escapeHtml(teamName(me.team_id))+' · Share the link to fill remaining teams.</p>':'<form id="quickJoin" class="quick-join"><input id="quickJoinName" maxlength="24" placeholder="Your display name" required><button id="quickJoinBtn" class="primary-btn" disabled>Join Room →</button></form>')+'</div>';
+  $("waitingLobby").innerHTML='<div class="wait-card invite-card"><div class="wait-title"><b>↗ Invite Friends</b><span>'+Math.max(0,10-d.members.length)+' teams free</span></div><p>Share this link. Friends enter their name first, then choose an available franchise.</p><div class="invite-row"><input readonly value="'+escapeHtml(invite)+'" id="inviteUrl"><button id="copyInvite" class="small-btn">▢</button><button id="whatsappInvite" class="small-btn whatsapp-btn">WhatsApp</button></div></div><div class="wait-card"><div class="wait-title"><b>♙ Join this auction</b><span>'+(me?escapeHtml(teamName(me.team_id))+" selected":"Step 1 · Enter name")+'</span></div>'+(me?'<p class="joined-note">✓ You joined as '+escapeHtml(teamName(me.team_id))+' · Share the invite link with friends.</p>':'<form id="quickJoin" class="quick-join-flow"><label class="join-name-field">1. Your display name<input id="quickJoinName" maxlength="24" autocomplete="nickname" placeholder="Enter your name" required></label><div class="join-team-heading">2. Choose an available franchise</div><div class="waiting-teams">'+TEAMS.map(t=>{const m=d.members.find(x=>x.team_id===t[0]);return '<button type="button" class="waiting-team '+(m?'taken':'')+'" data-wait-team="'+t[0]+'" '+(m?'disabled':'')+'><i style="--team-primary:'+t[2]+'">'+t[0].slice(0,1)+'</i><b>'+escapeHtml(t[1])+'</b><small>'+(m?'Taken · '+escapeHtml(m.display_name):'Available')+'</small></button>';}).join("")+'</div><div class="join-selected" id="joinSelected">Select a team to continue</div><button id="quickJoinBtn" class="primary-btn join-confirm" type="submit" disabled>Join Auction Room →</button></form>')+'</div>';
+
   $("copyInvite").onclick=()=>navigator.clipboard?.writeText(invite).then(()=>notice("Invite link copied")).catch(()=>notice(invite));
   $("whatsappInvite").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Join my IPL 2027 auction room: "+invite)," _blank");
-  if(!me){let selected="";document.querySelectorAll("[data-wait-team]").forEach(b=>b.onclick=()=>{selected=b.dataset.waitTeam;document.querySelectorAll("[data-wait-team]").forEach(x=>x.classList.toggle("selected",x===b));$("quickJoinBtn").disabled=false;});$("quickJoin").onsubmit=async e=>{e.preventDefault();if(!selected)return;const btn=$("quickJoinBtn");btn.disabled=true;try{const out=await api("/rooms/"+r.code+"/join",body({name:$("quickJoinName").value,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);await loadRoom(true);}catch(err){notice(err.message,true);btn.disabled=false;}};}
+  if(!me){
+   let selected="";
+   const nameInput=$("quickJoinName"),joinBtn=$("quickJoinBtn"),selectedLabel=$("joinSelected");
+   const refreshJoin=()=>{joinBtn.disabled=!(nameInput.value.trim().length>0&&selected);};
+   nameInput.addEventListener("input",refreshJoin);
+   document.querySelectorAll("[data-wait-team]").forEach(btn=>btn.addEventListener("click",()=>{
+    selected=btn.dataset.waitTeam;
+    document.querySelectorAll("[data-wait-team]").forEach(x=>x.classList.toggle("selected",x===btn));
+    selectedLabel.textContent="Selected: "+teamName(selected);
+    refreshJoin();
+   }));
+   $("quickJoin").onsubmit=async e=>{
+    e.preventDefault();const name=nameInput.value.trim();
+    if(!name||!selected){notice("Enter your name and choose an available team.",true);return;}
+    joinBtn.disabled=true;joinBtn.textContent="Joining room…";
+    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
+    catch(err){notice(err.message,true);joinBtn.textContent="Join Auction Room →";refreshJoin();}
+   };
+  }
  }
 
  $("roomTitle").textContent=r.name;$("roomCodeText").textContent="ROOM ID: "+r.code;$("roomTypeText").textContent=r.visibility.toUpperCase()+" · IPL 2027";$("roomStatus").textContent=r.status.toUpperCase();

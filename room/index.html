@@ -10,9 +10,9 @@
 <body>
 <header class="topbar"><a class="brand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><a class="back-link" href="../">← Back to home</a></header>
 <main class="shell">
-<section class="page-intro"><div class="eyebrow">MULTIPLAYER AUCTION EXPERIENCE</div><h1>CREATE YOUR <span>AUCTION ROOM.</span></h1><p>Create your IPL 2027 auction room. Choose your franchise and get ready to build your squad.</p></section>
-
-<section class="panel active" id="createPanel">
+<section class="page-intro"><div class="eyebrow">MULTIPLAYER AUCTION EXPERIENCE</div><h1>CREATE YOUR <span>AUCTION ROOM.</span></h1><p>Join a public IPL 2027 auction, invite friends, claim a franchise and build your squad together.</p></section>
+<section class="panel active" id="onlinePanel"><div class="panel-head"><div><span class="kicker">PLAY ONLINE</span><h2>Public auction lobby</h2><p class="lobby-subtitle">Join a waiting room or watch a live auction.</p></div><button class="small-btn" id="refreshOnline">↻ Refresh</button></div><div id="onlineRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
+<section class="panel" id="createPanel">
 <div class="panel-head"><div><span class="kicker">START A NEW ROOM</span><h2>Set up your auction</h2></div><span class="step">01 / ROOM SETUP</span></div>
 <form id="createForm" class="form-grid">
 
@@ -44,8 +44,9 @@
 </div>
 <div class="bid-panel" id="bidPanel" hidden><div><span class="kicker">CURRENT BID</span><strong id="currentBid">₹0 L</strong><small id="currentBidder">Waiting for first bid</small></div><button class="bid-btn" id="placeBid">Bid + ₹25 L</button></div>
 <div class="history-panel"><div class="panel-head"><div><span class="kicker">LIVE ACTIVITY</span><h3>Recent bids</h3></div><span class="live-tag"><i></i> LIVE UPDATES</span></div><div id="bidHistory" class="bid-history"><div class="empty">No bids yet.</div></div></div>
+<div class="chat-panel"><div class="panel-head"><div><span class="kicker">ROOM CHAT</span><h3>Live conversation</h3></div><span class="live-tag"><i></i> LIVE</span></div><div id="chatMessages" class="chat-messages"><div class="empty">Say hello to your auction room.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="300" placeholder="Message everyone in this room…" autocomplete="off" required><button class="primary-btn" type="submit">Send ↗</button></form></div>
 </div>
-<aside class="side-column"><div class="side-card"><div class="side-head"><h3>Franchises in room</h3><span id="memberCount">0/10</span></div><div id="membersList" class="members-list"></div></div>
+<aside class="side-column"><div class="side-card"><div class="side-head"><h3>Franchises in room</h3><span id="memberCount">0/10</span></div><div id="membersList" class="members-list"></div><p class="side-hint">Empty franchises can be claimed by friends using the room link.</p></div>
 <div class="side-card"><div class="side-head"><h3>Squad summary</h3><span id="soldCount">0 SOLD</span></div><div id="squadSummary" class="squad-summary"><div class="empty">No players sold yet.</div></div></div>
 <div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><div id="playerList" class="player-list"><div class="empty">Players will appear here.</div></div></div></aside>
 </div></section>

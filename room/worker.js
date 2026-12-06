@@ -298,6 +298,10 @@ export default {async fetch(request,env){
    if(room.auction_type==="mega"&&selectedRetentions.length){const statements=selectedRetentions.map(p=>{const playerId=roomCode+"-mega-"+p.id,price=Math.round(Number(p.winningBid||0)*100);return [env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=?,sold_at=CURRENT_TIMESTAMP,previous_team=? WHERE id=? AND room_code=? AND status='upcoming'").bind(team,price,team,playerId,roomCode),env.DB.prepare("INSERT INTO squads(room_code,team_id,player_id,price) VALUES(?,?,?,?)").bind(roomCode,team,playerId,price)];}).flat();await env.DB.batch(statements);roomDetailCache.delete(roomCode);}
    await env.IPL_2027_AUCTION_KV.put(deviceKey,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
+   // Publish a fresh canonical snapshot after the join. Without this, the Durable Object
+   // can keep serving the host-only snapshot and the invitee appears not to have joined.
+   try{const snapshot=await buildRoomSnapshot(env,roomCode);await publishRoom(env,roomCode,"join",snapshot);}
+   catch(error){console.warn("Post-join room snapshot refresh failed",roomCode,error);}
    const autoStarted=false;
    return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0),teamId:team,retainedPlayers:selectedRetentions.length,retentionSpendLakh:retainedSpend,purseRemaining:remaining});
   }

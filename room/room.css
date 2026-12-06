@@ -373,3 +373,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .topbar-actions{display:flex;align-items:center;gap:16px}.sound-toggle{border:1px solid var(--line);background:#ffffff08;color:#c8d4e8;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}.sound-toggle:hover{background:#ffffff12;color:#fff}
 @media(max-width:480px){.topbar{padding-inline:12px}.brand{font-size:16px}.topbar-actions{gap:8px}.sound-toggle{font-size:9px;padding:8px}.back-link{font-size:10px}}
+
+/* Live auction bid feedback and touch-friendly clock bidding */
+.auction-clock{font:inherit;cursor:pointer;touch-action:manipulation;transition:transform .16s ease,box-shadow .16s ease}
+.auction-clock:not(.locked):active{transform:scale(.96);box-shadow:0 0 0 4px #ffd36a33}
+.auction-clock.locked{cursor:default;opacity:.72}
+.bid-panel.leading-bid{border-color:#19c878aa;background:linear-gradient(105deg,#082e20,#10251e);box-shadow:inset 4px 0 #10c66a,0 0 24px #10c66a12}
+.bid-panel.leading-bid strong,.bid-panel.leading-bid small{color:#52e69a}
+.bid-panel.my-team-leading .bid-btn{background:#075b37;color:#baffd8;cursor:not-allowed;opacity:1;min-width:165px}
+.bid-btn:disabled{opacity:.65;filter:saturate(.65)}
+.bid-btn.bid-confirmed{box-shadow:0 0 0 4px #20d77c44;transform:scale(.98)}
+@media(max-width:680px){.auction-clock{min-width:68px;min-height:66px;padding:8px 5px}.auction-clock small{font-size:6px}.bid-panel.my-team-leading .bid-btn{min-width:130px}}

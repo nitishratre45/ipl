@@ -19,7 +19,7 @@ async function seedRosters(env,roomCode,squads){
   if(!squad?.players) throw new Error("Missing squad data for "+team);
   for(const p of squad.players){
    const price=Math.max(0,Math.round(Number(p.winningBid||0)*100));
-   const pid="ipl27-"+team+"-"+String(p.id);
+   const pid=roomCode+"-ipl27-"+team+"-"+String(p.id);
    statements.push(env.DB.prepare("INSERT INTO players(id,room_code,name,country,role,base_price,status,sold_to,sold_price) VALUES(?,?,?,?,?,?,'sold',?,?)").bind(pid,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,price),team,price));
    statements.push(env.DB.prepare("INSERT INTO squads(room_code,team_id,player_id,price) VALUES(?,?,?,?)").bind(roomCode,team,pid,price));
   }
@@ -97,6 +97,7 @@ export default {async fetch(request,env){
    const victim=await env.DB.prepare("SELECT id,is_host FROM members WHERE id=? AND room_code=?").bind(target,roomCode).first();
    if(!victim||victim.is_host)return fail("Participant not found or cannot be removed.");
    await env.DB.batch([
+    env.DB.prepare("UPDATE auction_state SET current_bid=(SELECT base_price FROM players WHERE id=current_player_id),current_member_id=NULL,current_team_id=NULL WHERE room_code=? AND current_member_id=?").bind(roomCode,target),
     env.DB.prepare("DELETE FROM chat_messages WHERE member_id=? AND room_code=?").bind(target,roomCode),
     env.DB.prepare("DELETE FROM bids WHERE member_id=? AND room_code=?").bind(target,roomCode),
     env.DB.prepare("DELETE FROM members WHERE id=? AND room_code=?").bind(target,roomCode)

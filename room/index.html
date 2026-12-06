@@ -5,11 +5,11 @@
 <title>IPL Auction Rooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="room.css?v=kv-squad-pro-2">
+<link rel="stylesheet" href="room.css?v=kv-squad-pro-3">
 </head>
 <body>
 <div class="global-loader" id="globalLoader" hidden role="status" aria-live="polite"><span class="loader-ball">🏏</span><span>Loading auction room…</span></div>
-<header class="topbar"><a class="brand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><a class="back-link" href="../">← Back to home</a></header>
+<header class="topbar"><a class="brand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><div class="topbar-actions"><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sound On</button><a class="back-link" href="../">← Back to home</a></div></header>
 <main class="shell">
 <section class="page-intro"><div class="eyebrow">MULTIPLAYER AUCTION EXPERIENCE</div><h1>CREATE YOUR <span>AUCTION ROOM.</span></h1><p>Join a public IPL 2027 auction, invite friends, claim a franchise and build your squad together.</p></section>
 <section class="panel active" id="onlinePanel"><div class="panel-head"><div><span class="kicker">PLAY ONLINE</span><h2>Public auction lobby</h2><p class="lobby-subtitle">Join a waiting room or watch a live auction.</p></div><div class="lobby-actions"><button class="secondary-btn" id="joinRoomFromLobby">Join with ID</button><button class="primary-btn" id="createRoomFromLobby">Create Room +</button><button class="small-btn" id="refreshOnline">↻ Refresh</button></div></div><div id="onlineRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
@@ -51,5 +51,5 @@
 <div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><button id="openPlayers" class="small-btn player-list-open">Players & Results ↗</button><div id="playerList" class="player-list" hidden><div class="empty">Players will appear here.</div></div></div></aside>
 </div><div id="playersModal" class="players-modal" hidden><div class="players-modal-card"><button id="closePlayers" class="modal-close" aria-label="Close">×</button><div class="modal-tabs"><button class="active" data-player-tab="upcoming">Upcoming <b id="upcomingCount">0</b></button><button data-player-tab="sold">Sold <b id="modalSoldCount">0</b></button><button data-player-tab="unsold">Unsold <b id="unsoldCount">0</b></button><button data-player-tab="leaderboard">Leaderboard <b id="leaderboardCount">0</b></button></div><div id="playersModalBody" class="players-modal-body"></div></div></div></section>
 </main>
-<script src="room.js?v=kv-squad-pro-2"></script>
+<script src="room.js?v=kv-squad-pro-3"></script>
 </body></html>

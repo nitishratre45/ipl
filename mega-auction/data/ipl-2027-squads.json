@@ -1,0 +1,3453 @@
+{
+  "competition": "ipl",
+  "seasonYear": 2027,
+  "auctionStatus": "upcoming",
+  "source": "User-provided team-wise API snapshots",
+  "generatedAt": "2026-12-06",
+  "teamCount": 10,
+  "playerCount": 184,
+  "teams": [
+    {
+      "shortName": "CSK",
+      "name": "Chennai Super Kings",
+      "players": [
+        {
+          "id": "92",
+          "cricvizId": "64377",
+          "displayName": "Ruturaj Gaikwad",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 29
+        },
+        {
+          "id": "108",
+          "cricvizId": "17613",
+          "displayName": "Sanju Samson",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 32
+        },
+        {
+          "id": "109",
+          "cricvizId": "87338",
+          "displayName": "Kartik Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 14.2,
+          "winningBidDisplay": "₹14.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 20
+        },
+        {
+          "id": "88",
+          "cricvizId": "63520",
+          "displayName": "Shivam Dube",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 12,
+          "winningBidDisplay": "₹12 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 33
+        },
+        {
+          "id": "104",
+          "cricvizId": "71151",
+          "displayName": "Noor Ahmad",
+          "nationality": "Afghanistan",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 10,
+          "winningBidDisplay": "₹10 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 21
+        },
+        {
+          "id": "17",
+          "cricvizId": "23875",
+          "displayName": "Liam Livingstone",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 6,
+          "winningBidDisplay": "₹6 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "previousTeam": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 33
+        },
+        {
+          "id": "85",
+          "cricvizId": "63511",
+          "displayName": "Rahul Chahar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 5.2,
+          "winningBidDisplay": "₹5.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 27
+        },
+        {
+          "id": "99",
+          "cricvizId": "70442",
+          "displayName": "Anshul Kamboj",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 3.4,
+          "winningBidDisplay": "₹3.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 26
+        },
+        {
+          "id": "9",
+          "cricvizId": "65954",
+          "displayName": "Jack Edwards",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 3,
+          "winningBidDisplay": "₹3 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "previousTeam": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 26
+        },
+        {
+          "id": "84",
+          "cricvizId": "75144",
+          "displayName": "Dewald Brevis",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2.2,
+          "winningBidDisplay": "₹2.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 23
+        },
+        {
+          "id": "95",
+          "cricvizId": "74631",
+          "displayName": "Gurjapneet Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 2.2,
+          "winningBidDisplay": "₹2.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 28
+        },
+        {
+          "id": "97",
+          "cricvizId": "24868",
+          "displayName": "Akeal Hosein",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 33
+        },
+        {
+          "id": "106",
+          "cricvizId": "10301",
+          "displayName": "Jamie Overton",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 32
+        },
+        {
+          "id": "101",
+          "cricvizId": "20224",
+          "displayName": "Sarfaraz Khan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 29
+        },
+        {
+          "id": "103",
+          "cricvizId": "86445",
+          "displayName": "Ayush Mhatre",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 19
+        },
+        {
+          "id": "86",
+          "cricvizId": "70580",
+          "displayName": "Mukesh Choudhary",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 30
+        },
+        {
+          "id": "93",
+          "cricvizId": "78758",
+          "displayName": "Ramakrishna Ghosh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 29
+        },
+        {
+          "id": "94",
+          "cricvizId": "16937",
+          "displayName": "Shreyas Gopal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 33
+        },
+        {
+          "id": "107",
+          "cricvizId": "67543",
+          "displayName": "Urvil Patel",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 28
+        }
+      ]
+    },
+    {
+      "shortName": "DC",
+      "name": "Delhi Capitals",
+      "players": [
+        {
+          "id": "43",
+          "cricvizId": "17616",
+          "displayName": "Axar Patel",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 16.5,
+          "winningBidDisplay": "₹16.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 32
+        },
+        {
+          "id": "261",
+          "cricvizId": "17617",
+          "displayName": "Rishabh Pant",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 15,
+          "winningBidDisplay": "₹15 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "previousTeam": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 29
+        },
+        {
+          "id": "45",
+          "cricvizId": "20451",
+          "displayName": "KL Rahul",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 14,
+          "winningBidDisplay": "₹14 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 34
+        },
+        {
+          "id": "52",
+          "cricvizId": "73364",
+          "displayName": "Tristan Stubbs",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 10,
+          "winningBidDisplay": "₹10 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 26
+        },
+        {
+          "id": "37",
+          "cricvizId": "68788",
+          "displayName": "Auqib Nabi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 8.4,
+          "winningBidDisplay": "₹8.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 30
+        },
+        {
+          "id": "34",
+          "cricvizId": "31742",
+          "displayName": "Mukesh Kumar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 8,
+          "winningBidDisplay": "₹8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 33
+        },
+        {
+          "id": "48",
+          "cricvizId": "67627",
+          "displayName": "Ashutosh Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 3.8,
+          "winningBidDisplay": "₹3.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 28
+        },
+        {
+          "id": "36",
+          "cricvizId": "13575",
+          "displayName": "David Miller",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 37
+        },
+        {
+          "id": "33",
+          "cricvizId": "33186",
+          "displayName": "Kyle Jamieson",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 31
+        },
+        {
+          "id": "40",
+          "cricvizId": "28230",
+          "displayName": "Lungi Ngidi",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 30
+        },
+        {
+          "id": "47",
+          "cricvizId": "71449",
+          "displayName": "Sameer Rizvi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.95,
+          "winningBidDisplay": "₹0.95 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 23
+        },
+        {
+          "id": "49",
+          "cricvizId": "65301",
+          "displayName": "Prithvi Shaw",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 27
+        },
+        {
+          "id": "41",
+          "cricvizId": "86874",
+          "displayName": "Vipraj Nigam",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.5,
+          "winningBidDisplay": "₹0.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 22
+        },
+        {
+          "id": "53",
+          "cricvizId": "87978",
+          "displayName": "Madhav Tiwari",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.4,
+          "winningBidDisplay": "₹0.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 23
+        },
+        {
+          "id": "2",
+          "cricvizId": "20236",
+          "displayName": "Zeeshan Ansari",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.4,
+          "winningBidDisplay": "₹0.4 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "previousTeam": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 26
+        },
+        {
+          "id": "54",
+          "cricvizId": "76128",
+          "displayName": "Tripurana Vijay",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 25
+        }
+      ]
+    },
+    {
+      "shortName": "GT",
+      "name": "Gujarat Titans",
+      "players": [
+        {
+          "id": "235",
+          "cricvizId": "25242",
+          "displayName": "Rashid Khan",
+          "nationality": "Afghanistan",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 28
+        },
+        {
+          "id": "227",
+          "cricvizId": "65345",
+          "displayName": "Shubman Gill",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 16.5,
+          "winningBidDisplay": "₹16.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 27
+        },
+        {
+          "id": "225",
+          "cricvizId": "16261",
+          "displayName": "Jos Buttler",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 15.75,
+          "winningBidDisplay": "₹15.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 36
+        },
+        {
+          "id": "243",
+          "cricvizId": "44904",
+          "displayName": "Mohammed Siraj",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 12.25,
+          "winningBidDisplay": "₹12.25 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 32
+        },
+        {
+          "id": "234",
+          "cricvizId": "19720",
+          "displayName": "Kagiso Rabada",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 10.75,
+          "winningBidDisplay": "₹10.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 31
+        },
+        {
+          "id": "230",
+          "cricvizId": "59553",
+          "displayName": "Prasidh Krishna",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 9.5,
+          "winningBidDisplay": "₹9.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 30
+        },
+        {
+          "id": "238",
+          "cricvizId": "74538",
+          "displayName": "Sai Sudharsan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 8.5,
+          "winningBidDisplay": "₹8.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 25
+        },
+        {
+          "id": "228",
+          "cricvizId": "12693",
+          "displayName": "Jason Holder",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 7,
+          "winningBidDisplay": "₹7 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 35
+        },
+        {
+          "id": "22",
+          "cricvizId": "18000",
+          "displayName": "Harshal Patel",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "previousTeam": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 36
+        },
+        {
+          "id": "245",
+          "cricvizId": "50536",
+          "displayName": "Rahul Tewatia",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 33
+        },
+        {
+          "id": "246",
+          "cricvizId": "20226",
+          "displayName": "Washington Sundar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 3.2,
+          "winningBidDisplay": "₹3.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 27
+        },
+        {
+          "id": "232",
+          "cricvizId": "26160",
+          "displayName": "Glenn Phillips",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 30
+        },
+        {
+          "id": "237",
+          "cricvizId": "65783",
+          "displayName": "Sai Kishore",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 30
+        },
+        {
+          "id": "223",
+          "cricvizId": "65546",
+          "displayName": "Tom Banton",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 28
+        },
+        {
+          "id": "222",
+          "cricvizId": "74055",
+          "displayName": "Arshad Khan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 1.3,
+          "winningBidDisplay": "₹1.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 28
+        },
+        {
+          "id": "224",
+          "cricvizId": "76164",
+          "displayName": "Gurnoor Brar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 1.3,
+          "winningBidDisplay": "₹1.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 26
+        },
+        {
+          "id": "240",
+          "cricvizId": "76540",
+          "displayName": "Ashok Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 0.9,
+          "winningBidDisplay": "₹0.9 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 24
+        },
+        {
+          "id": "248",
+          "cricvizId": "18001",
+          "displayName": "Jayant Yadav",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 36
+        },
+        {
+          "id": "231",
+          "cricvizId": "72805",
+          "displayName": "Kumar Kushagra",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": false,
+          "winningBid": 0.65,
+          "winningBidDisplay": "₹0.65 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 22
+        },
+        {
+          "id": "236",
+          "cricvizId": "66837",
+          "displayName": "Anuj Rawat",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 27
+        },
+        {
+          "id": "244",
+          "cricvizId": "70453",
+          "displayName": "Manav Suthar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 24
+        },
+        {
+          "id": "242",
+          "cricvizId": "76212",
+          "displayName": "Nishant Sindhu",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2879",
+            "name": "Gujarat Titans",
+            "shortName": "GT"
+          },
+          "age": 22
+        }
+      ]
+    },
+    {
+      "shortName": "KKR",
+      "name": "Kolkata Knight Riders",
+      "players": [
+        {
+          "id": "148",
+          "cricvizId": "65397",
+          "displayName": "Cameron Green",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 25.2,
+          "winningBidDisplay": "₹25.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 27
+        },
+        {
+          "id": "165",
+          "cricvizId": "33718",
+          "displayName": "Rinku Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 13,
+          "winningBidDisplay": "₹13 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 29
+        },
+        {
+          "id": "152",
+          "cricvizId": "11658",
+          "displayName": "Sunil Narine",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 12,
+          "winningBidDisplay": "₹12 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 38
+        },
+        {
+          "id": "144",
+          "cricvizId": "68649",
+          "displayName": "Varun Chakaravarthy",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 12,
+          "winningBidDisplay": "₹12 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 35
+        },
+        {
+          "id": "159",
+          "cricvizId": "77153",
+          "displayName": "Harshit Rana",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 24
+        },
+        {
+          "id": "158",
+          "cricvizId": "65478",
+          "displayName": "Ramandeep Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 29
+        },
+        {
+          "id": "156",
+          "cricvizId": "76204",
+          "displayName": "Angkrish Raghuvanshi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 3,
+          "winningBidDisplay": "₹3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 21
+        },
+        {
+          "id": "142",
+          "cricvizId": "26170",
+          "displayName": "Finn Allen",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 27
+        },
+        {
+          "id": "143",
+          "cricvizId": "72965",
+          "displayName": "Vaibhav Arora",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 1.8,
+          "winningBidDisplay": "₹1.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 28
+        },
+        {
+          "id": "155",
+          "cricvizId": "20866",
+          "displayName": "Rovman Powell",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 33
+        },
+        {
+          "id": "164",
+          "cricvizId": "20009",
+          "displayName": "Tim Seifert",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 31
+        },
+        {
+          "id": "153",
+          "cricvizId": "16935",
+          "displayName": "Manish Pandey",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 37
+        },
+        {
+          "id": "162",
+          "cricvizId": "65841",
+          "displayName": "Anukul Roy",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 0.4,
+          "winningBidDisplay": "₹0.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 28
+        },
+        {
+          "id": "169",
+          "cricvizId": "66831",
+          "displayName": "Kartik Tyagi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 26
+        },
+        {
+          "id": "167",
+          "cricvizId": "74067",
+          "displayName": "Prashant Solanki",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 26
+        },
+        {
+          "id": "160",
+          "cricvizId": "60039",
+          "displayName": "Sarthak Ranjan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 30
+        },
+        {
+          "id": "147",
+          "cricvizId": "72721",
+          "displayName": "Saurabh Dubey",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1873",
+            "name": "Kolkata Knight Riders",
+            "shortName": "KKR"
+          },
+          "age": 28
+        }
+      ]
+    },
+    {
+      "shortName": "LSG",
+      "name": "Lucknow Super Giants",
+      "players": [
+        {
+          "id": "262",
+          "cricvizId": "23906",
+          "displayName": "Nicholas Pooran",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 21,
+          "winningBidDisplay": "₹21 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 31
+        },
+        {
+          "id": "55",
+          "cricvizId": "20030",
+          "displayName": "Kuldeep Yadav",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 13.25,
+          "winningBidDisplay": "₹13.25 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "previousTeam": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 31
+        },
+        {
+          "id": "273",
+          "cricvizId": "76160",
+          "displayName": "Mayank Yadav",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 11,
+          "winningBidDisplay": "₹11 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 24
+        },
+        {
+          "id": "254",
+          "cricvizId": "37709",
+          "displayName": "Josh Inglis",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 8.6,
+          "winningBidDisplay": "₹8.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 31
+        },
+        {
+          "id": "265",
+          "cricvizId": "70433",
+          "displayName": "Abdul Samad",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 4.2,
+          "winningBidDisplay": "₹4.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 27
+        },
+        {
+          "id": "250",
+          "cricvizId": "68296",
+          "displayName": "Ayush Badoni",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 27
+        },
+        {
+          "id": "259",
+          "cricvizId": "67617",
+          "displayName": "Mohsin Khan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 28
+        },
+        {
+          "id": "258",
+          "cricvizId": "12612",
+          "displayName": "Mitch Marsh",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 3.4,
+          "winningBidDisplay": "₹3.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 35
+        },
+        {
+          "id": "252",
+          "cricvizId": "79805",
+          "displayName": "Mukul Choudhary",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 2.6,
+          "winningBidDisplay": "₹2.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 22
+        },
+        {
+          "id": "60",
+          "cricvizId": "21837",
+          "displayName": "Sam Curran",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 2.4,
+          "winningBidDisplay": "₹2.4 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "previousTeam": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 28
+        },
+        {
+          "id": "266",
+          "cricvizId": "70625",
+          "displayName": "Shahbaz Ahmed",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 2.4,
+          "winningBidDisplay": "₹2.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 31
+        },
+        {
+          "id": "263",
+          "cricvizId": "76593",
+          "displayName": "Akshat Raghuwanshi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 2.2,
+          "winningBidDisplay": "₹2.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 23
+        },
+        {
+          "id": "257",
+          "cricvizId": "27774",
+          "displayName": "Aiden Markram",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 32
+        },
+        {
+          "id": "269",
+          "cricvizId": "69004",
+          "displayName": "Akash Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 24
+        },
+        {
+          "id": "271",
+          "cricvizId": "68286",
+          "displayName": "Arjun Tendulkar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 27
+        },
+        {
+          "id": "255",
+          "cricvizId": "82909",
+          "displayName": "Arshin Kulkarni",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 21
+        },
+        {
+          "id": "264",
+          "cricvizId": "86771",
+          "displayName": "Digvesh Singh Rathi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 26
+        },
+        {
+          "id": "274",
+          "cricvizId": "84374",
+          "displayName": "Prince Yadav",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 24
+        }
+      ]
+    },
+    {
+      "shortName": "MI",
+      "name": "Mumbai Indians",
+      "players": [
+        {
+          "id": "171",
+          "cricvizId": "67190",
+          "displayName": "Arshdeep Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "previousTeam": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 27
+        },
+        {
+          "id": "119",
+          "cricvizId": "16096",
+          "displayName": "Jasprit Bumrah",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 33
+        },
+        {
+          "id": "141",
+          "cricvizId": "20861",
+          "displayName": "Suryakumar Yadav",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 16.35,
+          "winningBidDisplay": "₹16.35 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 36
+        },
+        {
+          "id": "137",
+          "cricvizId": "11326",
+          "displayName": "Rohit Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 16.3,
+          "winningBidDisplay": "₹16.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 39
+        },
+        {
+          "id": "140",
+          "cricvizId": "69845",
+          "displayName": "Tilak Varma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 8,
+          "winningBidDisplay": "₹8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 24
+        },
+        {
+          "id": "122",
+          "cricvizId": "79429",
+          "displayName": "Naman Dhir",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 5.25,
+          "winningBidDisplay": "₹5.25 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 26
+        },
+        {
+          "id": "125",
+          "cricvizId": "65551",
+          "displayName": "Will Jacks",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 5.25,
+          "winningBidDisplay": "₹5.25 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 28
+        },
+        {
+          "id": "135",
+          "cricvizId": "66048",
+          "displayName": "Sherfane Rutherford",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2.6,
+          "winningBidDisplay": "₹2.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 28
+        },
+        {
+          "id": "136",
+          "cricvizId": "14334",
+          "displayName": "Mitch Santner",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 34
+        },
+        {
+          "id": "139",
+          "cricvizId": "27765",
+          "displayName": "Shardul Thakur",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 35
+        },
+        {
+          "id": "121",
+          "cricvizId": "17614",
+          "displayName": "Quinton de Kock",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 1,
+          "winningBidDisplay": "₹1 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 33
+        },
+        {
+          "id": "134",
+          "cricvizId": "37670",
+          "displayName": "Ryan Rickelton",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 1,
+          "winningBidDisplay": "₹1 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 30
+        },
+        {
+          "id": "117",
+          "cricvizId": "22181",
+          "displayName": "Corbin Bosch",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 32
+        },
+        {
+          "id": "126",
+          "cricvizId": "72996",
+          "displayName": "Ashwani Kumar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 25
+        },
+        {
+          "id": "138",
+          "cricvizId": "66897",
+          "displayName": "Raghu Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 33
+        },
+        {
+          "id": "115",
+          "cricvizId": "76211",
+          "displayName": "Raj Bawa",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 24
+        }
+      ]
+    },
+    {
+      "shortName": "PBKS",
+      "name": "Punjab Kings",
+      "players": [
+        {
+          "id": "183",
+          "cricvizId": "22014",
+          "displayName": "Shreyas Iyer",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 26.75,
+          "winningBidDisplay": "₹26.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 32
+        },
+        {
+          "id": "132",
+          "cricvizId": "16093",
+          "displayName": "Hardik Pandya",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "previousTeam": {
+            "id": "1854",
+            "name": "Mumbai Indians",
+            "shortName": "MI"
+          },
+          "age": 33
+        },
+        {
+          "id": "177",
+          "cricvizId": "14621",
+          "displayName": "Yuzvendra Chahal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 36
+        },
+        {
+          "id": "191",
+          "cricvizId": "10925",
+          "displayName": "Marcus Stoinis",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 11,
+          "winningBidDisplay": "₹11 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 37
+        },
+        {
+          "id": "184",
+          "cricvizId": "68021",
+          "displayName": "Marco Jansen",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 7,
+          "winningBidDisplay": "₹7 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 26
+        },
+        {
+          "id": "190",
+          "cricvizId": "34331",
+          "displayName": "Shashank Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 5.5,
+          "winningBidDisplay": "₹5.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 35
+        },
+        {
+          "id": "180",
+          "cricvizId": "46139",
+          "displayName": "Ben Dwarshuis",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 4.4,
+          "winningBidDisplay": "₹4.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 32
+        },
+        {
+          "id": "188",
+          "cricvizId": "68831",
+          "displayName": "Prabhsimran Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": false,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 26
+        },
+        {
+          "id": "172",
+          "cricvizId": "75656",
+          "displayName": "Priyansh Arya",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 3.8,
+          "winningBidDisplay": "₹3.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 25
+        },
+        {
+          "id": "178",
+          "cricvizId": "73472",
+          "displayName": "Cooper Connolly",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 3,
+          "winningBidDisplay": "₹3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 23
+        },
+        {
+          "id": "174",
+          "cricvizId": "66512",
+          "displayName": "Azmatullah Omarzai",
+          "nationality": "Afghanistan",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 2.4,
+          "winningBidDisplay": "₹2.4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 26
+        },
+        {
+          "id": "194",
+          "cricvizId": "74053",
+          "displayName": "Vijaykumar Vyshak",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 1.8,
+          "winningBidDisplay": "₹1.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 29
+        },
+        {
+          "id": "192",
+          "cricvizId": "65344",
+          "displayName": "Yash Thakur",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 1.6,
+          "winningBidDisplay": "₹1.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 27
+        },
+        {
+          "id": "176",
+          "cricvizId": "69782",
+          "displayName": "Harpreet Brar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 31
+        },
+        {
+          "id": "193",
+          "cricvizId": "34672",
+          "displayName": "Vishnu Vinod",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.95,
+          "winningBidDisplay": "₹0.95 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 33
+        },
+        {
+          "id": "175",
+          "cricvizId": "55170",
+          "displayName": "Xavier Bartlett",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 0.8,
+          "winningBidDisplay": "₹0.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 27
+        },
+        {
+          "id": "182",
+          "cricvizId": "76208",
+          "displayName": "Harnoor Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 23
+        },
+        {
+          "id": "185",
+          "cricvizId": "79510",
+          "displayName": "Musheer Khan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 21
+        },
+        {
+          "id": "189",
+          "cricvizId": "78777",
+          "displayName": "Suryansh Shedge",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2040",
+            "name": "Punjab Kings",
+            "shortName": "PBKS"
+          },
+          "age": 23
+        }
+      ]
+    },
+    {
+      "shortName": "RCB",
+      "name": "Royal Challengers Bengaluru",
+      "players": [
+        {
+          "id": "208",
+          "cricvizId": "13144",
+          "displayName": "Virat Kohli",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 21,
+          "winningBidDisplay": "₹21 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 38
+        },
+        {
+          "id": "206",
+          "cricvizId": "14327",
+          "displayName": "Josh Hazlewood",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 12.5,
+          "winningBidDisplay": "₹12.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 35
+        },
+        {
+          "id": "214",
+          "cricvizId": "28502",
+          "displayName": "Phil Salt",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 11.5,
+          "winningBidDisplay": "₹11.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 30
+        },
+        {
+          "id": "215",
+          "cricvizId": "20033",
+          "displayName": "Jitesh Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 11,
+          "winningBidDisplay": "₹11 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 33
+        },
+        {
+          "id": "213",
+          "cricvizId": "29333",
+          "displayName": "Rajat Patidar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 11,
+          "winningBidDisplay": "₹11 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 33
+        },
+        {
+          "id": "197",
+          "cricvizId": "12690",
+          "displayName": "Bhuvneshwar Kumar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 10.75,
+          "winningBidDisplay": "₹10.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 36
+        },
+        {
+          "id": "207",
+          "cricvizId": "34170",
+          "displayName": "Venkatesh Iyer",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 7,
+          "winningBidDisplay": "₹7 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 31
+        },
+        {
+          "id": "200",
+          "cricvizId": "68859",
+          "displayName": "Rasikh Dar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 6,
+          "winningBidDisplay": "₹6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 26
+        },
+        {
+          "id": "212",
+          "cricvizId": "20456",
+          "displayName": "Krunal Pandya",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 5.75,
+          "winningBidDisplay": "₹5.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 35
+        },
+        {
+          "id": "202",
+          "cricvizId": "68716",
+          "displayName": "Yash Dayal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 5,
+          "winningBidDisplay": "₹5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 28
+        },
+        {
+          "id": "201",
+          "cricvizId": "67369",
+          "displayName": "Tim David",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 3,
+          "winningBidDisplay": "₹3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 30
+        },
+        {
+          "id": "216",
+          "cricvizId": "80525",
+          "displayName": "Suyash Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 2.6,
+          "winningBidDisplay": "₹2.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 23
+        },
+        {
+          "id": "211",
+          "cricvizId": "68292",
+          "displayName": "Devdutt Padikkal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 26
+        },
+        {
+          "id": "204",
+          "cricvizId": "15670",
+          "displayName": "Jacob Duffy",
+          "nationality": "New Zealand",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 32
+        },
+        {
+          "id": "220",
+          "cricvizId": "51461",
+          "displayName": "Nuwan Thushara",
+          "nationality": "Sri Lanka",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 1.6,
+          "winningBidDisplay": "₹1.6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 32
+        },
+        {
+          "id": "217",
+          "cricvizId": "58377",
+          "displayName": "Romario Shepherd",
+          "nationality": "West Indies",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 32
+        },
+        {
+          "id": "199",
+          "cricvizId": "69894",
+          "displayName": "Jordan Cox",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 26
+        },
+        {
+          "id": "218",
+          "cricvizId": "86886",
+          "displayName": "Abhinandan Singh",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 29
+        },
+        {
+          "id": "198",
+          "cricvizId": "91255",
+          "displayName": "Kanishk Chouhan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 20
+        },
+        {
+          "id": "210",
+          "cricvizId": "76210",
+          "displayName": "Vicky Ostwal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "2138",
+            "name": "Royal Challengers Bengaluru",
+            "shortName": "RCB"
+          },
+          "age": 24
+        }
+      ]
+    },
+    {
+      "shortName": "RR",
+      "name": "Rajasthan Royals",
+      "players": [
+        {
+          "id": "67",
+          "cricvizId": "68314",
+          "displayName": "Yashasvi Jaiswal",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 24
+        },
+        {
+          "id": "68",
+          "cricvizId": "71456",
+          "displayName": "Dhruv Jurel",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 14,
+          "winningBidDisplay": "₹14 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 25
+        },
+        {
+          "id": "66",
+          "cricvizId": "13143",
+          "displayName": "Ravindra Jadeja",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": false,
+          "winningBid": 14,
+          "winningBidDisplay": "₹14 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 38
+        },
+        {
+          "id": "61",
+          "cricvizId": "65476",
+          "displayName": "Riyan Parag",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 14,
+          "winningBidDisplay": "₹14 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 25
+        },
+        {
+          "id": "56",
+          "cricvizId": "28503",
+          "displayName": "Jofra Archer",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 12.5,
+          "winningBidDisplay": "₹12.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 31
+        },
+        {
+          "id": "267",
+          "cricvizId": "11458",
+          "displayName": "Mohammad Shami",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 8,
+          "winningBidDisplay": "₹8 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "previousTeam": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 36
+        },
+        {
+          "id": "57",
+          "cricvizId": "70430",
+          "displayName": "Ravi Bishnoi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 7.2,
+          "winningBidDisplay": "₹7.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 26
+        },
+        {
+          "id": "79",
+          "cricvizId": "15660",
+          "displayName": "Sandeep Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 4,
+          "winningBidDisplay": "₹4 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 33
+        },
+        {
+          "id": "58",
+          "cricvizId": "52827",
+          "displayName": "Nandre Burger",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 3.5,
+          "winningBidDisplay": "₹3.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 31
+        },
+        {
+          "id": "77",
+          "cricvizId": "16094",
+          "displayName": "Dasun Shanaka",
+          "nationality": "Sri Lanka",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 35
+        },
+        {
+          "id": "81",
+          "cricvizId": "83313",
+          "displayName": "Vaibhav Sooryavanshi",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 1.1,
+          "winningBidDisplay": "₹1.1 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 15
+        },
+        {
+          "id": "64",
+          "cricvizId": "68473",
+          "displayName": "Donovan Ferreira",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 1,
+          "winningBidDisplay": "₹1 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 28
+        },
+        {
+          "id": "71",
+          "cricvizId": "71452",
+          "displayName": "Sushant Mishra",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.9,
+          "winningBidDisplay": "₹0.9 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 25
+        },
+        {
+          "id": "63",
+          "cricvizId": "74047",
+          "displayName": "Shubham Dubey",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.8,
+          "winningBidDisplay": "₹0.8 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 32
+        },
+        {
+          "id": "268",
+          "cricvizId": "69572",
+          "displayName": "Manimaran Siddharth",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.75,
+          "winningBidDisplay": "₹0.75 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "previousTeam": {
+            "id": "2880",
+            "name": "Lucknow Super Giants",
+            "shortName": "LSG"
+          },
+          "age": 28
+        },
+        {
+          "id": "72",
+          "cricvizId": "87914",
+          "displayName": "Aman Rao",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 22
+        },
+        {
+          "id": "78",
+          "cricvizId": "90896",
+          "displayName": "Brijesh Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 27
+        },
+        {
+          "id": "73",
+          "cricvizId": "81719",
+          "displayName": "Lhuan-dré Pretorius",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 20
+        },
+        {
+          "id": "74",
+          "cricvizId": "92045",
+          "displayName": "Yash Punja",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1558",
+            "name": "Rajasthan Royals",
+            "shortName": "RR"
+          },
+          "age": 20
+        }
+      ]
+    },
+    {
+      "shortName": "SRH",
+      "name": "Sunrisers Hyderabad",
+      "players": [
+        {
+          "id": "14",
+          "cricvizId": "23673",
+          "displayName": "Heinrich Klaasen",
+          "nationality": "South Africa",
+          "isOverseas": true,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 23,
+          "winningBidDisplay": "₹23 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 35
+        },
+        {
+          "id": "6",
+          "cricvizId": "14153",
+          "displayName": "Pat Cummins",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 18,
+          "winningBidDisplay": "₹18 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 33
+        },
+        {
+          "id": "25",
+          "cricvizId": "65346",
+          "displayName": "Abhishek Sharma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": true,
+          "winningBid": 14,
+          "winningBidDisplay": "₹14 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 26
+        },
+        {
+          "id": "13",
+          "cricvizId": "20227",
+          "displayName": "Ishan Kishan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": true,
+          "winningBid": 11.25,
+          "winningBidDisplay": "₹11.25 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 28
+        },
+        {
+          "id": "21",
+          "cricvizId": "74028",
+          "displayName": "Nitish Kumar Reddy",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 6,
+          "winningBidDisplay": "₹6 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 23
+        },
+        {
+          "id": "39",
+          "cricvizId": "37001",
+          "displayName": "Thangarasu Natarajan",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 5,
+          "winningBidDisplay": "₹5 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "previousTeam": {
+            "id": "1396",
+            "name": "Delhi Capitals",
+            "shortName": "DC"
+          },
+          "age": 35
+        },
+        {
+          "id": "83",
+          "cricvizId": "43272",
+          "displayName": "Khaleel Ahmed",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 4.8,
+          "winningBidDisplay": "₹4.8 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "previousTeam": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 29
+        },
+        {
+          "id": "89",
+          "cricvizId": "68917",
+          "displayName": "Nathan Ellis",
+          "nationality": "Australia",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 2,
+          "winningBidDisplay": "₹2 Cr",
+          "squadStatus": "traded",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "previousTeam": {
+            "id": "1622",
+            "name": "Chennai Super Kings",
+            "shortName": "CSK"
+          },
+          "age": 32
+        },
+        {
+          "id": "3",
+          "cricvizId": "72140",
+          "displayName": "Salil Arora",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Wicketkeeper",
+          "capped": false,
+          "winningBid": 1.5,
+          "winningBidDisplay": "₹1.5 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 24
+        },
+        {
+          "id": "7",
+          "cricvizId": "77440",
+          "displayName": "Eshan Malinga",
+          "nationality": "Sri Lanka",
+          "isOverseas": true,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 1.2,
+          "winningBidDisplay": "₹1.2 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 25
+        },
+        {
+          "id": "4",
+          "cricvizId": "16178",
+          "displayName": "Brydon Carse",
+          "nationality": "England",
+          "isOverseas": true,
+          "role": "All-Rounder",
+          "capped": true,
+          "winningBid": 1,
+          "winningBidDisplay": "₹1 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 31
+        },
+        {
+          "id": "29",
+          "cricvizId": "87977",
+          "displayName": "Aniket Verma",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 24
+        },
+        {
+          "id": "8",
+          "cricvizId": "74025",
+          "displayName": "Harsh Dubey",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": true,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 24
+        },
+        {
+          "id": "10",
+          "cricvizId": "88265",
+          "displayName": "Krains Fuletra",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 22
+        },
+        {
+          "id": "12",
+          "cricvizId": "87731",
+          "displayName": "Praful Hinge",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 24
+        },
+        {
+          "id": "26",
+          "cricvizId": "83039",
+          "displayName": "Ravichandran Smaran",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Batter",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 23
+        },
+        {
+          "id": "24",
+          "cricvizId": "78832",
+          "displayName": "Sakib Hussain",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 21
+        },
+        {
+          "id": "16",
+          "cricvizId": "90837",
+          "displayName": "Shivang Kumar",
+          "nationality": "India",
+          "isOverseas": false,
+          "role": "Bowler",
+          "capped": false,
+          "winningBid": 0.3,
+          "winningBidDisplay": "₹0.3 Cr",
+          "squadStatus": "retained",
+          "team": {
+            "id": "1153",
+            "name": "Sunrisers Hyderabad",
+            "shortName": "SRH"
+          },
+          "age": 24
+        }
+      ]
+    }
+  ]
+}

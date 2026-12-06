@@ -714,3 +714,22 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
   .main-column,.side-column{min-width:0!important}
   .history-panel,.side-card,.host-tools,.chat-panel{min-width:0;max-width:100%}
 }
+
+
+/* Squad acquisition breakdown */
+.squad-breakdown{display:flex;flex-wrap:wrap;gap:7px;padding:10px 11px;margin:8px 0;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05}
+.squad-breakdown>span{display:flex;align-items:center;gap:6px;color:#9eacc0;font-size:8px;font-weight:900;letter-spacing:.06em}
+.squad-breakdown b{color:#f1f5fb;font-size:11px}
+.squad-subhead{padding:10px 2px 5px;color:#91a5bd;font-size:8px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase}
+.squad-player-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid #ffffff0d}
+.squad-player-info{display:flex;min-width:0;flex-direction:column;gap:4px}
+.squad-player-info>b{font-size:11px;color:#f1f5fb;overflow-wrap:anywhere}
+.squad-player-info>small{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#93a3b9;font-size:8px}
+.squad-player-price{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;gap:3px}
+.squad-player-price>b{font-size:11px;color:#f3f6fc}
+.squad-player-price>small{font-size:7px;color:#8291a7}
+.squad-status{display:inline-flex;padding:3px 6px;border-radius:5px;font-size:7px;font-style:normal;font-weight:1000;letter-spacing:.06em}
+.squad-status.retained{background:#183c2b;color:#6be5a3;border:1px solid #36bd7955}
+.squad-status.auction-bought{background:#26354c;color:#9ec8ff;border:1px solid #6b9bd655}
+.squad-data-note{margin-top:9px;padding:9px 10px;border-radius:8px;background:#d99a2812;border:1px solid #d99a2840;color:#e9c68b;font-size:9px;line-height:1.5}
+@media(max-width:680px){.squad-breakdown{padding:8px;gap:9px}.squad-player-row{padding:9px 2px}.squad-player-info>b{font-size:10px}.squad-player-price>b{font-size:10px}}

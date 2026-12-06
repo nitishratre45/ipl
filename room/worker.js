@@ -28,6 +28,27 @@ async function composeRoomSquads(env,roomCode,rosters,includeD1=true){const purc
 async function saveRoomSquads(env,roomCode,rosters,includeD1=true){const snapshot=await composeRoomSquads(env,roomCode,rosters,includeD1);await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":squads",JSON.stringify(snapshot));roomSquadCache.set(roomCode,{snapshot,until:Date.now()+10000});return snapshot;}
 async function loadRoomSquads(env,roomCode,rosters){const cached=roomSquadCache.get(roomCode);if(cached&&Date.now()<cached.until)return cached.snapshot;const stored=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":squads",{type:"json"});if(stored?.version===1&&stored?.teams){roomSquadCache.set(roomCode,{snapshot:stored,until:Date.now()+10000});return stored;}return await saveRoomSquads(env,roomCode,rosters,true);}
 
+
+async function publishRoom(env,roomCode,event="refresh"){
+ try{roomDetailCache.delete(roomCode);if(!env.ROOM_HUB)return;const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));await stub.fetch("https://room-hub/broadcast",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:event,at:Date.now()})});}catch(e){console.error("Room broadcast failed",e);}
+}
+export class RoomHub {
+ constructor(state,env){this.state=state;this.env=env;this.sockets=new Set();}
+ async fetch(request){
+  const url=new URL(request.url);
+  if(request.method==="POST"&&url.pathname==="/broadcast"){
+   const payload=await request.json().catch(()=>({type:"refresh"})),message=JSON.stringify({type:"room-update",event:safeText(payload.type,30),at:Number(payload.at)||Date.now()});
+   for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}
+   return json({ok:true,connections:this.sockets.size});
+  }
+  if(request.headers.get("Upgrade")!=="websocket")return fail("WebSocket upgrade required.",426);
+  const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();this.sockets.add(server);
+  server.addEventListener("close",()=>this.sockets.delete(server));server.addEventListener("error",()=>this.sockets.delete(server));
+  server.send(JSON.stringify({type:"connected",at:Date.now()}));
+  return new Response(null,{status:101,webSocket:client});
+ }
+}
+
 export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname.replace(/\/$/,"");
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400"}});
@@ -63,9 +84,16 @@ export default {async fetch(request,env){
    await saveRoomSquads(env,roomCode,squads,false);
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
-  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire))?$/);
+  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync))?$/);
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
+  if(action==="live"&&request.method==="GET"){
+   if(!env.ROOM_HUB)return fail("Live room service is not configured.",503);
+   const memberId=safeText(url.searchParams.get("memberId"),100);
+   const member=await env.DB.prepare("SELECT id FROM members WHERE id=? AND room_code=?").bind(memberId,roomCode).first();
+   if(!member)return fail("Join this room to connect to live updates.",403);
+   const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));return stub.fetch(request);
+  }
   if(action==="team"&&request.method==="POST"){
    const room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
    if(!room)return fail("Room not found. Check the Room ID.",404);
@@ -150,6 +178,7 @@ export default {async fetch(request,env){
   const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
   if(!member)return fail("Join this room first.");
   const isHost=!!member.is_host;
+  if(action==="sync"&&request.method==="POST"){await publishRoom(env,roomCode,"refresh");return json({ok:true});}
   if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
   if(action==="kick"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can remove a participant.",403);

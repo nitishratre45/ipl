@@ -1,15 +1,15 @@
 const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
 const TEAMS=[
-["CSK","Chennai Super Kings","#f5d800","#0869ad","https://www.chennaisuperkings.com/assets/images/mainlogo.png"],
-["DC","Delhi Capitals","#173d8d","#ef4549","https://toppng.com/uploads/preview/delhi-capitals-115628697247engstghus.png"],
-["GT","Gujarat Titans","#061b31","#bda15d","https://img.ipl.com/upload/20260109/6d0de6666936b27eaafa37462841054c.png"],
-["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://image.pngaaa.com/436/52436-middle.png"],
-["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://d13ir53smqqeyp.cloudfront.net/flags/cr-flags/FC-LSG1%402x.png"],
-["MI","Mumbai Indians","#075d91","#e8ce83","https://www.pngfind.com/pngs/m/671-6711175_mumbai-indians-logo-png-mumbai-indians-logo-download.png"],
-["PBKS","Punjab Kings","#e50919","#ffdfb0","https://www.punjabkingsipl.in/static-assets/images/cssimages/logo.png"],
-["RR","Rajasthan Royals","#ed0870","#162d6c","https://img1.hscicdn.com/image/upload/f_auto/lsci/db/PICTURES/CMS/313400/313423.logo.png"],
-["RCB","Royal Challengers Bengaluru","#e20a20","#092c5c","https://www.iplt20.com/_next/image?q=75&url=%2Fapi%2Fteam-assets%3Fpathname%3Dstatic%252Fteams%252F2138%252Fapps%252Ffixture_team_logo_light.png%26brand%3Dipl&w=3840"],
-["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://www.vhv.rs/dpng/d/423-4231288_sunrisers-hyderabad-logo-png-transparent-png.png"]
+["CSK","Chennai Super Kings","#f5d800","#0869ad","https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png"],
+["DC","Delhi Capitals","#173d8d","#ef4549","https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png"],
+["GT","Gujarat Titans","#061b31","#bda15d","https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png"],
+["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png"],
+["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png"],
+["MI","Mumbai Indians","#075d91","#e8ce83","https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png"],
+["PBKS","Punjab Kings","#e50919","#ffdfb0","https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png"],
+["RR","Rajasthan Royals","#ed0870","#162d6c","https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png"],
+["RCB","Royal Challengers Bengaluru","#e20a20","#092c5c","https://documents.iplt20.com/ipl/RCB/Logos/Logooutline/RCBoutline.png"],
+["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png"]
 ];
 const $=id=>document.getElementById(id);
 let currentRoom=null,currentMember=null,pollTimer=null,presenceTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All",roomLoadSequence=0,roomRefreshQueued=false;

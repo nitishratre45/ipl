@@ -286,8 +286,23 @@ function renderRoom(d){
     e.preventDefault();const name=nameInput.value.trim();
     if(!name||!selected){notice("Enter your name and choose an available team.",true);return;}
     joinBtn.disabled=true;joinBtn.textContent="Checking availability…";
-    try{const fresh=await getFreshAvailability();if((fresh.members||[]).some(m=>m.team_id===selected)){notice(teamName(selected)+" was just taken. Select another franchise.",true);joinBtn.textContent="Join Auction Room →";refreshJoin();return;}joinBtn.textContent="Joining room…";const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected,retainedPlayerIds:[...selectedRetentions],deviceToken:getRoomDeviceToken(r.code)}));saveDisplayName(name);currentMember=out.memberId;saveSession(r.code,currentMember);if(out.alreadyJoined)notice("You already joined as "+teamName(out.teamId)+". Changing your display name will not create another franchise.");connectRoomSocket();fetch(API+"/rooms/"+r.code+"/sync",body({memberId:currentMember})).catch(()=>{});$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
-    catch(err){notice(err.message,true);joinBtn.textContent="Join Auction Room →";refreshJoin();}
+    try{
+     const fresh=await getFreshAvailability();
+     if((fresh.members||[]).some(m=>m.team_id===selected)){
+      notice(teamName(selected)+" was just taken. Select another franchise.",true);
+      joinBtn.textContent="Join Auction Room →";refreshJoin();return;
+     }
+     joinBtn.textContent="Saving your team and retained players…";
+     const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected,retainedPlayerIds:[...selectedRetentions],deviceToken:getRoomDeviceToken(r.code)}));
+     saveDisplayName(name);
+     await enterRoom(r.code,out.memberId);
+     const retainedCount=Number(out.retainedPlayers||selectedRetentions.size||0);
+     notice("✓ Joined successfully as "+teamName(out.teamId||selected)+". "+retainedCount+" retained player(s) saved.");
+     if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");
+    }catch(err){
+     notice("Join status: "+err.message+". If your team was saved, reload this room link; it will restore your membership.",true);
+     joinBtn.textContent="Retry / Check Join";refreshJoin();
+    }
    };
   }
  }

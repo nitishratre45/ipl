@@ -1,5 +1,5 @@
 const publicLobbyMode=new URLSearchParams(location.search).get("mode")==="public";if(publicLobbyMode){document.documentElement.classList.add("public-lobby-mode");const hero=document.getElementById("homeHero");if(hero)hero.hidden=true;}
-const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
+const API="https://ipl-auction-rooms-api.nitish-3.workers.dev/api";
 const TEAMS=[
 ["CSK","Chennai Super Kings","#f5d800","#0869ad","https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png"],
 ["DC","Delhi Capitals","#173d8d","#ef4549","https://commons.wikimedia.org/wiki/Special:FilePath/Delhi_Capitals_Logo.png"],

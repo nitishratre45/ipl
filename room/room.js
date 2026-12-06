@@ -1,4 +1,4 @@
-const API="https://ipl-auction-rooms-api.pages-1.workers.dev/api";
+const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
 const TEAMS=[["CSK","Chennai Super Kings"],["MI","Mumbai Indians"],["RCB","Royal Challengers Bengaluru"],["KKR","Kolkata Knight Riders"],["SRH","Sunrisers Hyderabad"],["RR","Rajasthan Royals"],["DC","Delhi Capitals"],["PBKS","Punjab Kings"],["GT","Gujarat Titans"],["LSG","Lucknow Super Giants"]];
 const $=id=>document.getElementById(id);
 let currentRoom=null,currentMember=null,pollTimer=null,latestData=null;

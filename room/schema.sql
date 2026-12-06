@@ -56,6 +56,8 @@ CREATE TABLE auction_state (
   current_bid INTEGER NOT NULL DEFAULT 0,
   current_member_id TEXT,
   current_team_id TEXT,
+  timer_seconds INTEGER NOT NULL DEFAULT 10,
+  deadline_ms INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_rooms_public ON rooms(visibility,status,created_at);

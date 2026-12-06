@@ -98,7 +98,7 @@ async function loadOnline(silent=false){
 }
 $("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
 let auctionResultTimer=null,auctionResultHoldUntil=0,recoveringNextPlayer=false,lastRecoveryAttempt=0;
-function applyAuctionResultHold(){const held=Date.now()<auctionResultHoldUntil,stage=$("auctionStage"),bid=document.querySelector(".bid-panel");if(stage)stage.hidden=held;if(bid)bid.hidden=held||!(roomTab==="activity"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);}
+function applyAuctionResultHold(){const held=Date.now()<auctionResultHoldUntil,stage=$("auctionStage"),bid=document.querySelector(".bid-panel");if(stage)stage.hidden=held;if(bid)bid.hidden=held||!(roomTab!=="settings"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);}
 function showAuctionResult(player){
  const banner=$("auctionResultBanner");if(!banner)return;
  clearTimeout(auctionResultTimer);auctionResultHoldUntil=Date.now()+4500;
@@ -148,7 +148,7 @@ function applyRoomTab(){
  const host=!!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);
  const show=(selector,visible)=>{const el=document.querySelector(selector);if(el){el.hidden=!visible;el.classList.toggle("tab-hidden",!visible);}};
  document.querySelectorAll("[data-room-tab]").forEach(b=>{const active=b.dataset.roomTab===roomTab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
- show(".auction-stage",roomTab==="activity");
+ show(".auction-stage",roomTab!=="settings");
  show(".history-panel",roomTab==="activity");
  show(".chat-panel",roomTab==="activity");
  show(".side-card:nth-child(1)",roomTab==="community");
@@ -159,7 +159,7 @@ function applyRoomTab(){
  show(".side-column",roomTab==="squad"||roomTab==="community");
  show("#settingsInfo",roomTab==="settings"&&!host);
  const bid=document.querySelector(".bid-panel");
- if(bid)bid.hidden=!(roomTab==="activity"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);
+ if(bid)bid.hidden=!(roomTab!=="settings"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);
 }
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id),paused=!!d.auctionPaused;
@@ -198,7 +198,7 @@ function renderRoom(d){
  }
 
  $("roomTitle").textContent=r.name;$("roomCodeText").textContent="ROOM ID: "+r.code;$("roomTypeText").textContent=r.visibility.toUpperCase()+" · IPL 2027";$("roomStatus").textContent=r.status.toUpperCase();const pauseBtn=$("auctionPauseToggle");if(pauseBtn){pauseBtn.hidden=!(host&&r.status==="live"&&!!current);pauseBtn.textContent=paused?"▶ Resume":"⏸ Stop";pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.onclick=()=>action(paused?"resume":"pause");pauseBtn.title=paused?"Resume the auction timer":"Pause the auction timer";}
- $("hostTools").hidden=!host;const topStart=$("topStartAuction");if(topStart){topStart.hidden=!(host&&waiting);topStart.disabled=!(host&&waiting);topStart.onclick=()=>action("start");}$("bidPanel").hidden=!(r.status==="live"&&current);
+ $("hostTools").hidden=!host;const topStart=$("topStartAuction");if(topStart){topStart.hidden=!(host&&waiting);topStart.disabled=!(host&&waiting);topStart.onclick=()=>action("start");}$("bidPanel").hidden=!(roomTab!=="settings"&&r.status==="live"&&current);
  $("memberCount").textContent=d.members.length+"/10";$("playerCount").textContent=d.players.filter(p=>Number(p.auction_serial_no)>0).length+" AUCTION LOTS";$("soldCount").textContent=d.players.filter(p=>p.status==="sold").length+" ASSIGNED / SOLD";
  $("auctionStage").innerHTML=current?'<div class="stage-label">NOW ON THE BLOCK</div><div class="active-player"><div class="active-player-info"><div class="role">'+escapeHtml(current.role.toUpperCase())+' · '+escapeHtml(current.country.toUpperCase())+'</div><h2>'+escapeHtml(current.name)+'</h2><p>BASE PRICE</p><span class="base-price">'+money(current.base_price)+'</span></div><div class="active-player-side"><div class="live-current-bid"><small>CURRENT BID</small><strong id="currentBid">'+money(d.state?.current_bid)+'</strong><span id="currentBidder">'+escapeHtml(d.state?.current_team_id?teamName(d.state.current_team_id):"Waiting for first bid")+'</span></div><button type="button" class="auction-clock" id="auctionClock" data-deadline="'+(paused?0:Number(d.state?.deadline_ms||0))+'"><small>'+(paused?"PAUSED":"TIME LEFT")+'</small><strong>'+(paused?Math.max(0,Math.ceil(Number(d.pausedRemainingMs||0)/1000)):10)+'</strong><em>SEC</em></button></div></div>':'<div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>'+(r.status==="completed"?"Auction completed":waiting?"Waiting for players":"Ready for next player")+'</h3><p>'+(waiting?d.members.length+'/10 franchises joined · '+(host?"Your room is ready. Start whenever you want.":"Waiting for the room host to start the auction."):"Host can call the next auction player.")+'</p>'+(waiting&&host?'<button type="button" class="primary-btn stage-start-btn" id="stageStartAuction">▶ Start Auction Now</button>':'')+'</div>';
  const bidder=d.currentBidder;const bidLabel=bidder?teamName(bidder.team_id)+" · "+bidder.display_name:"Waiting for first bid";const bidAmount=$("currentBid"),bidTeam=$("currentBidder");if(bidAmount)bidAmount.textContent=money(d.state?.current_bid);if(bidTeam)bidTeam.textContent=bidLabel;const purseLabel=$("bidPurse");if(purseLabel)purseLabel.textContent=me?"Purse: "+money(me.purse_remaining):"Join a franchise to bid";

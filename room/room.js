@@ -123,15 +123,18 @@ async function refreshJoinTeamAvailability(){
  try{
   const data=await api("/rooms/"+code,{silent:true});if(seq!==joinAvailabilitySeq)return;
   const occupied=new Map((data.members||[]).map(member=>[member.team_id,member]));
+  const joiningName=$("joinName").value.trim().toLocaleLowerCase();
   grid.querySelectorAll(".team-card").forEach(card=>{
-   const owner=occupied.get(card.dataset.team),taken=!!owner,badge=card.querySelector(".team-availability");
-   card.disabled=taken;card.classList.toggle("taken",taken);card.classList.toggle("selected",!taken&&select.value===card.dataset.team);
-   card.setAttribute("aria-pressed",String(!taken&&select.value===card.dataset.team));
-   badge.textContent=taken?"Already selected":"Available";
-   card.setAttribute("aria-label",teamName(card.dataset.team)+(taken?" already selected by "+owner.display_name:" available"));
+   const owner=occupied.get(card.dataset.team),taken=!!owner;
+   const isOwnSavedJoin=!!owner&&!!joiningName&&String(owner.display_name||"").trim().toLocaleLowerCase()===joiningName;
+   const blocked=taken&&!isOwnSavedJoin,badge=card.querySelector(".team-availability");
+   card.disabled=blocked;card.classList.toggle("taken",blocked);card.classList.toggle("selected",!blocked&&select.value===card.dataset.team);
+   card.setAttribute("aria-pressed",String(!blocked&&select.value===card.dataset.team));
+   badge.textContent=isOwnSavedJoin?"Saved · retry":blocked?"Already selected":"Available";
+   card.setAttribute("aria-label",teamName(card.dataset.team)+(isOwnSavedJoin?" already joined by you; retry join":blocked?" already selected by "+owner.display_name:" available"));
   });
   const chosen=occupied.get(select.value);
-  if(chosen){select.value="";notice(teamName(chosen.team_id)+" is already selected by another player. Choose a green Available team.",true);}
+  if(chosen&&String(chosen.display_name||"").trim().toLocaleLowerCase()!==joiningName){select.value="";notice(teamName(chosen.team_id)+" is already selected by another player. Choose a green Available team.",true);}
   const free=[...grid.querySelectorAll(".team-card:not(:disabled)")].length;
   if(!free)notice("All franchises in this room are already selected.",true);
  }catch(err){if(seq===joinAvailabilitySeq)notice("Could not check room franchises. Verify the Room ID and try again.",true);}

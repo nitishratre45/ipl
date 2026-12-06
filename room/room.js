@@ -1,7 +1,7 @@
 const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
 const TEAMS=[
 ["CSK","Chennai Super Kings","#f5d800","#0869ad","https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png"],
-["DC","Delhi Capitals","#173d8d","#ef4549","https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png"],
+["DC","Delhi Capitals","#173d8d","#ef4549","https://documents.iplt20.com/ipl/DC/Logos/Logooutline/DCoutline.png"],
 ["GT","Gujarat Titans","#061b31","#bda15d","https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png"],
 ["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png"],
 ["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://d13ir53smqqeyp.cloudfront.net/flags/cr-flags/FC-LSG1%402x.png"],
@@ -23,16 +23,20 @@ function clearNotice(){$("notice").className="notice";}
 function fillTeams(){
  ["hostTeam","joinTeam"].forEach((id,index)=>{
   const select=$(id),grid=$(index===0?"hostTeamCards":"joinTeamCards");
+  if(!select||!grid)return;
+  select.innerHTML='<option value="">Select a team</option>';
+  grid.innerHTML="";
   TEAMS.forEach(([code,name,primary,secondary,logo])=>{
    const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);
-   const card=document.createElement("button");card.type="button";card.className="team-card";card.dataset.team=code;card.style.setProperty("--team-primary",primary);card.style.setProperty("--team-secondary",secondary);
+   const card=document.createElement("button");card.type="button";card.className="team-card";card.dataset.team=code;card.setAttribute("aria-label","Select "+name);card.setAttribute("aria-pressed","false");card.style.setProperty("--team-primary",primary);card.style.setProperty("--team-secondary",secondary);
    card.innerHTML='<span class="team-art"><img loading="lazy" src="'+logo+'" alt="'+name+' logo"><span class="team-fallback">'+code+'</span></span><span class="team-name">'+name+'</span>';
-   card.addEventListener("click",()=>{select.value=code;grid.querySelectorAll(".team-card").forEach(x=>x.classList.toggle("selected",x===card));});
+   card.addEventListener("click",()=>{select.value=code;grid.querySelectorAll(".team-card").forEach(x=>{const active=x===card;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active));});});
    card.querySelector("img").addEventListener("error",e=>{e.target.style.display="none";card.querySelector(".team-fallback").style.display="grid"});
    grid.append(card);
   });
  });
 }
+
 function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=name!=="online";clearNotice();if(name==="online")loadOnline(true);}
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 async function api(path,options={}){const memberMatch=path.match(/^\/rooms\/([A-Z0-9]{6})$/);const requestPath=memberMatch&&currentMember?path+"?memberId="+encodeURIComponent(currentMember):path;const r=await fetch(API+requestPath,{...options,headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)await fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId}));}catch(e){console.warn("Live sync signal failed",e);}}return data;}

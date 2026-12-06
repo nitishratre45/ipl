@@ -40,8 +40,9 @@ async function buildRoomSnapshot(env,roomCode){
   env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 10").bind(roomCode).all(),
   env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
  ]);
+ const onlineMembers=await Promise.all(members.results.map(async m=>({...m,online:!!(await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":presence:"+m.id))})));
  const pauseInfo=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":auction-pause",{type:"json"});
- return {room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,auctionPaused:!!pauseInfo?.paused,pausedRemainingMs:Number(pauseInfo?.remainingMs||0),bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results};
+ return {room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:onlineMembers,players:players.results,state,auctionPaused:!!pauseInfo?.paused,pausedRemainingMs:Number(pauseInfo?.remainingMs||0),bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results};
 }
 function snapshotForViewer(snapshot,memberId){
  const viewer=snapshot.members.find(m=>m.id===memberId),isHost=!!viewer?.is_host;
@@ -111,12 +112,9 @@ export default {async fetch(request,env){
    return json({teams:TEAMS.map(t=>({id:t,name:squads[t]?.team?.name||t,players:squads[t]?.players?.length||0,retainedValueLakh:(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeductionLakh:RETENTION_DEDUCTION_LAKH[t]||0,remainingPurseLakh:PURSE_LAKH-(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0)-(RETENTION_DEDUCTION_LAKH[t]||0)}))});
   }
   if(path==="/api/rooms"&&request.method==="GET"){
-   const cached=await env.IPL_2027_AUCTION_KV.get("ipl2027:public-rooms",{type:"json"});
-   if(cached?.rooms)return json(cached);
    const rosters=await loadSquads(env),retainedCount=TEAMS.reduce((n,t)=>n+(rosters[t]?.players?.length||0),0);
    const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold' AND p.auction_serial_no IS NOT NULL) AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
-   const payload={rooms:results.map(r=>({...r,retained_count:retainedCount}))};
-   await env.IPL_2027_AUCTION_KV.put("ipl2027:public-rooms",JSON.stringify(payload),{expirationTtl:60});
+   const payload={rooms:await Promise.all(results.map(async r=>{const keys=await env.IPL_2027_AUCTION_KV.list({prefix:"room:"+r.code+":presence:"});let onlineCount=0;for(const key of keys.keys){if(await env.IPL_2027_AUCTION_KV.get(key.name))onlineCount++;}return {...r,online_count:onlineCount,retained_count:retainedCount};}))};
    return json(payload);
   }
   if(path==="/api/rooms"&&request.method==="POST"){
@@ -141,9 +139,17 @@ export default {async fetch(request,env){
    await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
-  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync|pause|resume))?$/);
+  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync|pause|resume|presence))?$/);
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
+  if(action==="presence"&&request.method==="POST"){
+   const b=await parse(request),memberId=safeText(b.memberId,100);
+   const member=await env.DB.prepare("SELECT id FROM members WHERE id=? AND room_code=?").bind(memberId,roomCode).first();
+   if(!member)return fail("Join this room first.",403);
+   await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":presence:"+memberId,String(Date.now()),{expirationTtl:90});
+   await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":offline-since");
+   return json({ok:true,online:true});
+  }
   if(action==="live"&&request.method==="GET"){
    if(!env.ROOM_HUB)return fail("Live room service is not configured.",503);
    const memberId=safeText(url.searchParams.get("memberId"),100);
@@ -210,7 +216,7 @@ export default {async fetch(request,env){
    if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
    const deviceKey="room:"+roomCode+":device:"+deviceToken,existingDevice=await env.IPL_2027_AUCTION_KV.get(deviceKey,{type:"json"});
    if(existingDevice?.memberId){const existingMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE id=? AND room_code=?").bind(existingDevice.memberId,roomCode).first();if(existingMember)return json({memberId:existingMember.id,roomCode,alreadyJoined:true,teamId:existingMember.team_id,displayName:existingMember.display_name});await env.IPL_2027_AUCTION_KV.delete(deviceKey);}
-   if(room.status!=="waiting")return fail("Auction has started. New teams can no longer join.");
+   if(!["waiting","live"].includes(room.status))return fail("This auction room is already closed.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
@@ -400,4 +406,31 @@ export default {async fetch(request,env){
   }
   return fail("Method not allowed.",405);
  }catch(e){return json({error:"Server error",detail:String(e?.message||e)},500)}
-}};
+ },
+ async scheduled(controller,env){
+  const {results=[]}=await env.DB.prepare("SELECT code FROM rooms WHERE status IN ('waiting','live')").all();
+  for(const row of results){
+   const roomCode=row.code,prefix="room:"+roomCode+":presence:",keys=await env.IPL_2027_AUCTION_KV.list({prefix});
+   let online=false;
+   for(const key of keys.keys){if(await env.IPL_2027_AUCTION_KV.get(key.name)){online=true;break;}}
+   const offlineKey="room:"+roomCode+":offline-since";
+   if(online){await env.IPL_2027_AUCTION_KV.delete(offlineKey);continue;}
+   const first=Number(await env.IPL_2027_AUCTION_KV.get(offlineKey)||0);
+   if(!first){await env.IPL_2027_AUCTION_KV.put(offlineKey,String(Date.now()),{expirationTtl:600});continue;}
+   if(Date.now()-first<300000)continue;
+   await env.DB.batch([
+    env.DB.prepare("DELETE FROM chat_messages WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM bids WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM squads WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM players WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM members WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM auction_state WHERE room_code=?").bind(roomCode),
+    env.DB.prepare("DELETE FROM rooms WHERE code=?").bind(roomCode)
+   ]);
+   const allKeys=await env.IPL_2027_AUCTION_KV.list({prefix:"room:"+roomCode+":"});
+   for(const key of allKeys.keys)await env.IPL_2027_AUCTION_KV.delete(key.name);
+   await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
+   if(env.ROOM_HUB){try{const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));await stub.fetch("https://room-hub/cleanup",{method:"POST"});}catch(e){console.warn("Room hub cleanup failed",e);}}
+  }
+ }
+};

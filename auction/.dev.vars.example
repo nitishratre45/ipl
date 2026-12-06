@@ -1,2 +1,0 @@
-# Local-only development values. Never commit real secrets.
-SESSION_SECRET="replace-with-a-long-random-local-secret"

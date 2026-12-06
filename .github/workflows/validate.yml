@@ -1,0 +1,24 @@
+name: Validate IPL Auction Hub
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check room/room.js
+          node --check assets/js/main.js
+          node --input-type=module --check < room/worker.js
+      - name: Validate auction pool JSON
+        run: |
+          node -e 'const d=require("./room/auction-players.json"); const p=d.players; if(d.seasonYear!==2027||p.length!==282) throw Error("Unexpected auction pool size"); if(new Set(p.map(x=>String(x.id))).size!==p.length) throw Error("Duplicate player IDs"); if(new Set(p.map(x=>String(x.serialNo))).size!==p.length) throw Error("Duplicate auction serial numbers"); for(const x of p){if(!x.displayName||!x.role||!x.nationality||!Number.isFinite(Number(x.basePrice))) throw Error("Incomplete player: "+x.id)} console.log("Validated",p.length,"auction players");'

@@ -12,7 +12,7 @@ const TEAMS=[
 ["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://www.vhv.rs/dpng/d/423-4231288_sunrisers-hyderabad-logo-png-transparent-png.png"]
 ];
 const $=id=>document.getElementById(id);
-let currentRoom=null,currentMember=null,pollTimer=null,latestData=null;
+let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming";
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN")+" L";
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -64,12 +64,23 @@ async function loadOnline(){
 }
 $("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
 async function loadRoom(silent=false){if(!currentRoom)return;try{const d=await api("/rooms/"+currentRoom);latestData=d;renderRoom(d);}catch(e){if(!silent)notice(e.message,true);}}
+function renderPlayerModal(d){const upcoming=d.players.filter(p=>p.status==="upcoming"),sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold");let html="";if(playerTab==="leaderboard"){const teams=TEAMS.map(t=>({id:t[0],name:teamName(t[0]),players:d.squads.filter(s=>s.team_id===t[0])})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));html="<h3>🏆 Team Spending</h3>"+teams.map((t,i)=>'<article class="result-row"><b>'+(i+1)+'</b><span>'+escapeHtml(t.name)+'<small>'+t.players.length+' players</small></span><strong>'+money(t.players.reduce((n,p)=>n+Number(p.price||0),0))+'</strong></article>').join("");}else{const list=playerTab==="upcoming"?upcoming:playerTab==="sold"?sold:unsold;html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.role)+' · '+escapeHtml(p.country)+'</small></span><strong>'+money(p.sold_price||p.base_price)+'</strong></article>').join(''):'<div class="empty">No players in this section yet.</div>';} $("playersModalBody").innerHTML=html;}
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id);
+ const waiting=r.status==="waiting";
+ $("waitingLobby").hidden=!waiting;
+ $("liveTabs").hidden=waiting;
+ if(waiting){
+  const invite=location.origin+location.pathname+"?id="+r.code;
+  $("waitingLobby").innerHTML='<div class="wait-card invite-card"><div class="wait-title"><b>↗ Invite Friends</b><span>'+Math.max(0,10-d.members.length)+' teams free</span></div><p>Share the room link and invite friends to join your auction.</p><div class="invite-row"><input readonly value="'+escapeHtml(invite)+'" id="inviteUrl"><button id="copyInvite" class="small-btn">▢</button><button id="whatsappInvite" class="small-btn whatsapp-btn">WhatsApp</button></div></div><div class="wait-card"><div class="wait-title"><b>♙ Select Your Team</b><span>'+(me?escapeHtml(teamName(me.team_id))+" selected":"Choose an available franchise")+'</span></div><div class="waiting-teams">'+TEAMS.map(t=>{const m=d.members.find(x=>x.team_id===t[0]);return '<button class="waiting-team '+(m?'taken':'')+' '+(me?.team_id===t[0]?'mine':'')+'" data-wait-team="'+t[0]+'" '+(m||me?'disabled':'')+'><i style="--team-primary:'+t[2]+'">'+t[0].slice(0,1)+'</i><b>'+escapeHtml(t[1].replace(/(Super Kings|Capitals|Titans|Knight Riders|Super Giants|Indians|Kings|Royals|Challengers Bengaluru|Sunrisers)/g,""))+'</b><small>'+(m?escapeHtml(m.display_name):"Available")+'</small></button>';}).join("")+'</div>'+(me?'<p class="joined-note">✓ You joined as '+escapeHtml(teamName(me.team_id))+' · Share the link to fill remaining teams.</p>':'<form id="quickJoin" class="quick-join"><input id="quickJoinName" maxlength="24" placeholder="Your display name" required><button id="quickJoinBtn" class="primary-btn" disabled>Join Room →</button></form>')+'</div>';
+  $("copyInvite").onclick=()=>navigator.clipboard?.writeText(invite).then(()=>notice("Invite link copied")).catch(()=>notice(invite));
+  $("whatsappInvite").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Join my IPL 2027 auction room: "+invite)," _blank");
+  if(!me){let selected="";document.querySelectorAll("[data-wait-team]").forEach(b=>b.onclick=()=>{selected=b.dataset.waitTeam;document.querySelectorAll("[data-wait-team]").forEach(x=>x.classList.toggle("selected",x===b));$("quickJoinBtn").disabled=false;});$("quickJoin").onsubmit=async e=>{e.preventDefault();if(!selected)return;const btn=$("quickJoinBtn");btn.disabled=true;try{const out=await api("/rooms/"+r.code+"/join",body({name:$("quickJoinName").value,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);await loadRoom(true);}catch(err){notice(err.message,true);btn.disabled=false;}};}
+ }
+
  $("roomTitle").textContent=r.name;$("roomCodeText").textContent="ROOM ID: "+r.code;$("roomTypeText").textContent=r.visibility.toUpperCase()+" · IPL 2027";$("roomStatus").textContent=r.status.toUpperCase();
  $("hostTools").hidden=!host;$("bidPanel").hidden=!(r.status==="live"&&current);
  $("memberCount").textContent=d.members.length+"/10";$("playerCount").textContent=d.players.length+" PLAYERS";$("soldCount").textContent=d.players.filter(p=>p.status==="sold").length+" ASSIGNED / SOLD";
- const waiting=r.status==="waiting";
  $("auctionStage").innerHTML=current?'<div class="stage-label">NOW ON THE BLOCK</div><div class="active-player"><div class="role">'+escapeHtml(current.role.toUpperCase())+' · '+escapeHtml(current.country.toUpperCase())+'</div><h2>'+escapeHtml(current.name)+'</h2><p>BASE PRICE</p><span class="base-price">'+money(current.base_price)+'</span></div>':'<div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>'+(r.status==="completed"?"Auction completed":waiting?"Waiting for players":"Ready for next player")+'</h3><p>'+(waiting?d.members.length+'/10 franchises joined · '+(host?"You can start early or wait for all 10 teams.":"Waiting for host or all 10 franchises."):"Host can call the next auction player.")+'</p></div>';
  $("currentBid").textContent=money(d.state?.current_bid);const bidder=d.members.find(m=>m.id===d.state?.current_member_id);$("currentBidder").textContent=bidder?teamName(bidder.team_id)+" · "+bidder.display_name:"Waiting for first bid";
  $("placeBid").textContent="Bid + ₹25 L";$("placeBid").disabled=!me||!current||me.purse_remaining<Number(d.state?.current_bid||0)+25;
@@ -83,7 +94,13 @@ function renderRoom(d){
  $("chatMessages").innerHTML=d.chats?.length?d.chats.map(c=>{const gif=c.message.startsWith("GIF|"),value=gif?c.message.slice(4):c.message;return '<div class="chat-message"><b>'+escapeHtml(c.display_name)+' <small>'+escapeHtml(c.team_id)+'</small></b>'+(gif?'<a class="chat-gif-link" href="'+escapeHtml(value)+'" target="_blank" rel="noopener"><img class="chat-gif" src="'+escapeHtml(value)+'" loading="lazy" alt="GIF shared by '+escapeHtml(c.display_name)+'"></a>':'<span>'+escapeHtml(value)+'</span>')+'<time>'+escapeHtml(c.created_at)+'</time></div>';}).join(""):'<div class="empty">Say hello to your auction room.</div>';
  const activity=[...(d.joins||[]).map(m=>({kind:"join",name:m.display_name,team:m.team_id,at:m.joined_at})),...(d.bids||[]).map(b=>({kind:"bid",name:b.display_name,team:b.team_id,player:b.player_name,amount:b.amount,at:b.created_at}))].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,35);
  $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+(a.kind==="bid"?"🔨":"🟢")+'</span><span><b>'+escapeHtml(a.name)+'</b> '+(a.kind==="bid"?'placed a bid of <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b>':'joined the room')+' <small>'+escapeHtml(a.team)+'</small></span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
- $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight; 
+ const sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold"),upcoming=d.players.filter(p=>p.status==="upcoming");
+ $("upcomingCount").textContent=upcoming.length;$("modalSoldCount").textContent=sold.length;$("unsoldCount").textContent=unsold.length;
+ const spending=TEAMS.map(t=>({team:t[0],name:teamName(t[0]),players:d.squads.filter(s=>s.team_id===t[0]),color:t[2]})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));
+ $("leaderboardCount").textContent=spending.length;
+ renderPlayerModal(d);
+
  const start=$("startAuction");if(start){start.disabled=!host||!waiting;start.textContent=d.members.length===10?"All 10 teams joined · Start →":"Start Auction →";}
 }
 $("copyRoom").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{await navigator.clipboard.writeText(link);notice("Invite link copied. Share it with friends!");}catch{notice("Room ID: "+currentRoom+" · Link: "+link);}};
@@ -97,3 +114,8 @@ if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);if(member)enterRoom(initialCode,member);else{tab("join");$("joinCode").value=initialCode;}}
 fillTeams();loadOnline();setInterval(loadOnline,7000);
+$("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(latestData);};
+$("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
+$("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});
+document.querySelectorAll("[data-player-tab]").forEach(b=>b.onclick=()=>{playerTab=b.dataset.playerTab;document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x===b));renderPlayerModal(latestData);});
+document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;document.querySelectorAll("[data-room-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelector(".history-panel").hidden=roomTab!=="activity";document.querySelector(".chat-panel").hidden=roomTab==="squad"||roomTab==="settings";document.querySelector(".side-column").hidden=roomTab!=="squad"&&roomTab!=="community"&&roomTab!=="settings";document.querySelector(".side-card:nth-child(1)").hidden=roomTab!=="community"&&roomTab!=="settings";document.querySelector(".side-card:nth-child(2)").hidden=roomTab!=="squad";document.querySelector(".side-card:nth-child(3)").hidden=true;document.querySelector(".host-tools").hidden=!(roomTab==="settings"&&latestData?.members?.some(m=>m.id===currentMember&&m.is_host));});

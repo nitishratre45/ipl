@@ -214,11 +214,11 @@ function renderRoom(d){
  if(me&&Number(squadCounts[me.team_id]||0)>=25)$("placeBid").textContent="Squad limit reached";
  const clockButton=$("auctionClock");if(clockButton){clockButton.setAttribute("role","button");clockButton.setAttribute("tabindex",me&&current&&!(leading&&me.team_id===d.state.current_team_id)?"0":"-1");clockButton.setAttribute("aria-label","Tap to bid ₹25 lakh");clockButton.onclick=()=>{if(!clockButton.classList.contains("locked"))placeCurrentBid();};clockButton.classList.toggle("locked",paused||!me||!current||(leading&&me.team_id===d.state.current_team_id));}
  $("membersList").innerHTML=TEAMS.map(t=>{const m=d.members.find(x=>x.team_id===t[0]);return m?'<div class="member-item"><div class="member-name"><span class="team-badge"><b>'+t[0]+'</b><img src="'+teamLogo(t[0])+'" alt="'+t[0]+'" loading="lazy" onerror="this.style.display=&quot;none&quot;"></span><div>'+escapeHtml(m.display_name)+' <i class="presence-dot '+(m.online?"online":"offline")+'" title="'+(m.online?"Online":"Offline")+'"></i>'+(m.is_host?' <small>HOST</small>':'')+'<small>'+escapeHtml(teamName(m.team_id))+' · Squad '+squadCounts[m.team_id]+'/25'+(Number(m.retention_deduction)>0?' · Retention deduction '+money(m.retention_deduction):'')+'</small>'+'</div></div><span class="member-actions"><b>'+money(m.purse_remaining)+'</b>'+(host&&!m.is_host?'<button class="kick-btn" data-kick="'+m.id+'" title="Remove participant">×</button>':'')+'</span></div>':'<div class="member-item vacant"><div class="member-name"><span class="team-badge">'+t[0]+'</span><div>'+escapeHtml(teamName(t[0]))+'<small>Available · can join even if team owner is offline</small></div></div><span class="status">OPEN</span></div>';}).join("");
- document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>{if(confirm("Remove this participant from the room?"))action("kick",{targetMemberId:b.dataset.kick});});
+ document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>openKickConfirm(b.dataset.kick));
  $("playerList").innerHTML=d.players.length?d.players.map(p=>'<div class="player-item"><div>'+escapeHtml(p.name)+'<small>'+escapeHtml(p.role)+' · '+escapeHtml(p.country)+'</small></div><span class="status '+p.status+'">'+(p.status==="sold"?"SQUAD":p.status)+'</span></div>').join(""):'<div class="empty">Auction player pool is empty.</div>';
  const byTeam=TEAMS.map(t=>({team:t[0],players:d.squads.filter(s=>s.team_id===t[0])})).filter(x=>x.players.length);
  $("squadSummary").innerHTML=byTeam.length?byTeam.map(group=>{const spent=group.players.reduce((n,p)=>n+Number(p.price||0),0),deduction=RETENTION_DEDUCTION_LAKH[group.team]||0,owner=d.members.find(m=>m.team_id===group.team);return '<details class="squad-group"><summary><b>'+group.team+'</b><span>'+group.players.length+' players'+(deduction?' · Deduction '+money(deduction):'')+'<small class="squad-owner-inline">Owner: '+(owner?escapeHtml(owner.display_name):'Not joined')+(owner?' <i class="owner-presence-dot '+(owner.online?'online':'offline')+'" aria-label="'+(owner.online?'Online':'Offline')+'"></i><span>'+(owner.online?'Online':'Offline')+'</span>'+(host&&!owner.online?' <button type="button" class="kick-offline-btn" data-kick="'+owner.id+'" title="Remove offline team owner">Kick</button>':''):'')+'</small></span><strong>'+money(spent)+'</strong></summary>'+group.players.map(p=>'<div class="squad-item"><span>'+escapeHtml(p.player_name)+'</span><b>'+money(p.price)+'</b></div>').join("")+'</details>';}).join(""):'<div class="empty">No players allocated yet.</div>';
- document.querySelectorAll("#squadSummary [data-kick]").forEach(button=>button.onclick=()=>{if(confirm("Kick this offline team owner from the room?"))action("kick",{targetMemberId:button.dataset.kick});});
+ document.querySelectorAll("#squadSummary [data-kick]").forEach(button=>button.onclick=()=>openKickConfirm(button.dataset.kick));
  $("chatInput").disabled=!me;$("chatForm").querySelector("button[type=submit]").disabled=!me;$("gifPicker").disabled=!me;
  const chatBox=$("chatMessages"),chatWasAtBottom=!latestData||chatBox.scrollHeight-chatBox.scrollTop-chatBox.clientHeight<48;chatBox.innerHTML=d.chats?.length?d.chats.slice(-7).map(c=>{const gif=c.message.startsWith("GIF|"),value=gif?c.message.slice(4):c.message;return '<div class="chat-message"><b>'+escapeHtml(c.display_name)+' <small>'+escapeHtml(c.team_id)+'</small></b>'+(gif?'<a class="chat-gif-link" href="'+escapeHtml(value)+'" target="_blank" rel="noopener"><img class="chat-gif" src="'+escapeHtml(value)+'" loading="lazy" alt="GIF shared by '+escapeHtml(c.display_name)+'"></a>':'<span>'+escapeHtml(value)+'</span>')+'<time>'+escapeHtml(c.created_at)+'</time></div>';}).join(""):'<div class="empty">Say hello to your auction room.</div>';
  if(chatWasAtBottom)chatBox.scrollTop=chatBox.scrollHeight;
@@ -239,6 +239,36 @@ function renderRoom(d){
 $("copyRoom").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{await navigator.clipboard.writeText(link);notice("Invite link copied. Share it with friends!");}catch{notice("Room ID: "+currentRoom+" · Link: "+link);}};
 $("navRoomCode").onclick=async()=>{try{await navigator.clipboard.writeText(currentRoom);notice("Room ID copied: "+currentRoom);}catch{notice("Room ID: "+currentRoom);}};
 $("navShare").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{if(navigator.share)await navigator.share({title:"IPL Auction Room",text:"Join my IPL 2027 auction room",url:link});else{await navigator.clipboard.writeText(link);notice("Room link copied.");}}catch(e){if(e.name!=="AbortError")notice("Room link: "+link);}};
+let pendingKickMemberId="";
+function openKickConfirm(memberId){
+ const member=latestData?.members?.find(m=>String(m.id)===String(memberId));
+ if(!member)return notice("Participant details are not available. Refresh and try again.",true);
+ pendingKickMemberId=String(memberId);
+ $("kickMemberName").textContent=member.display_name||"Participant";
+ $("kickMemberMeta").textContent=(teamName(member.team_id)||member.team_id)+" · "+(member.online?"Online":"Offline");
+ $("kickConfirmModal").hidden=false;
+ document.body.classList.add("modal-open");
+ $("kickCancel").focus();
+}
+function closeKickConfirm(){
+ $("kickConfirmModal").hidden=true;
+ document.body.classList.remove("modal-open");
+ pendingKickMemberId="";
+}
+$("kickCancel").addEventListener("click",closeKickConfirm);
+$("kickConfirmClose").addEventListener("click",closeKickConfirm);
+$("kickConfirmModal").addEventListener("click",e=>{if(e.target===$("kickConfirmModal"))closeKickConfirm();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("kickConfirmModal").hidden)closeKickConfirm();});
+$("kickConfirmAction").addEventListener("click",async()=>{
+ if(!pendingKickMemberId)return;
+ const id=pendingKickMemberId;
+ $("kickConfirmAction").disabled=true;
+ $("kickConfirmAction").textContent="Removing…";
+ const ok=await action("kick",{targetMemberId:id});
+ $("kickConfirmAction").disabled=false;
+ $("kickConfirmAction").textContent="Yes, kick player";
+ if(ok)closeKickConfirm();
+});
 async function action(path,data={}){try{clearNotice();await api("/rooms/"+currentRoom+"/"+path,{...body({...data,memberId:currentMember}),silent:true});if(path!=="sell"&&path!=="unsold")playSound(path==="bid"?"bid":"click");await loadRoom(true);return true;}catch(e){notice(e.message,true);return false;}}
 
 const soundToggle=$("soundToggle");

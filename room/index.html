@@ -29,6 +29,7 @@
 
 <label class="field">Your name<input id="hostName" maxlength="24" placeholder="Enter your display name" required></label>
 <div class="field full"><span class="field-title">Choose your franchise</span><select id="hostTeam" class="team-select-hidden" required><option value="">Select a team</option></select><div class="team-grid" id="hostTeamCards"></div></div>
+<section class="field full" id="megaRetentionPanel" hidden><div class="field-title">♛ Select retained players <small>(Maximum 5)</small></div><p class="field-hint">Choose up to 5 players from your selected franchise. Their recorded 2027 value will be deducted from your purse.</p><div id="megaRetentionSummary" class="retention-summary">Select a franchise to load its players.</div><div id="megaRetentionPlayers" class="retention-player-grid"></div></section>
 <div class="field full"><span class="field-title">Room visibility</span><div class="choice-row">
 <label class="choice selected"><input type="radio" name="visibility" value="public" checked><span class="choice-icon">🌐</span><span><b>Public Room</b><small>Anyone can find and join</small></span></label>
 <label class="choice"><input type="radio" name="visibility" value="private"><span class="choice-icon">🔒</span><span><b>Private Room</b><small>Join only with Room ID</small></span></label>

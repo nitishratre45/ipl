@@ -70,26 +70,25 @@ async function publishRoom(env,roomCode,event="refresh",snapshot=null){
  }catch(e){console.error("Room broadcast failed",e);}
 }
 export class RoomHub {
- constructor(state,env){this.state=state;this.env=env;this.sockets=new Set();}
+ constructor(state,env){this.state=state;this.env=env;this.sockets=new Set();this.snapshotCache=null;this.snapshotLoaded=false;}
  async fetch(request){
   const url=new URL(request.url);
-  if(request.method==="POST"&&url.pathname==="/cleanup"){await this.state.storage.deleteAll();for(const socket of this.sockets){try{socket.close(1000,"Room expired");}catch{}}this.sockets.clear();return json({ok:true});}
+  if(request.method==="POST"&&url.pathname==="/cleanup"){await this.state.storage.deleteAll();this.snapshotCache=null;this.snapshotLoaded=true;for(const socket of this.sockets){try{socket.close(1000,"Room expired");}catch{}}this.sockets.clear();return json({ok:true});}
   if(request.method==="GET"&&url.pathname==="/snapshot"){
-   const [stored,players,squads]=await Promise.all([this.state.storage.get("roomSnapshot"),this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
-   if(!stored)return json({snapshot:null});
-   const snapshot=Array.isArray(stored.players)?stored:{...stored,players:players||[],squads:squads||[]};
-   return json({snapshot});
+   if(!this.snapshotLoaded){
+    const [stored,players,squads]=await Promise.all([this.state.storage.get("roomSnapshot"),this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
+    this.snapshotCache=stored?(Array.isArray(stored.players)?stored:{...stored,players:players||[],squads:squads||[]}):null;
+    this.snapshotLoaded=true;
+   }
+   return json({snapshot:this.snapshotCache});
   }
   if(request.method==="POST"&&url.pathname==="/snapshot"){
    const payload=await request.json().catch(()=>({}));
    if(payload.snapshot){
+    this.snapshotCache=payload.snapshot;this.snapshotLoaded=true;
     const {players=[],squads=[],...snapshotMeta}=payload.snapshot;
     await this.state.storage.put({roomSnapshot:snapshotMeta,roomPlayers:players,roomSquads:squads});
    }
-   const message=JSON.stringify({type:"room-update",event:safeText(payload.type||"refresh",30),at:Number(payload.at)||Date.now()});
-   for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}
-   return json({ok:true,connections:this.sockets.size,stored:!!payload.snapshot});
-  }
   if(request.method==="POST"&&url.pathname==="/broadcast"){
    const payload=await request.json().catch(()=>({type:"refresh"})),message=JSON.stringify({type:"room-update",event:safeText(payload.type,30),at:Number(payload.at)||Date.now()});
    for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}

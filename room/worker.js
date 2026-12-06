@@ -299,8 +299,13 @@ export default {async fetch(request,env){
     if(retainedIds.length>5)return fail("You can retain a maximum of 5 players.");
     if(retainedIds.length&&room.status!=="waiting")return fail("Player retention is locked after the auction starts.");
     if(retainedIds.length){const mega=await loadMegaSquads(env),ownPlayers=mega.teams.find(t=>t.shortName===team)?.players||[];selectedRetentions=retainedIds.map(pid=>ownPlayers.find(p=>String(p.id)===pid));if(selectedRetentions.some(p=>!p))return fail("One or more selected players do not belong to your chosen franchise.");}
-    const already=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(Number(already?.total||0)>0)return fail("This franchise already has a squad in this room.");
-    retainedSpend=selectedRetentions.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
+    const already=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(Number(already?.total||0)>0){
+     // A previous participant may have been removed while their saved squad remained.
+     // Rejoin that orphaned franchise without duplicating its retained players.
+     selectedRetentions=[];
+     const savedSpend=await env.DB.prepare("SELECT COALESCE(SUM(price),0) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();
+     retainedSpend=Number(savedSpend?.total||0);
+    }else retainedSpend=selectedRetentions.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
    }else{retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();boughtSpend=Number(bought?.total||0);}
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-boughtSpend;
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(occupied)return fail("This franchise is already selected by another player.");

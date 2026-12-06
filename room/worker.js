@@ -355,6 +355,8 @@ export default {async fetch(request,env){
   }
   if(action==="call"&&request.method==="POST"){
    if(!isHost||room.status!=="live")return fail("Host only. Auction must be live.");
+   const resultHold=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":result-hold",{type:"json"});
+   if(resultHold)return fail("Wait until the SOLD / UNSOLD result finishes before calling the next player.");
    const active=await env.DB.prepare("SELECT current_player_id FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(active?.current_player_id)return fail("Close the current player before calling the next one.");
    const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();

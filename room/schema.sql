@@ -71,6 +71,8 @@ CREATE TABLE auction_state (
 );
 CREATE INDEX idx_rooms_public ON rooms(visibility,status,created_at);
 CREATE INDEX idx_players_room ON players(room_code,status);
+CREATE INDEX idx_players_room_auction ON players(room_code,auction_serial_no,status,auction_set_number,auction_lot_no);
+CREATE INDEX idx_members_room_joined ON members(room_code,joined_at);
 CREATE INDEX idx_bids_room ON bids(room_code,id);
 
 CREATE TABLE chat_messages (

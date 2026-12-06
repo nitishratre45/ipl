@@ -617,3 +617,6 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 .squad-group summary b.squad-team-title{display:flex;align-items:center;gap:6px;min-width:58px;color:#ffbd78;white-space:nowrap}
 .squad-team-logo{width:22px;height:22px;object-fit:contain;flex:0 0 22px;filter:drop-shadow(0 2px 3px #0005)}
 @media(max-width:680px){.squad-team-logo{width:19px;height:19px;flex-basis:19px}.squad-group summary b.squad-team-title{min-width:52px;gap:4px}}
+
+/* Ensure obsolete franchise strip stays hidden in cached/older room markup */
+.hero-team-strip{display:none!important}

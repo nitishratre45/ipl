@@ -308,6 +308,8 @@ export default {async fetch(request,env){
    if(!target||target===member.id)return fail("Choose another participant to remove.");
    const victim=await env.DB.prepare("SELECT id,is_host FROM members WHERE id=? AND room_code=?").bind(target,roomCode).first();
    if(!victim||victim.is_host)return fail("Participant not found or cannot be removed.");
+   const targetOnline=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":presence:"+target);
+   if(targetOnline)return fail("This participant is online. Only offline participants can be kicked from Squad.",409);
    await env.DB.batch([
     env.DB.prepare("UPDATE auction_state SET current_bid=(SELECT base_price FROM players WHERE id=current_player_id),current_member_id=NULL,current_team_id=NULL WHERE room_code=? AND current_member_id=?").bind(roomCode,target),
     env.DB.prepare("DELETE FROM chat_messages WHERE member_id=? AND room_code=?").bind(target,roomCode),

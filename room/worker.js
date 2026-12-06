@@ -152,7 +152,7 @@ export default {async fetch(request,env){
     ...retainedStatements
    ]);
 
-   await saveRoomSquads(env,roomCode,squads,false);
+   await saveRoomSquads(env,roomCode,squads,true);
    await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":device:"+deviceToken,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
    await safeKvDelete(env,"ipl2027:public-rooms");
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length,retainedPlayers:selectedRetentions.length,retentionSpendLakh:retainedSpend},201);

@@ -37,7 +37,7 @@ async function api(path,options={}){const r=await fetch(API+path,{...options,hea
 const body=data=>({method:"POST",body:JSON.stringify(data)});
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
 async function enterRoom(code,memberId){
- currentRoom=code;currentMember=memberId;saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
+ currentRoom=code;currentMember=memberId||null;if(memberId)saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
  $("roomView").hidden=false;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
  await loadRoom();if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>loadRoom(true),2200);
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
@@ -58,7 +58,7 @@ async function loadOnline(){
   const data=await api("/rooms"),rooms=data.rooms||[];
   const markup=rooms.length?rooms.map(r=>'<article class="public-room"><div><h4>'+escapeHtml(r.name)+'</h4><p>'+escapeHtml(r.code)+' · '+(r.status==="live"?"🔴 LIVE AUCTION":"🟡 WAITING")+' · '+r.players_count+'/10 teams · '+r.squad_count+' squad players</p></div><button class="small-btn" data-join="'+r.code+'">'+(r.status==="live"?"View room":"Join room")+'</button></article>').join():'<div class="empty">No public rooms yet. Create one and invite friends!</div>';
   ["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML=markup;});
-  document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{if(b.textContent.includes("View")){const code=b.dataset.join,member=localStorage.getItem("ipl-room-"+code);if(member)enterRoom(code,member);else{ $("joinCode").value=code;tab("join");$("joinName").focus();}}else{$("joinCode").value=b.dataset.join;tab("join");$("joinName").focus();}});
+  document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{if(b.textContent.includes("View")){const code=b.dataset.join,member=localStorage.getItem("ipl-room-"+code);enterRoom(code,member||null);}else{$("joinCode").value=b.dataset.join;tab("join");$("joinName").focus();}});
   if($("publicCount"))$("publicCount").textContent=rooms.length;
  }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Refresh to try again.</div>';});}
 }

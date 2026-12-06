@@ -108,6 +108,21 @@ function renderPlayerModal(d){
  $("playersModalBody").innerHTML=html;
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{playerCategory=b.dataset.category;renderPlayerModal(latestData);});
 }
+function applyRoomTab(){
+ const host=!!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);
+ const show=(selector,visible)=>{const el=document.querySelector(selector);if(el){el.hidden=!visible;el.classList.toggle("tab-hidden",!visible);}};
+ document.querySelectorAll("[data-room-tab]").forEach(b=>{const active=b.dataset.roomTab===roomTab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
+ show(".history-panel",roomTab==="activity");
+ show(".chat-panel",roomTab==="activity");
+ show(".side-card:nth-child(1)",roomTab==="community");
+ show(".side-card:nth-child(2)",roomTab==="squad");
+ show(".side-card:nth-child(3)",roomTab==="squad");
+ show(".host-tools",roomTab==="settings"&&host);
+ show(".side-column",roomTab==="squad"||roomTab==="community");
+ show("#settingsInfo",roomTab==="settings"&&!host);
+ const bid=document.querySelector(".bid-panel");
+ if(bid)bid.hidden=!(roomTab==="activity"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);
+}
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id);
  const waiting=r.status==="waiting";
@@ -159,12 +174,7 @@ function renderRoom(d){
  const activity=[...(d.joins||[]).map(m=>({kind:"join",name:m.display_name,team:m.team_id,at:m.joined_at})),...(d.bids||[]).map(b=>({kind:"bid",name:b.display_name,team:b.team_id,player:b.player_name,amount:b.amount,at:b.created_at})),...(d.squads||[]).map(p=>({kind:"sold",name:p.player_name,team:p.team_id,amount:p.price,at:p.created_at||""})),...(d.players||[]).filter(p=>p.status==="unsold").map(p=>({kind:"unsold",name:p.name,team:"",at:p.created_at||""}))].sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,60);
  $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+({bid:"🔨",join:"♟",sold:"🏆",unsold:"✕"}[a.kind]||"•")+'</span><span>'+(a.kind==="join"?'<b>'+escapeHtml(a.name)+'</b> joined the room <small>'+escapeHtml(a.team)+'</small>':a.kind==="bid"?'<b>'+escapeHtml(a.name)+'</b> bid <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b> <small>'+escapeHtml(a.team)+'</small>':a.kind==="sold"?'<b>'+escapeHtml(a.name)+'</b> <strong>→ '+money(a.amount)+'</strong> <em class="activity-status">SOLD to '+escapeHtml(teamName(a.team))+'</em>':'<b>'+escapeHtml(a.name)+'</b> went <em class="activity-unsold">UNSOLD</em>')+'</span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
- document.querySelector(".history-panel").hidden=roomTab!=="activity";
- document.querySelector(".chat-panel").hidden=roomTab!=="activity"&&roomTab!=="community";
- document.querySelector(".side-card:nth-child(1)").hidden=roomTab!=="community"&&roomTab!=="settings";
- document.querySelector(".side-card:nth-child(2)").hidden=roomTab!=="squad";
- document.querySelector(".side-card:nth-child(3)").hidden=roomTab!=="squad";
- document.querySelector(".side-column").hidden=roomTab!=="squad"&&roomTab!=="community"&&roomTab!=="settings"; 
+ applyRoomTab();
  const sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold"),upcoming=d.players.filter(p=>p.status==="upcoming");
  $("upcomingCount").textContent=upcoming.length;$("modalSoldCount").textContent=sold.length;$("unsoldCount").textContent=unsold.length;
  const spending=TEAMS.map(t=>({team:t[0],name:teamName(t[0]),players:d.squads.filter(s=>s.team_id===t[0]),color:t[2]})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));
@@ -197,4 +207,4 @@ $("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(l
 $("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
 $("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});
 document.querySelectorAll("[data-player-tab]").forEach(b=>b.onclick=()=>{playerTab=b.dataset.playerTab;document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x===b));renderPlayerModal(latestData);});
-document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;document.querySelectorAll("[data-room-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelector(".history-panel").hidden=roomTab!=="activity";document.querySelector(".chat-panel").hidden=roomTab==="squad"||roomTab==="settings";document.querySelector(".side-column").hidden=roomTab!=="squad"&&roomTab!=="community"&&roomTab!=="settings";document.querySelector(".side-card:nth-child(1)").hidden=roomTab!=="community"&&roomTab!=="settings";document.querySelector(".side-card:nth-child(2)").hidden=roomTab!=="squad";document.querySelector(".side-card:nth-child(3)").hidden=true;document.querySelector(".host-tools").hidden=!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);});
+document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;applyRoomTab();});

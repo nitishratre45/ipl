@@ -35,14 +35,26 @@ function fillTeams(){
 }
 function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");clearNotice();}
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
-async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");return data;}
+async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId})).catch(()=>{});}catch{}}return data;}
 let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off";
 function playSound(kind="bid"){if(!soundEnabled)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(kind==="sold"?880:kind==="unsold"?260:kind==="bid"?620:440,now);osc.frequency.exponentialRampToValueAtTime(kind==="sold"?1320:kind==="unsold"?180:kind==="bid"?820:660,now+.11);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.19);}catch{}}
 const body=data=>({method:"POST",body:JSON.stringify(data)});
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
+let roomSocket=null,roomSocketRetry=null,roomSocketDelay=1000;
+function connectRoomSocket(){
+ if(roomSocketRetry)clearTimeout(roomSocketRetry);
+ if(roomSocket){try{roomSocket.close();}catch{}roomSocket=null;}
+ if(!currentRoom||!currentMember)return;
+ try{const wsUrl=API.replace(/^https:/,"wss:")+"/rooms/"+currentRoom+"/live?memberId="+encodeURIComponent(currentMember);roomSocket=new WebSocket(wsUrl);
+ roomSocket.onopen=()=>{roomSocketDelay=1000;};
+ roomSocket.onmessage=e=>{try{const msg=JSON.parse(e.data);if(msg.type==="room-update")loadRoom(true);}catch{}};
+ roomSocket.onclose=()=>{if(currentRoom&&currentMember){roomSocketRetry=setTimeout(connectRoomSocket,roomSocketDelay);roomSocketDelay=Math.min(15000,roomSocketDelay*2);}};
+ roomSocket.onerror=()=>{try{roomSocket.close();}catch{}};
+ }catch{roomSocketRetry=setTimeout(connectRoomSocket,roomSocketDelay);roomSocketDelay=Math.min(15000,roomSocketDelay*2);}
+}
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
- const delay=document.hidden?30000:(latestData?.room?.status==="live"?1200:8000);
+ const delay=document.hidden?30000:(latestData?.room?.status==="live"?15000:12000);
  pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
 }
 document.addEventListener("visibilitychange",()=>{
@@ -51,7 +63,7 @@ document.addEventListener("visibilitychange",()=>{
  else{if(pollTimer)clearTimeout(pollTimer);loadRoom(true).finally(scheduleRoomPoll);}
 });
 async function enterRoom(code,memberId){
- currentRoom=code;currentMember=memberId||null;if(memberId)saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
+ currentRoom=code;currentMember=memberId||null;if(memberId){saveSession(code,memberId);connectRoomSocket();}history.replaceState({}, "", "?id="+encodeURIComponent(code));
  $("roomView").hidden=false;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
  await loadRoom();if(pollTimer)clearTimeout(pollTimer);pollTimer=scheduleRoomPoll();
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
@@ -159,7 +171,7 @@ function renderRoom(d){
     e.preventDefault();const name=nameInput.value.trim();
     if(!name||!selected){notice("Enter your name and choose an available team.",true);return;}
     joinBtn.disabled=true;joinBtn.textContent="Joining room…";
-    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
+    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);connectRoomSocket();fetch(API+"/rooms/"+r.code+"/sync",body({memberId:currentMember})).catch(()=>{});$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
     catch(err){notice(err.message,true);joinBtn.textContent="Join Auction Room →";refreshJoin();}
    };
   }

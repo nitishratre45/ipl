@@ -16,7 +16,7 @@ Multiplayer IPL 2027 auction rooms, hosted by the `ipl-auction-rooms-api` Worker
 - KV namespace: `IPL_2027_AUCTION_KV` (NITISH 4)
 
 ## IPL 2027 roster initialization
-When a room is created, the Worker reads `ipl2027:squads` from KV and initializes all 10 franchises' current roster players in that room. Existing players are marked as assigned to their listed team and their `winningBid` values are converted from crore to lakh for purse accounting. The franchise purse starts at ₹120 crore (₹12,000 lakh), less the listed roster values. This uses the data supplied in the connected KV; it is not an independent verification of official IPL 2027 rosters.
+When a room is created, the Worker reads `ipl2027:squads` from KV and initializes all 10 franchises' current roster players in that room. Existing players are marked as assigned to their listed team and their `winningBid` values are converted from crore to lakh for purse accounting. The IPL 2027 auction purse starts at ₹130 crore (₹13,000 lakh), less retained player contract values and the official team-specific retention deduction. The source retained-player PDF lists deductions of ₹2 crore for CSK, ₹5.5 crore for DC and ₹6 crore for KKR; the other teams have no retention deduction. This uses the data supplied in the connected KV; it is not an independent verification of official IPL 2027 rosters.
 
 ## Room experience
 - Public rooms appear in the homepage Play Online section and the room lobby; live rooms can be viewed publicly.

@@ -11,19 +11,49 @@ async function safeKvDelete(env,key){try{await env.IPL_2027_AUCTION_KV.delete(ke
 let squadCache=null,squadCacheUntil=0;
 async function loadSquads(env){
  if(squadCache&&Date.now()<squadCacheUntil)return squadCache;
- if(!env.IPL_2027_AUCTION_KV) throw new Error("IPL_2027_AUCTION_KV binding is missing.");
- const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:squads",{type:"json"});
- if(!data?.squads||Object.keys(data.squads).length!==10) throw new Error("IPL 2027 team roster data is incomplete.");
- squadCache=data.squads;squadCacheUntil=Date.now()+300000;
- return squadCache;
+ const [teamRows,playerRows]=await Promise.all([
+  env.DB.prepare("SELECT team_id,short_name,team_name,raw_json FROM ipl_2027_teams WHERE season_year=2027 ORDER BY short_name").all(),
+  env.DB.prepare("SELECT short_name,raw_json FROM ipl_2027_squad_players ORDER BY short_name,player_name").all()
+ ]);
+ if(teamRows.results?.length===10&&playerRows.results?.length===184){
+  const data={};
+  for(const row of teamRows.results){const team=JSON.parse(row.raw_json);data[row.short_name]={competition:"ipl",seasonYear:2027,auctionStatus:"upcoming",team:{id:row.team_id,name:row.team_name,shortName:row.short_name},lastUpdatedAt:null,players:[]};}
+  for(const row of playerRows.results){const player=JSON.parse(row.raw_json);const key=player.team?.shortName||player.team?.short_name; if(data[key])data[key].players.push(player);}
+  if(Object.keys(data).length===10&&Object.values(data).every(t=>t.players.length>0)){squadCache=data;squadCacheUntil=Date.now()+300000;return data;}
+ }
+ if(!env.IPL_2027_AUCTION_KV)throw new Error("IPL 2027 squad data is missing from D1 and KV.");
+ const legacy=await env.IPL_2027_AUCTION_KV.get("ipl2027:squads",{type:"json"});
+ if(!legacy?.squads||Object.keys(legacy.squads).length!==10)throw new Error("IPL 2027 team roster data is incomplete.");
+ squadCache=legacy.squads;squadCacheUntil=Date.now()+60000;return squadCache;
 }
 
-
-
 let auctionPoolCache=null,auctionPoolCacheUntil=0;
-async function loadAuctionPool(env){if(auctionPoolCache&&Date.now()<auctionPoolCacheUntil)return auctionPoolCache;const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:auction-pool",{type:"json"});if(!Array.isArray(data?.players)||data.players.length!==282)throw new Error("IPL 2027 auction pool is missing or incomplete in KV.");auctionPoolCache=data;auctionPoolCacheUntil=Date.now()+300000;return auctionPoolCache;}
+async function loadAuctionPool(env){
+ if(auctionPoolCache&&Date.now()<auctionPoolCacheUntil)return auctionPoolCache;
+ const rows=await env.DB.prepare("SELECT raw_json FROM ipl_2027_auction_pool ORDER BY serial_no").all();
+ if(rows.results?.length===282){auctionPoolCache={seasonYear:2027,sourceStatus:"upcoming",count:282,players:rows.results.map(r=>JSON.parse(r.raw_json))};auctionPoolCacheUntil=Date.now()+300000;return auctionPoolCache;}
+ if(!env.IPL_2027_AUCTION_KV)throw new Error("IPL 2027 auction pool is missing from D1 and KV.");
+ const legacy=await env.IPL_2027_AUCTION_KV.get("ipl2027:auction-pool",{type:"json"});
+ if(!Array.isArray(legacy?.players)||legacy.players.length!==282)throw new Error("IPL 2027 auction pool is missing or incomplete in D1 and KV.");
+ auctionPoolCache=legacy;auctionPoolCacheUntil=Date.now()+60000;return auctionPoolCache;
+}
+
 let megaSquadCache=null,megaSquadCacheUntil=0;
-async function loadMegaSquads(env){if(megaSquadCache&&Date.now()<megaSquadCacheUntil)return megaSquadCache;const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:mega-squads",{type:"json"});if(data?.seasonYear!==2027||!Array.isArray(data.teams)||data.teams.length!==10||data.playerCount!==184)throw new Error("Mega Auction 2027 squad data is missing or incomplete.");megaSquadCache=data;megaSquadCacheUntil=Date.now()+300000;return data;}
+async function loadMegaSquads(env){
+ if(megaSquadCache&&Date.now()<megaSquadCacheUntil)return megaSquadCache;
+ const [teams,players]=await Promise.all([
+  env.DB.prepare("SELECT team_id,short_name,team_name,raw_json FROM ipl_2027_teams WHERE season_year=2027 ORDER BY short_name").all(),
+  env.DB.prepare("SELECT short_name,raw_json FROM ipl_2027_squad_players ORDER BY short_name,player_name").all()
+ ]);
+ if(teams.results?.length===10&&players.results?.length===184){
+  const result={competition:"ipl",seasonYear:2027,source:"D1 synchronized API snapshot",teamCount:10,playerCount:184,teams:teams.results.map(t=>({id:t.team_id,shortName:t.short_name,name:t.team_name,players:players.results.filter(p=>p.short_name===t.short_name).map(p=>JSON.parse(p.raw_json))}))};
+  if(result.teams.every(t=>t.players.length>0)){megaSquadCache=result;megaSquadCacheUntil=Date.now()+300000;return result;}
+ }
+ if(!env.IPL_2027_AUCTION_KV)throw new Error("Mega Auction 2027 squad data is missing from D1 and KV.");
+ const legacy=await env.IPL_2027_AUCTION_KV.get("ipl2027:mega-squads",{type:"json"});
+ if(legacy?.seasonYear!==2027||!Array.isArray(legacy.teams)||legacy.teams.length!==10||legacy.playerCount!==184)throw new Error("Mega Auction 2027 squad data is missing or incomplete.");
+ megaSquadCache=legacy;megaSquadCacheUntil=Date.now()+60000;return legacy;
+}
 function megaAuctionStatements(env,roomCode,data,retainedIds=[]){let serial=0;const retained=new Set(retainedIds);return data.teams.flatMap(t=>t.players.filter(p=>!retained.has(String(p.id))).map(p=>{serial++;const playerId=roomCode+"-mega-"+p.id;return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status,auction_serial_no,age,is_capped,is_overseas,previous_team) VALUES(?,?,?,?,?,30,'upcoming',?,?,?,?,?)").bind(playerId,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),serial,Number.isInteger(Number(p.age))?Number(p.age):null,p.capped?1:0,p.isOverseas?1:0,t.shortName); }));}
 function emptyRosters(){return Object.fromEntries(TEAMS.map(t=>[t,{team:{shortName:t,name:t},players:[]} ]));}
 function auctionPoolStatements(env,roomCode,pool){return pool.players.map(p=>{const setNumber=Number.isInteger(Number(p.setNumber))?Number(p.setNumber):null,serialNo=Number.isInteger(Number(p.serialNo))?Number(p.serialNo):null,lotNo=Number.isInteger(Number(p.lotNo))?Number(p.lotNo):serialNo,age=Number.isInteger(Number(p.age))?Number(p.age):null,previousTeam=safeText(p.previousTeam?.shortName||p.previousTeam||"",12)||null,playerId=roomCode+"-pool-"+String(serialNo||p.id).padStart(4,"0")+"-"+p.id;return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status,auction_set_number,auction_serial_no,auction_lot_no,age,is_capped,is_overseas,previous_team,rtm_used) VALUES(?,?,?,?,?,?,'upcoming',?,?,?,?,?,?,?,?)").bind(playerId,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,Math.min(20000,Math.round(Number(p.basePrice||0.3)*100))),setNumber,serialNo,lotNo,age,p.capped?1:0,p.isOverseas?1:0,previousTeam,p.rtmUsed?1:0);});}

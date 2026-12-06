@@ -452,3 +452,20 @@ footer{padding:30px 0}
  .hero-actions .btn-play{font-size:11px}
  .visual-chip{font-size:7px;padding:8px 9px}
 }
+
+
+/* Navbar brand logo — larger and more legible */
+.site-header .brand{gap:14px}
+.site-header .brand-logo{width:62px;height:62px;padding:6px;border-radius:17px}
+.site-header .brand-copy{font-size:23px;line-height:1}
+.site-header .brand-copy small{font-size:8px;margin-top:7px}
+@media(max-width:760px){
+ .site-header .brand{gap:10px}
+ .site-header .brand-logo{width:50px;height:50px;padding:5px;border-radius:14px}
+ .site-header .brand-copy{font-size:18px}
+ .site-header .brand-copy small{font-size:7px;margin-top:5px}
+}
+@media(max-width:390px){
+ .site-header .brand-logo{width:46px;height:46px}
+ .site-header .brand-copy{font-size:16px}
+}

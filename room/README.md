@@ -22,7 +22,7 @@ When a room is created, the Worker reads `ipl2027:squads` from KV and initialize
 - Public rooms appear in the homepage Play Online section and the room lobby; live rooms can be viewed publicly.
 - Private rooms are accessible by Room ID.
 - Each franchise can be claimed once per room, even if the franchise owner is otherwise offline.
-- When all 10 franchises have joined, the room automatically moves from waiting to live. The host can also start early.
+- The room stays in waiting mode until the host presses Start Auction. Joining all 10 franchises does not start the auction automatically.
 - Host can add auction-pool players, call the next player, mark SOLD/UNSOLD, complete the auction, and remove participants.
 - Members bid in ₹25 lakh increments; bids are checked against the selected franchise's remaining purse.
 - Live chat, current bid, bid history, squads and remaining purse refresh automatically.

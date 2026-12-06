@@ -255,3 +255,17 @@ footer{border-top-color:#9eb5df20;background:#060b14}.foot{color:#9eacc2}.footer
 .editions-section{padding-top:62px;padding-bottom:66px}
 .editions-section .section-head{margin-bottom:26px}
 @media(max-width:760px){.about-strip{padding:32px 0}.about-inner{display:block}.about-inner>p{margin-top:14px}.editions-section{padding-top:46px;padding-bottom:48px}}
+
+/* Homepage live Play Online rooms */
+.play-online-home{padding:76px 0;background:linear-gradient(180deg,#0c1422,#101b2c);border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.home-room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.home-room-card{padding:19px;border:1px solid #ffffff1b;border-radius:15px;background:linear-gradient(145deg,#17263d,#0e1828);box-shadow:0 12px 35px #0002}
+.home-room-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-room-state,.home-room-count{font-size:9px;font-weight:900;letter-spacing:.08em}
+.home-room-state.is-live{color:#ff7777}.home-room-state.is-waiting{color:#ffca7d}
+.home-room-count{color:#9aabc5}
+.home-room-card h3{font-size:18px;margin:18px 0 6px;color:#f2f5fb}
+.home-room-card p{font-size:11px;color:#9cabc2;margin:0 0 18px}
+.home-room-card>a{font-size:11px;font-weight:900;color:#ffc27d}
+.home-room-empty{grid-column:1/-1;padding:28px;border:1px dashed #ffffff25;border-radius:14px;text-align:center;color:#9aabc5;font-size:12px}
+@media(max-width:760px){.play-online-home{padding:52px 0}.home-room-grid{grid-template-columns:1fr}}

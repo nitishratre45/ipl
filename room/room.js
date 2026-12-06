@@ -317,7 +317,7 @@ function renderRoom(d){
  $("leaderboardCount").textContent=spending.length;
  renderPlayerModal(d);
 
- const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||10);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
+ const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||20);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
  const stageStart=$("stageStartAuction");if(stageStart){stageStart.disabled=!host||!waiting;stageStart.onclick=()=>action("start");}
  applyAuctionResultHold();
 }

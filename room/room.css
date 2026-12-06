@@ -489,3 +489,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #roomView .activity-feed{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;overflow:visible!important;overscroll-behavior:auto!important}
 #roomView .chat-messages{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
 #roomView .chat-panel{height:auto!important;max-height:none!important;overflow:visible!important}
+
+.squad-owner-inline{display:flex!important;align-items:center;gap:4px}.owner-presence-dot{display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;vertical-align:middle}.owner-presence-dot.online{background:#22c55e;box-shadow:0 0 5px #22c55e88}.owner-presence-dot.offline{background:#ef4444;box-shadow:0 0 4px #ef444477}.squad-owner-inline>span{color:#aab8cc}

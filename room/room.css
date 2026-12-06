@@ -442,3 +442,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 /* Host settings contain only the bidding timer; live decisions stay on Activity */
 .host-actions{display:block;border-color:#d6a34b55;background:linear-gradient(145deg,#1b211e,#121a18)}.host-actions .tool-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.host-actions .tool-actions #completeAuction{grid-column:1/-1}.host-actions button{min-height:44px;font-weight:900}.host-tools:not(.host-actions) .tool-actions{display:none!important}.timer-setting{margin-bottom:0}.host-actions[hidden]{display:none!important}
+
+/* Compact live-auction bid strip */
+#roomView .active-player{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:15px 6px 7px}
+#roomView .active-player-info{min-width:0;flex:1}
+#roomView .active-player-info h2{font-size:clamp(25px,4vw,38px);margin:5px 0}
+#roomView .active-player-info p{margin:7px 0 4px}
+#roomView .active-player-side{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+#roomView .live-current-bid{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:82px}
+#roomView .live-current-bid small{font-size:8px;color:#9aa8bd;letter-spacing:.1em;font-weight:800}
+#roomView .live-current-bid strong{font:900 26px "Barlow Condensed",sans-serif;color:#39db91}
+#roomView .live-current-bid span{font-size:8px;color:#9db1cc;background:#164d3a;padding:3px 7px;border-radius:6px}
+#roomView .auction-clock{min-width:58px;min-height:62px;flex-direction:column;gap:0;padding:6px}
+#roomView .auction-clock strong{font-size:27px}
+#roomView .bid-panel{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#15171b;border:1px solid #ffffff18}
+#roomView .bid-purse-wrap{min-width:0;flex:1}
+#roomView .bid-purse-wrap small{font-size:10px;color:#9caec7;font-weight:700;white-space:nowrap}
+#roomView .bid-btn{flex:0 1 68%;min-width:0;min-height:44px;padding:11px 14px;border-radius:9px;background:linear-gradient(100deg,#ffb000,#ff8a00);color:#17120a;font-size:12px;font-weight:900;letter-spacing:.02em}
+@media(max-width:680px){#roomView .auction-stage{min-height:0;padding:10px 11px}#roomView .active-player{padding:10px 2px 4px;gap:7px}#roomView .active-player-info h2{font-size:25px}#roomView .active-player .role{font-size:8px}#roomView .active-player-info p{font-size:8px;margin:5px 0 3px}#roomView .base-price{font-size:10px;padding:5px 8px}#roomView .active-player-side{gap:6px}#roomView .live-current-bid{min-width:64px}#roomView .live-current-bid strong{font-size:23px}#roomView .live-current-bid small{font-size:7px}#roomView .live-current-bid span{font-size:7px;padding:2px 5px}#roomView .auction-clock{min-width:48px;min-height:54px;padding:5px 3px}#roomView .auction-clock strong{font-size:23px}#roomView .auction-clock small{font-size:6px}#roomView .bid-panel{padding:8px 9px;gap:8px}#roomView .bid-purse-wrap small{font-size:9px}#roomView .bid-btn{flex-basis:70%;min-height:40px;padding:9px 7px;font-size:11px}}

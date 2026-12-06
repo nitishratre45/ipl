@@ -146,6 +146,7 @@ function renderPlayerModal(d){
 }
 function applyRoomTab(){
  const host=!!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);
+ const auctionDisplay=document.querySelector(".auction-display");if(auctionDisplay)auctionDisplay.hidden=roomTab==="settings";
  const show=(selector,visible)=>{const el=document.querySelector(selector);if(el){el.hidden=!visible;el.classList.toggle("tab-hidden",!visible);}};
  document.querySelectorAll("[data-room-tab]").forEach(b=>{const active=b.dataset.roomTab===roomTab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
  show(".auction-stage",roomTab!=="settings");

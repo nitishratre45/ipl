@@ -109,8 +109,8 @@ export default {async fetch(request,env){
    const statements=[];
    if(won){
     statements.push(env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=? WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND deadline_ms<=? AND current_member_id=?)").bind(state.current_team_id,state.current_bid,state.current_player_id,roomCode,state.current_player_id,now,state.current_member_id));
-    statements.push(env.DB.prepare("UPDATE members SET purse_remaining=purse_remaining-? WHERE id=? AND room_code=? AND purse_remaining>=? AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND deadline_ms<=? AND current_member_id=?)").bind(state.current_bid,buyer.id,roomCode,state.current_bid,roomCode,state.current_player_id,now,state.current_member_id));
-    statements.push(env.DB.prepare("INSERT OR IGNORE INTO squads(room_code,team_id,player_id,price) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND status='sold' AND sold_to=? AND sold_price=?)").bind(roomCode,state.current_team_id,state.current_player_id,state.current_bid,state.current_player_id,state.current_team_id,state.current_bid));
+    statements.push(env.DB.prepare("UPDATE members SET purse_remaining=purse_remaining-? WHERE id=? AND room_code=? AND team_id=? AND purse_remaining>=? AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_team_id=? AND deadline_ms<=? AND current_member_id=?)").bind(state.current_bid,buyer.id,roomCode,state.current_team_id,state.current_bid,roomCode,state.current_player_id,state.current_team_id,now,state.current_member_id));
+    statements.push(env.DB.prepare("INSERT OR IGNORE INTO squads(room_code,team_id,player_id,price) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND status='sold' AND sold_to=? AND sold_price=?) AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_team_id=? AND deadline_ms<=? AND current_member_id=?)").bind(roomCode,state.current_team_id,state.current_player_id,state.current_bid,state.current_player_id,state.current_team_id,state.current_bid,roomCode,state.current_player_id,state.current_team_id,now,state.current_member_id));
    }else{
     statements.push(env.DB.prepare("UPDATE players SET status='unsold' WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND deadline_ms<=? AND current_member_id IS NULL)").bind(state.current_player_id,roomCode,state.current_player_id,now));
    }
@@ -195,11 +195,12 @@ export default {async fetch(request,env){
    if(room.status!=="live")return fail("Auction is not live.");
    const state=await env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(!state?.current_player_id)return fail("No player is currently up for bidding.");if(Number(state.deadline_ms||0)<=Date.now())return fail("Bidding time has expired.");
+   if(state.current_team_id&&state.current_team_id===member.team_id)return fail("Your franchise already holds the highest bid. Wait for another team to bid.");
    if(member.purse_remaining<Number(state.current_bid||0)+25)return fail("Your remaining purse is too low for the next bid.");
    const amount=Number(b.amount),min=Number(state.current_bid)+25;
    if(!Number.isInteger(amount)||amount<min)return fail("Next bid must be at least ₹"+min+" lakh.");
    if(amount>member.purse_remaining)return fail("Your remaining purse is too low.");
-   const res=await env.DB.prepare("UPDATE auction_state SET current_bid=?,current_member_id=?,current_team_id=?,deadline_ms=(? + timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_bid<? AND deadline_ms>?").bind(amount,member.id,member.team_id,Date.now(),roomCode,state.current_player_id,amount,Date.now()).run();
+   const res=await env.DB.prepare("UPDATE auction_state SET current_bid=?,current_member_id=?,current_team_id=?,deadline_ms=(? + timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_bid<? AND deadline_ms>? AND (current_team_id IS NULL OR current_team_id<>?)").bind(amount,member.id,member.team_id,Date.now(),roomCode,state.current_player_id,amount,Date.now(),member.team_id).run();
    if(!res.meta?.changes)return fail("Another team placed a higher bid. Refresh and try again.",409);
    await env.DB.prepare("INSERT INTO bids(room_code,player_id,member_id,team_id,amount) VALUES(?,?,?,?,?)").bind(roomCode,state.current_player_id,member.id,member.team_id,amount).run();
    return json({ok:true,amount});

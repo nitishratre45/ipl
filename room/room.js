@@ -1,3 +1,4 @@
+const publicLobbyMode=new URLSearchParams(location.search).get("mode")==="public";if(publicLobbyMode){document.documentElement.classList.add("public-lobby-mode");const hero=document.getElementById("homeHero");if(hero)hero.hidden=true;}
 const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
 const TEAMS=[
 ["CSK","Chennai Super Kings","#f5d800","#0869ad","https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png"],
@@ -37,7 +38,7 @@ function fillTeams(){
  });
 }
 
-function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=name!=="online";clearNotice();if(name==="online"){renderOnlineRooms();loadOnline(true);}}
+function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=publicLobbyMode||name!=="online";clearNotice();if(name==="online"){renderOnlineRooms();loadOnline(true);}}
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 async function api(path,options={}){const memberMatch=path.match(/^\/rooms\/([A-Z0-9]{6})$/);const requestPath=memberMatch&&currentMember?path+"?memberId="+encodeURIComponent(currentMember):path;const headers={...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})};const r=await fetch(API+requestPath,{...options,headers,cache:"no-store",mode:"cors"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)await fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId}));}catch(e){console.warn("Live sync signal failed",e);}}return data;}
 let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off",audioUnlocked=false;

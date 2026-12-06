@@ -13,7 +13,7 @@ const TEAMS=[
 ["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://documents.iplt20.com/ipl/SRH/Logos/Logooutline/SRHoutline.png"]
 ];
 const $=id=>document.getElementById(id);
-let currentRoom=null,currentMember=null,pollTimer=null,presenceTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All",roomLoadSequence=0,roomRefreshQueued=false;
+let currentRoom=null,currentMember=null,pollTimer=null,presenceTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All",roomLoadSequence=0,roomRefreshQueued=false,playerHubReturnTab="squad";
 const RETENTION_DEDUCTION_LAKH={CSK:200,DC:550,GT:0,KKR:600,LSG:0,MI:0,PBKS:0,RR:0,RCB:0,SRH:0};
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const teamLogo=id=>TEAMS.find(t=>t[0]===id)?.[4]||"";
@@ -396,6 +396,12 @@ if(mode==="create"){tab("create");}else if(mode==="join"){tab("join");}
 else if(mode==="public"){tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
 fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);},5000);const refreshLobbyIfVisible=()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);};document.addEventListener("visibilitychange",refreshLobbyIfVisible);window.addEventListener("pageshow",refreshLobbyIfVisible);window.addEventListener("online",refreshLobbyIfVisible);
-$("openPlayers").onclick=()=>{roomTab="auction";applyRoomTab();playerTab="upcoming";document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x.dataset.playerTab==="upcoming"));renderPlayerModal(latestData);};
+$("openPlayers").onclick=()=>{
+ playerHubReturnTab=roomTab==="squad"?"squad":"activity";
+ roomTab="auction";applyRoomTab();playerTab="upcoming";
+ document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x.dataset.playerTab==="upcoming"));
+ renderPlayerModal(latestData);
+};
+$("auctionHubBack").onclick=()=>{roomTab=playerHubReturnTab||"squad";applyRoomTab();};
 document.querySelectorAll("[data-player-tab]").forEach(b=>b.onclick=()=>{playerTab=b.dataset.playerTab;document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x===b));renderPlayerModal(latestData);});
 document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;applyRoomTab();});

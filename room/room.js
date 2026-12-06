@@ -218,8 +218,6 @@ function renderRoom(d){
 
  const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||10);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
  const stageStart=$("stageStartAuction");if(stageStart){stageStart.disabled=!host||!waiting;stageStart.onclick=()=>action("start");}
- if(unsoldBtn)unsoldBtn.disabled=!host||!current;
- if(complete){complete.disabled=!host||waiting||!!current||upcoming.length>0;complete.title=upcoming.length?"Finish all upcoming players first":current?"Wait for the bidding timer to expire":"Complete auction";}
 }
 $("copyRoom").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{await navigator.clipboard.writeText(link);notice("Invite link copied. Share it with friends!");}catch{notice("Room ID: "+currentRoom+" · Link: "+link);}};
 async function action(path,data={}){try{clearNotice();await api("/rooms/"+currentRoom+"/"+path,{...body({...data,memberId:currentMember}),silent:true});if(path!=="sell"&&path!=="unsold")playSound(path==="bid"?"bid":"click");await loadRoom(true);return true;}catch(e){notice(e.message,true);return false;}}

@@ -643,3 +643,6 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 @keyframes lobbySpin{to{transform:rotate(360deg)}}
 @media(min-width:761px){.home-lobby-panel{max-width:850px;margin:0 auto}.lobby-room-list{grid-template-columns:repeat(2,minmax(0,1fr))}.lobby-top{padding:20px 22px}.lobby-room-card{min-width:0}}
 @media(max-width:390px){.lobby-title h2{font-size:17px}.lobby-status-tabs button{font-size:9px;padding:9px 4px}.lobby-room-card h3{font-size:15px}.lobby-team-dot{width:23px;height:23px}}
+
+/* Public Play Online view: keep the room browser focused, without the marketing hero. */
+.public-lobby-mode #homeHero,.home-hero[hidden]{display:none!important}

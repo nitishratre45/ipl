@@ -81,7 +81,7 @@ export default {async fetch(request,env){
     env.DB.prepare("SELECT * FROM players WHERE room_code=? ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,created_at,id").bind(roomCode).all(),
     env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first(),
     env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 20").bind(roomCode).all(),
-    env.DB.prepare("SELECT s.team_id,s.price,p.name AS player_name FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all(),
+    env.DB.prepare("SELECT s.team_id,s.player_id,s.price,p.name AS player_name,p.created_at FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all(),
     env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all(),
     env.DB.prepare("SELECT id,display_name,team_id,is_host,joined_at FROM members WHERE room_code=? ORDER BY joined_at DESC LIMIT 30").bind(roomCode).all()
    ]);

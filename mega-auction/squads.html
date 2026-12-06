@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>IPL 2027 Squads | CRICZONE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#f2bd7d;--muted:#9aabc3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#26334a,#0c1422 55%,#080d18);color:#f5f7fc;font-family:"DM Sans",sans-serif;min-height:100vh}header{height:68px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#080d1888}.brand,a{color:#f5f7fc;text-decoration:none}.brand{font-weight:900;letter-spacing:.12em}.back{font-size:12px;color:#d8e1ef}main{width:min(1100px,92vw);margin:42px auto 70px}.eyebrow{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.2em}h1{font:900 clamp(42px,8vw,76px)/.95 "Barlow Condensed",sans-serif;margin:10px 0}h1 em{font-style:normal;color:var(--gold)}.sub{color:var(--muted);font-size:13px;line-height:1.7}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.stat{padding:12px 16px;border:1px solid #ffffff18;background:#ffffff08;border-radius:12px}.stat b{display:block;font-size:20px}.stat span{font-size:9px;color:var(--muted);letter-spacing:.12em}.filters{display:grid;grid-template-columns:1fr 220px;gap:10px;margin:24px 0 18px}.filters input,.filters select{width:100%;padding:14px 15px;border-radius:11px;border:1px solid #ffffff24;background:#111d30;color:#fff;font:inherit;outline:none}.filters input:focus,.filters select:focus{border-color:var(--gold)}.team-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.team-tabs button{flex:0 0 auto;border:1px solid #ffffff20;background:#ffffff08;color:#dce5f2;padding:9px 13px;border-radius:99px;font-weight:800;font-size:11px;cursor:pointer}.team-tabs button.active{background:var(--gold);color:#111827;border-color:var(--gold)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0}.section-head h2{font:800 25px "Barlow Condensed",sans-serif;margin:0}.section-head span{font-size:11px;color:var(--muted)}.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.player{padding:14px;border:1px solid #ffffff16;border-radius:13px;background:linear-gradient(145deg,#18263b,#101a2b);min-width:0}.player b{display:block;font-size:13px;overflow-wrap:anywhere}.meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tag{font-size:9px;padding:4px 7px;border-radius:99px;background:#ffffff10;color:#b9c7da}.price{font-size:11px;color:var(--gold);font-weight:800}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #ffffff2b;border-radius:12px;grid-column:1/-1}footer{text-align:center;padding:24px;color:#64748b;font-size:9px;letter-spacing:.18em;border-top:1px solid #ffffff12}@media(max-width:720px){.players{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px 12px}}@media(max-width:420px){.players{grid-template-columns:1fr}header{padding:0 4vw}.back{font-size:10px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">CRICZONE IPL · MEGA AUCTION</a><a class="back" href="./">← Back to Mega Auction</a></header>
+<main>
+<div class="eyebrow">2027 SEASON · TEAM SQUAD DATA</div>
+<h1>IPL 2027 <em>SQUADS.</em></h1>
+<p class="sub">Team-wise squad records supplied for CRICZONE. Search players, filter by franchise and inspect role, nationality, status and listed winning bid. This is the current squad dataset, not the complete released-player auction register.</p>
+<div class="stats"><div class="stat"><b id="playerTotal">—</b><span>PLAYER RECORDS</span></div><div class="stat"><b id="teamTotal">—</b><span>FRANCHISES</span></div><div class="stat"><b>2027</b><span>SEASON</span></div></div>
+<div class="filters"><input id="search" type="search" placeholder="Search player, role or nationality…" autocomplete="off"><select id="teamSelect"><option value="ALL">All franchises</option></select></div>
+<div class="team-tabs" id="teamTabs"></div>
+<div class="section-head"><h2 id="heading">All players</h2><span id="resultCount"></span></div>
+<div class="players" id="players"><div class="empty">Loading squad data…</div></div>
+</main>
+<footer>CRICZONE IPL · SQUAD DATA EXPLORER</footer>
+<script>
+const DATA_URL="./data/ipl-2027-squads.json";
+const $=id=>document.getElementById(id);
+let dataset=null,activeTeam="ALL";
+function money(v){return Number.isFinite(Number(v))?"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2})+" Cr":"—"}
+function render(){
+ if(!dataset)return;
+ const q=$("search").value.trim().toLowerCase();
+ const list=dataset.teams.filter(t=>activeTeam==="ALL"||t.shortName===activeTeam).flatMap(t=>t.players.map(p=>({...p,franchise:t.shortName}))).filter(p=>[p.displayName,p.role,p.nationality,p.squadStatus,p.team?.name].join(" ").toLowerCase().includes(q));
+ $("heading").textContent=activeTeam==="ALL"?"All players":dataset.teams.find(t=>t.shortName===activeTeam)?.name||activeTeam;
+ $("resultCount").textContent=list.length+" players";
+ $("players").innerHTML=list.length?list.map(p=>'<article class="player"><b>'+escapeHtml(p.displayName)+'</b><div class="meta"><span class="tag">'+escapeHtml(p.role||"Role N/A")+'</span><span class="tag">'+escapeHtml(p.nationality||"Unknown")+'</span><span class="tag">'+(p.isOverseas?"Overseas":"Indian")+'</span><span class="tag">'+escapeHtml(p.squadStatus||"Squad")+'</span></div><div class="price">'+money(p.winningBid)+' · '+escapeHtml(p.franchise)+'</div></article>').join(""):'<div class="empty">No matching players found.</div>';
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function choose(team){activeTeam=team;$("teamSelect").value=team;document.querySelectorAll("[data-team]").forEach(b=>b.classList.toggle("active",b.dataset.team===team));render();}
+fetch(DATA_URL).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{
+ dataset=data;$("playerTotal").textContent=data.playerCount;$("teamTotal").textContent=data.teamCount;
+ const options=data.teams.map(t=>'<option value="'+t.shortName+'">'+t.name+'</option>').join("");
+ $("teamSelect").insertAdjacentHTML("beforeend",options);
+ $("teamTabs").innerHTML='<button class="active" data-team="ALL">All teams</button>'+data.teams.map(t=>'<button data-team="'+t.shortName+'">'+t.shortName+' · '+t.players.length+'</button>').join("");
+ $("teamTabs").addEventListener("click",e=>{const b=e.target.closest("[data-team]");if(b)choose(b.dataset.team)});
+ $("teamSelect").addEventListener("change",e=>choose(e.target.value));
+ $("search").addEventListener("input",render);
+ render();
+}).catch(err=>{$("players").innerHTML='<div class="empty">Squad data could not be loaded. Please refresh the page.</div>';console.error(err)});
+</script>
+</body>
+</html>

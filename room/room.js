@@ -33,7 +33,7 @@ function fillTeams(){
   });
  });
 }
-function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");clearNotice();}
+function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=name!=="online";clearNotice();}
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 async function api(path,options={}){const memberMatch=path.match(/^\/rooms\/([A-Z0-9]{6})$/);const requestPath=memberMatch&&currentMember?path+"?memberId="+encodeURIComponent(currentMember):path;const r=await fetch(API+requestPath,{...options,headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)await fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId}));}catch(e){console.warn("Live sync signal failed",e);}}return data;}
 let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off",audioUnlocked=false;
@@ -77,7 +77,7 @@ document.addEventListener("visibilitychange",()=>{
 async function sendPresence(){if(!currentRoom||!currentMember)return;try{await fetch(API+"/rooms/"+currentRoom+"/presence",{...body({memberId:currentMember}),headers:{"content-type":"application/json"},cache:"no-store"});}catch{}}
 async function enterRoom(code,memberId){
  if(presenceTimer)clearInterval(presenceTimer);currentRoom=code;currentMember=memberId||null;if(memberId){saveSession(code,memberId);connectRoomSocket();sendPresence();presenceTimer=setInterval(sendPresence,15000);}history.replaceState({}, "", "?id="+encodeURIComponent(code));
- $("roomView").hidden=false;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
+ $("roomView").hidden=false;if($("homeHero"))$("homeHero").hidden=true;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
  await loadRoom();if(pollTimer)clearTimeout(pollTimer);pollTimer=scheduleRoomPoll();
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
 }

@@ -116,7 +116,7 @@ export default {async fetch(request,env){
    const rosters=await loadSquads(env),retainedCount=TEAMS.reduce((n,t)=>n+(rosters[t]?.players?.length||0),0);
    const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold' AND p.auction_serial_no IS NOT NULL) AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
    const payload={rooms:results.map(r=>({...r,retained_count:retainedCount}))};
-   await env.IPL_2027_AUCTION_KV.put("ipl2027:public-rooms",JSON.stringify(payload),{expirationTtl:20});
+   await env.IPL_2027_AUCTION_KV.put("ipl2027:public-rooms",JSON.stringify(payload),{expirationTtl:60});
    return json(payload);
   }
   if(path==="/api/rooms"&&request.method==="POST"){

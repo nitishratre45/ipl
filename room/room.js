@@ -130,6 +130,7 @@ async function refreshJoinTeamAvailability(){
  try{
   const data=await api("/rooms/"+code,{silent:true});if(seq!==joinAvailabilitySeq)return;
   const occupied=new Map((data.members||[]).map(member=>[member.team_id,member]));
+  const savedSquads=new Set((data.squads||[]).map(player=>player.team_id).filter(Boolean));
   const joiningName=$("joinName").value.trim().toLocaleLowerCase();
   grid.querySelectorAll(".team-card").forEach(card=>{
    const owner=occupied.get(card.dataset.team),taken=!!owner;
@@ -137,8 +138,8 @@ async function refreshJoinTeamAvailability(){
    const blocked=taken&&!isOwnSavedJoin,badge=card.querySelector(".team-availability");
    card.disabled=blocked;card.classList.toggle("taken",blocked);card.classList.toggle("selected",!blocked&&select.value===card.dataset.team);
    card.setAttribute("aria-pressed",String(!blocked&&select.value===card.dataset.team));
-   badge.textContent=isOwnSavedJoin?"Saved · retry":blocked?"Already selected":"Available";
-   card.setAttribute("aria-label",teamName(card.dataset.team)+(isOwnSavedJoin?" already joined by you; retry join":blocked?" already selected by "+owner.display_name:" available"));
+   badge.textContent=isOwnSavedJoin||(!owner&&savedSquads.has(card.dataset.team))?"Saved · retry":blocked?"Already selected":"Available";
+   card.setAttribute("aria-label",teamName(card.dataset.team)+(isOwnSavedJoin?" already joined by you; retry join":blocked?" already selected by "+owner.display_name:savedSquads.has(card.dataset.team)?" saved squad; retry join":" available"));
   });
   const chosen=occupied.get(select.value);
   if(chosen&&String(chosen.display_name||"").trim().toLocaleLowerCase()!==joiningName){select.value="";notice(teamName(chosen.team_id)+" is already selected by another player. Choose a green Available team.",true);}

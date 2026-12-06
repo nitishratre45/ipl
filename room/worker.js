@@ -72,6 +72,7 @@ export class RoomHub {
  constructor(state,env){this.state=state;this.env=env;this.sockets=new Set();}
  async fetch(request){
   const url=new URL(request.url);
+  if(request.method==="POST"&&url.pathname==="/cleanup"){await this.state.storage.deleteAll();for(const socket of this.sockets){try{socket.close(1000,"Room expired");}catch{}}this.sockets.clear();return json({ok:true});}
   if(request.method==="GET"&&url.pathname==="/snapshot"){
    const [stored,players,squads]=await Promise.all([this.state.storage.get("roomSnapshot"),this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
    if(!stored)return json({snapshot:null});

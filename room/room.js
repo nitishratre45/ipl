@@ -33,7 +33,7 @@ function fillTeams(){
   });
  });
 }
-function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=name!=="online";clearNotice();}
+function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=name!=="online";clearNotice();if(name==="online")loadOnline(true);}
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 async function api(path,options={}){const memberMatch=path.match(/^\/rooms\/([A-Z0-9]{6})$/);const requestPath=memberMatch&&currentMember?path+"?memberId="+encodeURIComponent(currentMember):path;const r=await fetch(API+requestPath,{...options,headers:{"content-type":"application/json",...(options.headers||{})},cache:"no-store"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)await fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId}));}catch(e){console.warn("Live sync signal failed",e);}}return data;}
 let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off",audioUnlocked=false;
@@ -92,17 +92,19 @@ $("joinForm").addEventListener("submit",async e=>{
  catch(err){notice(err.message,true);}finally{btn.disabled=false;}
 });
 $("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6));
+let onlineRoomsLoading=false;
 async function loadOnline(silent=false){
+ if(onlineRoomsLoading)return;onlineRoomsLoading=true;
  try{
   const data=await api("/rooms"),rooms=data.rooms||[];
   const onlineTotal=rooms.reduce((sum,r)=>sum+Number(r.online_count||0),0);if($("onlineUserCount"))$("onlineUserCount").textContent=onlineTotal.toLocaleString("en-IN");
-  const markup=rooms.length?rooms.map(r=>'<article class="public-room"><div class="public-room-info"><div class="public-room-title"><h4>'+escapeHtml(r.name)+'</h4><span class="room-state '+(r.status==="live"?"is-live":"is-waiting")+'"><i></i>'+(r.status==="live"?"LIVE":"WAITING")+'</span></div><p><b>'+escapeHtml(r.code)+'</b><span>·</span>'+r.players_count+'/10 teams<span>·</span><i class="room-online-dot"></i>'+Number(r.online_count||0)+' online</p></div><button class="small-btn room-enter-btn" data-join="'+r.code+'">'+(r.status==="live"?"Watch auction ↗":"Join room ↗")+'</button></article>').join(""):'<div class="empty lobby-empty"><span>🏏</span><b>No public rooms yet</b><small>Be the first to create an auction and invite your friends.</small></div>';
+  const markup=rooms.length?rooms.map(r=>'<article class="public-room"><div class="public-room-info"><div class="public-room-title"><h4>'+escapeHtml(r.name)+'</h4><span class="room-state '+(r.status==="live"?"is-live":"is-waiting")+'"><i></i>'+(r.status==="live"?"LIVE":"WAITING")+'</span></div><p><b>'+escapeHtml(r.code)+'</b><span>·</span>'+r.players_count+'/10 teams<span>·</span><i class="room-online-dot"></i>'+Number(r.online_count||0)+' online</p></div><button class="small-btn room-enter-btn" data-join="'+r.code+'" data-live="'+(r.status==="live"?"true":"false")+'">'+(r.status==="live"?"Watch auction ↗":"Join room ↗")+'</button></article>').join(""):'<div class="empty lobby-empty"><span>🏏</span><b>No public rooms yet</b><small>Be the first to create an auction and invite your friends.</small></div>';
   ["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML=markup;});
-  document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{if(b.textContent.includes("View")){const code=b.dataset.join,member=localStorage.getItem("ipl-room-"+code);enterRoom(code,member||null);}else{$("joinCode").value=b.dataset.join;tab("join");$("joinName").focus();}});
+  document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{const code=b.dataset.join;if(b.dataset.live==="true"){const member=localStorage.getItem("ipl-room-"+code);enterRoom(code,member||null);}else{$("joinCode").value=code;tab("join");$("joinName").focus();}});
   if($("publicCount"))$("publicCount").textContent=rooms.length;
- }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Refresh to try again.</div>';});}
+ }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Retrying automatically…</div>';});}finally{onlineRoomsLoading=false;}
 }
-$("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
+if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
 let auctionResultTimer=null,auctionResultHoldUntil=0,recoveringNextPlayer=false,lastRecoveryAttempt=0;
 function applyAuctionResultHold(){const held=Date.now()<auctionResultHoldUntil,stage=$("auctionStage"),bid=document.querySelector(".bid-panel");if(stage)stage.hidden=held;if(bid)bid.hidden=held||!(roomTab!=="settings"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);}
 function showAuctionResult(player){
@@ -296,7 +298,7 @@ const params=new URLSearchParams(location.search),initialCode=(params.get("id")|
 if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector(".page-intro h1").innerHTML="JOIN AN <span>AUCTION ROOM.</span>";document.querySelector(".page-intro p").textContent="Enter your Room ID, choose your franchise and join the IPL 2027 auction.";tab("join");}
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
-fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden)loadOnline(true);},30000);
+fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);});
 $("openPlayers").onclick=()=>{roomTab="auction";applyRoomTab();playerTab="upcoming";document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x.dataset.playerTab==="upcoming"));renderPlayerModal(latestData);};
 document.querySelectorAll("[data-player-tab]").forEach(b=>b.onclick=()=>{playerTab=b.dataset.playerTab;document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x===b));renderPlayerModal(latestData);});
 document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;applyRoomTab();});

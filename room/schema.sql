@@ -61,3 +61,12 @@ CREATE TABLE auction_state (
 CREATE INDEX idx_rooms_public ON rooms(visibility,status,created_at);
 CREATE INDEX idx_players_room ON players(room_code,status);
 CREATE INDEX idx_bids_room ON bids(room_code,id);
+
+CREATE TABLE chat_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  room_code TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_chat_room ON chat_messages(room_code,id);

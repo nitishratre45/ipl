@@ -209,21 +209,29 @@ function renderRoom(d){
   $("whatsappInvite").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Join my IPL 2027 auction room: "+invite)," _blank");
   if(me){document.querySelectorAll("[data-change-team]").forEach(btn=>btn.addEventListener("click",async()=>{const teamId=btn.dataset.changeTeam;if(teamId===me.team_id||btn.disabled)return;btn.disabled=true;try{await api("/rooms/"+r.code+"/team",body({memberId:currentMember,teamId}));notice("Team changed to "+teamName(teamId));await loadRoom(true);}catch(err){notice(err.message,true);btn.disabled=false;}}));}
   if(!me){
-   let selected="";
+   let selected="",checkingTeams=false;
    const nameInput=$("quickJoinName"),joinBtn=$("quickJoinBtn"),selectedLabel=$("joinSelected");nameInput.value=getSavedDisplayName();
-   const refreshJoin=()=>{joinBtn.disabled=!(nameInput.value.trim().length>0&&selected);};
+   const teamButtons=[...document.querySelectorAll("[data-wait-team]")];
+   const paintAvailability=(members)=>{
+    const occupied=new Map((members||[]).map(m=>[m.team_id,m]));
+    teamButtons.forEach(btn=>{const owner=occupied.get(btn.dataset.waitTeam),taken=!!owner;btn.disabled=taken;btn.classList.toggle("taken",taken);btn.classList.toggle("selected",!taken&&btn.dataset.waitTeam===selected);const small=btn.querySelector("small");if(small)small.textContent=taken?"Taken · "+owner.display_name:"Available";btn.setAttribute("aria-label",teamName(btn.dataset.waitTeam)+(taken?" already selected":" available"));});
+    if(selected&&occupied.has(selected)){selected="";selectedLabel.textContent="That franchise was just taken. Please choose another.";refreshJoin();}
+   };
+   const refreshJoin=()=>{joinBtn.disabled=checkingTeams||!(nameInput.value.trim().length>0&&selected);};
+   const getFreshAvailability=async()=>{const fresh=await api("/rooms/"+r.code,{silent:true});paintAvailability(fresh.members||[]);return fresh;};
    nameInput.addEventListener("input",refreshJoin);
-   document.querySelectorAll("[data-wait-team]").forEach(btn=>btn.addEventListener("click",()=>{
-    selected=btn.dataset.waitTeam;
-    document.querySelectorAll("[data-wait-team]").forEach(x=>x.classList.toggle("selected",x===btn));
-    selectedLabel.textContent="Selected: "+teamName(selected);
-    refreshJoin();
+   teamButtons.forEach(btn=>btn.addEventListener("click",async()=>{
+    if(btn.disabled||checkingTeams)return;
+    checkingTeams=true;refreshJoin();btn.classList.add("checking");
+    try{const fresh=await getFreshAvailability();const owner=(fresh.members||[]).find(m=>m.team_id===btn.dataset.waitTeam);if(owner){notice(teamName(btn.dataset.waitTeam)+" is already taken by "+owner.display_name+". Choose another team.",true);return;}selected=btn.dataset.waitTeam;paintAvailability(fresh.members||[]);selectedLabel.textContent="✓ Selected: "+teamName(selected);selectedLabel.classList.add("has-selection");}
+    catch(err){notice("Could not verify team availability. Please try again.",true);}
+    finally{checkingTeams=false;btn.classList.remove("checking");refreshJoin();}
    }));
    $("quickJoin").onsubmit=async e=>{
     e.preventDefault();const name=nameInput.value.trim();
     if(!name||!selected){notice("Enter your name and choose an available team.",true);return;}
-    joinBtn.disabled=true;joinBtn.textContent="Joining room…";
-    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected,deviceToken:getRoomDeviceToken(r.code)}));saveDisplayName(name);currentMember=out.memberId;saveSession(r.code,currentMember);if(out.alreadyJoined)notice("You already joined as "+teamName(out.teamId)+". Changing your display name will not create another franchise.");connectRoomSocket();fetch(API+"/rooms/"+r.code+"/sync",body({memberId:currentMember})).catch(()=>{});$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
+    joinBtn.disabled=true;joinBtn.textContent="Checking availability…";
+    try{const fresh=await getFreshAvailability();if((fresh.members||[]).some(m=>m.team_id===selected)){notice(teamName(selected)+" was just taken. Select another franchise.",true);joinBtn.textContent="Join Auction Room →";refreshJoin();return;}joinBtn.textContent="Joining room…";const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected,deviceToken:getRoomDeviceToken(r.code)}));saveDisplayName(name);currentMember=out.memberId;saveSession(r.code,currentMember);if(out.alreadyJoined)notice("You already joined as "+teamName(out.teamId)+". Changing your display name will not create another franchise.");connectRoomSocket();fetch(API+"/rooms/"+r.code+"/sync",body({memberId:currentMember})).catch(()=>{});$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
     catch(err){notice(err.message,true);joinBtn.textContent="Join Auction Room →";refreshJoin();}
    };
   }

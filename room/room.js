@@ -307,7 +307,7 @@ function renderRoom(d){
  const soldActivity=(d.players||[]).filter(p=>p.status==="sold"&&p.sold_to).map(p=>({kind:"sold",name:p.name,team:p.sold_to,amount:p.sold_price,serial:Number(p.auction_serial_no||0),at:p.created_at||""}));
  const otherActivity=[...(d.joins||[]).map(m=>({kind:"join",name:m.display_name,team:m.team_id,at:m.joined_at})),...(d.bids||[]).map(b=>({kind:"bid",name:b.display_name,team:b.team_id,player:b.player_name,amount:b.amount,at:b.created_at})),...(d.players||[]).filter(p=>p.status==="unsold").map(p=>({kind:"unsold",name:p.name,team:"",at:p.created_at||""})),...(d.chats||[]).map(c=>({kind:"chat",name:c.display_name,team:c.team_id,message:c.message||"",at:c.created_at||""}))];
  const activity=[...soldActivity,...otherActivity].sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,7);
- $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+({bid:"🔨",join:"♟",sold:"🏆",unsold:"✕",chat:"💬"}[a.kind]||"•")+'</span><span>'+(a.kind==="join"?'<b>'+escapeHtml(a.name)+'</b> joined the room <small>'+escapeHtml(a.team)+'</small>':a.kind==="bid"?'<b>'+escapeHtml(a.name)+'</b> bid <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b> <small>'+escapeHtml(a.team)+'</small>':a.kind==="sold"?'<b>'+escapeHtml(a.name)+'</b> <strong>→ '+money(a.amount)+'</strong> <em class="activity-status">SOLD to '+escapeHtml(teamName(a.team))+'</em>':a.kind==="chat"?'<b>'+escapeHtml(a.name)+'</b> <small>'+escapeHtml(a.team)+'</small> '+(a.message.startsWith("GIF|")?'<em>shared a GIF</em>':'<span class="activity-chat-text">'+escapeHtml(a.message)+'</span>'):'<b>'+escapeHtml(a.name)+'</b> went <em class="activity-unsold">UNSOLD</em>')+'</span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
+ $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+({bid:"🔨",join:"♟",sold:"🏆",unsold:"✕",chat:"💬"}[a.kind]||"•")+'</span><span>'+(a.kind==="join"?'<b>'+escapeHtml(a.name)+'</b> joined the room <small>'+escapeHtml(a.team)+'</small>':a.kind==="bid"?'<b>'+escapeHtml(a.name)+'</b> bid <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b> <small>'+escapeHtml(a.team)+'</small>':a.kind==="sold"?'<b>'+escapeHtml(a.name)+'</b> <strong>→ '+money(a.amount)+'</strong> <em class="activity-status">SOLD to '+escapeHtml(teamName(a.team))+'</em>':a.kind==="chat"?'<b>'+escapeHtml(a.name)+'</b> <small>'+escapeHtml(a.team)+'</small> '+(a.message.startsWith("GIF|")?'<img class="activity-chat-gif" src="'+escapeHtml(a.message.slice(4))+'" loading="lazy" alt="GIF shared by '+escapeHtml(a.name)+'"> ':'<span class="activity-chat-text">'+escapeHtml(a.message)+'</span>'):'<b>'+escapeHtml(a.name)+'</b> went <em class="activity-unsold">UNSOLD</em>')+'</span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
  
  applyRoomTab();
  const sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold"),upcoming=d.players.filter(p=>p.status==="upcoming");
@@ -369,24 +369,28 @@ $("placeBid").onclick=placeCurrentBid;
 
 
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=$("chatInput"),message=input.value.trim();if(!message)return;try{await api("/rooms/"+currentRoom+"/chat",body({memberId:currentMember,message}));input.value="";await loadRoom(true);}catch(err){notice(err.message,true);}});
-$("gifPicker").onclick=()=>{
- const query=prompt("What GIF are you looking for?","funny");
- if(query===null)return;
- const searchUrl="https://tenor.com/search/"+encodeURIComponent(query.trim()||"funny")+"-gifs";
- window.open(searchUrl,"_blank","noopener");
- setTimeout(()=>{
-  const direct=prompt("Tenor tab mein GIF open karke uska direct media GIF URL copy karein (usually media.tenor.com se shuru hota hai), phir yahan paste karein:");
-  if(direct===null||!direct.trim())return;
-  const url=direct.trim();
-  if(!/^https:\/\//i.test(url)){notice("GIF URL https:// se shuru hona chahiye.",true);return;}
-  let parsed;try{parsed=new URL(url);}catch{notice("GIF URL valid nahi hai.",true);return;}
-  const host=parsed.hostname.toLowerCase();
-  const allowed=host==="media.tenor.com"||host.endsWith(".giphy.com")||host==="i.giphy.com"||host==="media.giphy.com";
-  if(!allowed||!(/\.gif($|[?#])/i.test(parsed.pathname+parsed.search))){notice("Tenor/GIPHY ka direct .gif media URL paste karein; normal tenor.com/view link kaam nahi karega.",true);return;}
-  const input=$("chatInput");input.value="GIF|"+url;input.focus();
-  notice("GIF ready hai — Send dabakar room mein share karein.");
- },350);
-};
+const GIPHY_API_KEY="";
+const gifModal=$("gifPickerModal"),gifSearchInput=$("gifSearchInput"),gifResults=$("gifPickerResults"),gifStatus=$("gifPickerStatus");
+function closeGifPicker(){gifModal.hidden=true;document.body.classList.remove("modal-open");}
+async function searchRoomGifs(query){
+ if(!GIPHY_API_KEY){gifStatus.textContent="GIPHY API key abhi configure nahi hui hai. API key milne ke baad in-room GIF search activate ho jayega.";gifResults.innerHTML="";return;}
+ const term=String(query||"").trim();if(!term)return;
+ gifStatus.textContent="Searching GIFs…";gifResults.innerHTML="";
+ try{
+  const url="https://api.giphy.com/v1/gifs/search?"+new URLSearchParams({api_key:GIPHY_API_KEY,q:term,limit:"24",rating:"g",lang:"en"});
+  const response=await fetch(url);if(!response.ok)throw new Error("GIPHY request failed ("+response.status+")");
+  const data=await response.json();const items=data.data||[];
+  if(!items.length){gifStatus.textContent="No GIFs found. Try another search.";return;}
+  gifStatus.textContent=items.length+" GIFs found — select one to add it to chat.";
+  gifResults.innerHTML=items.map(g=>{const media=g.images||{},preview=media.fixed_width_small?.url||media.preview_gif?.url||media.fixed_width?.url,full=media.original?.url||media.fixed_width?.url||preview;if(!preview||!full)return "";return '<button type="button" class="gif-result" data-gif-url="'+escapeHtml(full)+'" aria-label="Select GIF"><img src="'+escapeHtml(preview)+'" loading="lazy" alt="'+escapeHtml(g.title||"GIF")+'"></button>';}).join("");
+  gifResults.querySelectorAll("[data-gif-url]").forEach(button=>button.addEventListener("click",()=>{const input=$("chatInput");input.value="GIF|"+button.dataset.gifUrl;input.focus();closeGifPicker();notice("GIF selected. Press Send to share it.");}));
+ }catch(error){gifStatus.textContent=error.message||"GIF search failed. Please try again.";}
+}
+$("gifPicker").onclick=()=>{gifModal.hidden=false;document.body.classList.add("modal-open");gifSearchInput.focus();if(!GIPHY_API_KEY){gifStatus.textContent="GIPHY API key required. Create a free beta key in the GIPHY Developer Dashboard, then add it to GIPHY_API_KEY.";gifResults.innerHTML="";}else searchRoomGifs("trending");};
+$("gifPickerClose").onclick=closeGifPicker;
+gifModal.addEventListener("click",event=>{if(event.target===gifModal)closeGifPicker();});
+$("gifSearchForm").addEventListener("submit",event=>{event.preventDefault();searchRoomGifs(gifSearchInput.value);});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!gifModal.hidden)closeGifPicker();});
 const params=new URLSearchParams(location.search),initialCode=(params.get("id")||"").toUpperCase(),mode=params.get("mode");
 if(mode==="create"){tab("create");}else if(mode==="join"){tab("join");}
 else if(mode==="public"){tab("online");}

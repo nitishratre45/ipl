@@ -30,8 +30,8 @@ function fillTeams(){
   TEAMS.forEach(([code,name,primary,secondary,logo])=>{
    const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);
    const card=document.createElement("button");card.type="button";card.className="team-card";card.dataset.team=code;card.setAttribute("aria-label","Select "+name);card.setAttribute("aria-pressed","false");card.style.setProperty("--team-primary",primary);card.style.setProperty("--team-secondary",secondary);
-   card.innerHTML='<span class="team-art"><img loading="lazy" src="'+logo+'" alt="'+name+' logo"><span class="team-fallback">'+code+'</span></span><span class="team-name">'+name+'</span>';
-   card.addEventListener("click",()=>{select.value=code;grid.querySelectorAll(".team-card").forEach(x=>{const active=x===card;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active));});});
+   card.innerHTML='<span class="team-art"><img loading="lazy" src="'+logo+'" alt="'+name+' logo"><span class="team-fallback">'+code+'</span></span><span class="team-name">'+name+'</span><span class="team-availability">Available</span>';
+   card.addEventListener("click",()=>{if(card.disabled)return;select.value=code;grid.querySelectorAll(".team-card").forEach(x=>{const active=x===card;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active));});});
    card.querySelector("img").addEventListener("error",e=>{e.target.style.display="none";card.querySelector(".team-fallback").style.display="grid"});
    grid.append(card);
   });
@@ -93,10 +93,34 @@ $("createForm").addEventListener("submit",async e=>{
 });
 $("joinForm").addEventListener("submit",async e=>{
  e.preventDefault();clearNotice();const code=$("joinCode").value.trim().toUpperCase(),btn=e.submitter;btn.disabled=true;
- try{const displayName=$("joinName").value.trim();const data=await api("/rooms/"+code+"/join",body({name:displayName,teamId:$("joinTeam").value,deviceToken:getRoomDeviceToken(code)}));saveDisplayName(displayName);await enterRoom(code,data.memberId);if(data.alreadyJoined)notice("You already joined as "+teamName(data.teamId)+". One player can use only one franchise.");if(data.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
+ try{const displayName=$("joinName").value.trim();await refreshJoinTeamAvailability();const chosen=$("joinTeam").value;if(!chosen||$("joinTeamCards").querySelector('.team-card[data-team="'+chosen+'"]')?.disabled)throw new Error("Choose a green Available franchise. Teams marked Already selected cannot be joined.");const data=await api("/rooms/"+code+"/join",body({name:displayName,teamId:chosen,deviceToken:getRoomDeviceToken(code)}));saveDisplayName(displayName);await enterRoom(code,data.memberId);if(data.alreadyJoined)notice("You already joined as "+teamName(data.teamId)+". One player can use only one franchise.");if(data.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
  catch(err){notice(err.message,true);}finally{btn.disabled=false;}
 });
-$("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6));
+let joinAvailabilitySeq=0,joinAvailabilityTimer=null;
+async function refreshJoinTeamAvailability(){
+ const code=$("joinCode").value.trim().toUpperCase(),grid=$("joinTeamCards"),select=$("joinTeam");
+ const seq=++joinAvailabilitySeq;
+ if(!/^[A-Z0-9]{6}$/.test(code)){grid.querySelectorAll(".team-card").forEach(card=>{card.disabled=false;card.classList.remove("taken");card.querySelector(".team-availability").textContent="Enter room ID";});return;}
+ grid.classList.add("checking-availability");
+ try{
+  const data=await api("/rooms/"+code,{silent:true});if(seq!==joinAvailabilitySeq)return;
+  const occupied=new Map((data.members||[]).map(member=>[member.team_id,member]));
+  grid.querySelectorAll(".team-card").forEach(card=>{
+   const owner=occupied.get(card.dataset.team),taken=!!owner,badge=card.querySelector(".team-availability");
+   card.disabled=taken;card.classList.toggle("taken",taken);card.classList.toggle("selected",!taken&&select.value===card.dataset.team);
+   card.setAttribute("aria-pressed",String(!taken&&select.value===card.dataset.team));
+   badge.textContent=taken?"Already selected":"Available";
+   card.setAttribute("aria-label",teamName(card.dataset.team)+(taken?" already selected by "+owner.display_name:" available"));
+  });
+  const chosen=occupied.get(select.value);
+  if(chosen){select.value="";notice(teamName(chosen.team_id)+" is already selected by another player. Choose a green Available team.",true);}
+  const free=[...grid.querySelectorAll(".team-card:not(:disabled)")].length;
+  if(!free)notice("All franchises in this room are already selected.",true);
+ }catch(err){if(seq===joinAvailabilitySeq)notice("Could not check room franchises. Verify the Room ID and try again.",true);}
+ finally{if(seq===joinAvailabilitySeq)grid.classList.remove("checking-availability");}
+}
+$("joinCode").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);clearTimeout(joinAvailabilityTimer);joinAvailabilityTimer=setTimeout(refreshJoinTeamAvailability,250);});
+
 let onlineRoomsLoading=false,lobbyRooms=[],lobbyStatus="live",lobbyCategory="all";
 function renderOnlineRooms(){
  const live=lobbyRooms.filter(r=>r.status==="live"),waiting=lobbyRooms.filter(r=>r.status==="waiting");

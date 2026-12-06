@@ -287,7 +287,7 @@ img{height:auto}
 .brand-logo{width:43px;height:43px;object-fit:contain;flex:0 0 auto}
 .hero-refresh{min-height:590px;padding:82px 0 70px;background:radial-gradient(ellipse at 78% 42%,#315ca52b,transparent 40%),linear-gradient(115deg,#080d18 0%,#101b2d 62%,#111a2a 100%)}
 .hero-refresh .hero-grid{grid-template-columns:1.08fr .92fr;gap:24px}
-.hero-refresh .hero h1{font-size:clamp(58px,7vw,88px);letter-spacing:-.02em}
+.hero-refresh h1{font-size:clamp(58px,7vw,88px);letter-spacing:-.02em}
 .hero-refresh .hero-lead{max-width:540px}
 .hero-online{display:flex;align-items:center;gap:9px;margin:0 0 23px;color:#aebbd0;font-size:11px}
 .hero-online strong{font-size:16px;color:#f4f7ff;font-variant-numeric:tabular-nums}
@@ -342,7 +342,7 @@ img{height:auto}
 @media(max-width:900px){.hero-refresh .hero-grid{grid-template-columns:1fr  .85fr;gap:8px}.ring-one{width:310px;height:310px}.ring-two{width:250px;height:250px}.home-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .hero-refresh{min-height:0;padding:53px 0 38px}.hero-refresh .hero-grid{grid-template-columns:1fr;gap:0}
- .hero-refresh .hero h1{font-size:clamp(51px,11.5vw,72px);margin:20px 0 16px}
+ .hero-refresh h1{font-size:clamp(51px,11.5vw,72px);margin:20px 0 16px}
  .hero-refresh .hero-lead{font-size:12px;line-height:1.8;margin-bottom:17px}
  .hero-online{margin-bottom:18px;font-size:10px}
  .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hero-actions .btn{min-height:46px;padding:12px 8px;font-size:10px}

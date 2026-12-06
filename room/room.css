@@ -384,3 +384,37 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .bid-btn:disabled{opacity:.65;filter:saturate(.65)}
 .bid-btn.bid-confirmed{box-shadow:0 0 0 4px #20d77c44;transform:scale(.98)}
 @media(max-width:680px){.auction-clock{min-width:68px;min-height:66px;padding:8px 5px}.auction-clock small{font-size:6px}.bid-panel.my-team-leading .bid-btn{min-width:130px}}
+
+/* Waiting room redesign and clear host start action */
+#roomView .room-layout,#roomView .main-column,#roomView .side-column{min-width:0;width:100%}
+#roomView .side-card,#roomView .history-panel,#roomView .chat-panel,#roomView .auction-stage,#roomView .host-tools{width:100%;min-width:0;box-sizing:border-box}
+.stage-start-btn{display:inline-flex;align-items:center;justify-content:center;min-width:190px;margin-top:14px;padding:13px 22px;border-radius:10px;background:linear-gradient(110deg,#14d477,#00b85b);color:#041b10;font-weight:900;box-shadow:0 7px 22px #00c76a2a}
+.stage-start-btn:disabled{opacity:.55;cursor:not-allowed}
+.waiting-lobby{gap:10px}
+.wait-card{padding:15px 16px;background:linear-gradient(145deg,#151c25,#10151c);border-color:#ffffff18}
+.wait-title b{font-size:14px}
+.wait-card p{font-size:11px;line-height:1.55}
+.invite-row input{font-size:11px;min-height:40px}
+.waiting-team{min-height:72px}
+.joined-note{padding:9px 11px;border-radius:8px;background:#0c2b20;border:1px solid #1b704d55}
+@media(max-width:680px){
+ #roomView .room-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ #roomView .main-column,#roomView .side-column{display:contents!important}
+ #roomView .auction-stage,#roomView .bid-panel,#roomView .host-tools,#roomView .history-panel,#roomView .chat-panel,#roomView .side-card{width:100%!important;max-width:100%!important;flex:0 0 auto;box-sizing:border-box}
+ #roomView .auction-stage{order:1!important}
+ #roomView .bid-panel{order:2!important}
+ #roomView .host-tools{order:3!important}
+ #roomView .side-card{order:4!important}
+ #roomView .history-panel{order:5!important;min-height:260px;max-height:62vh}
+ #roomView .chat-panel{order:6!important}
+ #roomView .waiting-lobby{width:100%;max-width:100%;max-height:none;overflow:visible}
+ #roomView .wait-card{padding:12px}
+ #roomView .waiting-teams{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #roomView .waiting-team{min-height:62px}
+ #roomView .stage-start-btn{width:100%;min-width:0;margin-top:11px}
+ #roomView .side-card .side-head{align-items:center}
+}
+@media(min-width:681px){
+ #roomView .room-layout{align-items:start}
+ #roomView .stage-start-btn{min-width:220px}
+}

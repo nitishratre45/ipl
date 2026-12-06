@@ -39,7 +39,7 @@ async function buildRoomSnapshot(env,roomCode){
   env.DB.prepare("SELECT * FROM players WHERE room_code=? AND auction_serial_no IS NOT NULL ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id").bind(roomCode).all(),
   env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first(),
   env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 10").bind(roomCode).all(),
-  env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
+  env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id,m.is_host FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
  ]);
  const onlineMembers=await Promise.all(members.results.map(async m=>({...m,online:!!(await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":presence:"+m.id))})));
  const pauseInfo=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":auction-pause",{type:"json"});

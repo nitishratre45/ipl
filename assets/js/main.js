@@ -60,5 +60,5 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
    host.innerHTML=rooms.length?rooms.slice(0,6).map(room=>'<article class="home-room-card"><div class="home-room-top"><span class="home-room-state '+(room.status==="live"?"is-live":"is-waiting")+'">'+(room.status==="live"?"● LIVE AUCTION":"◷ WAITING")+'</span><span class="home-room-count">'+room.players_count+'/10 TEAMS</span></div><h3>'+esc(room.name)+'</h3><p>Room ID: '+esc(room.code)+' · '+esc(room.host_name)+'</p><a href="room/?id='+encodeURIComponent(room.code)+'">Open room →</a></article>').join(""):'<div class="home-room-empty">No public rooms right now. Create a room and invite your friends!</div>';
   }catch(e){host.innerHTML='<div class="home-room-empty">Public rooms are temporarily unavailable. Open Play Online to retry.</div>';}
  }
- await refresh();setInterval(refresh,8000);
+ await refresh();setInterval(()=>{if(!document.hidden)refresh();},20000);
 })();

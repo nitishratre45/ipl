@@ -32,6 +32,14 @@ CREATE TABLE players (
   status TEXT NOT NULL DEFAULT 'upcoming' CHECK(status IN ('upcoming','bidding','sold','unsold')),
   sold_to TEXT,
   sold_price INTEGER,
+  auction_set_number INTEGER,
+  auction_serial_no INTEGER,
+  auction_lot_no INTEGER,
+  age INTEGER,
+  is_capped INTEGER NOT NULL DEFAULT 0,
+  is_overseas INTEGER NOT NULL DEFAULT 0,
+  previous_team TEXT,
+  rtm_used INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE bids (

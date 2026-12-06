@@ -277,3 +277,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 img{height:auto}
 @media(max-width:520px){.wrap{width:min(var(--wrap),calc(100% - 32px))}.site-header{height:68px}.nav{gap:12px}.nav-cta{padding:10px 12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Homepage cleanup: fewer effects, flatter surfaces, clearer actions */
+.hero{min-height:560px;padding:76px 0 58px;background:linear-gradient(115deg,#080d18 0%,#101b2d 60%,#101827 100%)}.hero:before,.hero-glow,.orbit,.floating{display:none!important}.gavel-card{animation:none;box-shadow:0 20px 55px #0007;border-radius:18px;background:#152238}.btn,.edition-card,.feature,.nav-cta{transition:background .16s,border-color .16s,transform .16s}.btn:before{display:none}.edition-card,.feature{box-shadow:none;border-radius:14px}.edition-card:hover,.feature:hover{transform:translateY(-2px);box-shadow:none}.section-head h2{letter-spacing:0}.home-room-card{border-radius:12px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.hero *,.edition-card,.feature{animation:none!important;transition:none!important}}

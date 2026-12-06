@@ -15,20 +15,26 @@ Multiplayer IPL 2027 auction rooms, hosted by the `ipl-auction-rooms-api` Worker
 - D1 database: `ipl-auction-rooms` (NITISH 4)
 - KV namespace: `IPL_2027_AUCTION_KV` (NITISH 4)
 
-## IPL 2027 roster initialization
-When a room is created, the Worker reads `ipl2027:squads` from KV and initializes all 10 franchises' current roster players in that room. Existing players are marked as assigned to their listed team and their `winningBid` values are converted from crore to lakh for purse accounting. The IPL 2027 auction purse starts at ₹130 crore (₹13,000 lakh), less retained player contract values and the official team-specific retention deduction. The source retained-player PDF lists deductions of ₹2 crore for CSK, ₹5.5 crore for DC and ₹6 crore for KKR; the other teams have no retention deduction. This uses the data supplied in the connected KV; it is not an independent verification of official IPL 2027 rosters.
+## IPL 2027 data and storage
+- `ipl2027:squads` in `IPL_2027_AUCTION_KV` is the source for all 10 retained team rosters and retention values.
+- `ipl2027:auction-pool` in KV is the source for the 282 upcoming auction players, including set, serial/lot, age, capped/overseas, previous-team and RTM metadata.
+- New rooms seed the 282-player pool from KV in one D1 batch as part of room creation. The browser no longer downloads the JSON and sends a second player-seed request.
+- Retained squads are not copied into D1. The full per-room squad view (retained players plus newly SOLD auction purchases) is materialized to `room:<ROOMCODE>:squads` in KV and served from that snapshot. It is refreshed after a successful SOLD result.
+- D1 remains the transactional source for bids, purse deductions, player status, room membership and chat. KV is eventually consistent, so D1 is intentionally retained for correctness-critical auction writes rather than using KV for atomic bidding.
+- Team purse starts at ₹130 crore (₹13,000 lakh), less retained player contract values and team-specific retention deductions: CSK ₹2 crore, DC ₹5.5 crore and KKR ₹6 crore.
 
 ## Room experience
 - Public rooms appear in the homepage Play Online section and the room lobby; live rooms can be viewed publicly.
 - Private rooms are accessible by Room ID.
 - Each franchise can be claimed once per room, even if the franchise owner is otherwise offline.
 - The room stays in waiting mode until the host presses Start Auction. Joining all 10 franchises does not start the auction automatically.
-- Host can add auction-pool players, call the next player, mark SOLD/UNSOLD, complete the auction, and remove participants.
+- The 282-player auction pool is loaded automatically from KV when a room is created. Host can call the next player, mark SOLD/UNSOLD, complete the auction, and remove participants.
 - Members bid in ₹25 lakh increments; bids are checked against the selected franchise's remaining purse.
 - The 282-player auction pool preserves set number, serial/lot number, age, capped/overseas flags, previous team and RTM status.
 - Room polling is adaptive: slower while waiting, faster while live, and paused while the browser tab is hidden.
-- Live chat, current bid, bid history, squads and remaining purse refresh automatically.
+- Live chat, current bid, bid history, KV-backed squads and remaining purse refresh automatically.
+- SOLD ownership always comes from the winning bidder's selected franchise, never from the host account. SOLD players are appended to that franchise's room KV squad snapshot.
 - Room data is isolated by room ID. Existing team-roster players are pre-assigned; additional auction-pool players are added by the host.
 
 ## Notes
-A room's 184 preloaded roster entries are not auction lots. Add the players available for that room's auction through the host's player-list control.
+The 184 retained roster entries are not auction lots. They are served from KV and displayed separately from the 282-player auction pool.

@@ -119,7 +119,7 @@ export default {async fetch(request,env){
   if(action==="players"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can add auction players.",403);
    const list=Array.isArray(b.players)?b.players:[];if(!list.length||list.length>300)return fail("Add between 1 and 300 players.");
-   const stmts=list.filter(p=>safeText(p.name,60)).map(p=>env.DB.prepare("INSERT INTO players(id,room_code,name,country,role,base_price,status) VALUES(?,?,?,?,?,?,'upcoming')").bind(id(),roomCode,safeText(p.name,60),safeText(p.country||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,Math.min(20000,Math.round(Number(p.basePrice)||50)))));
+   const stmts=list.filter(p=>safeText(p.name,60)).map(p=>{const playerId=safeText(p.id,100)||id();return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status) VALUES(?,?,?,?,?,?,'upcoming')").bind(playerId,roomCode,safeText(p.name,60),safeText(p.country||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,Math.min(20000,Math.round(Number(p.basePrice)||50))));});
    if(!stmts.length)return fail("Add valid player names.");await env.DB.batch(stmts);return json({added:stmts.length});
   }
   if(action==="call"&&request.method==="POST"){

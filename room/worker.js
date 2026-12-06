@@ -494,7 +494,7 @@ export default {async fetch(request,env){
  }catch(e){return json({error:"Server error",detail:String(e?.message||e)},500)}
  },
  async scheduled(controller,env){
-  const {results=[]}=await env.DB.prepare("SELECT code FROM rooms WHERE status IN ('waiting','live')").all();
+  const {results=[]}=await env.DB.prepare("SELECT code,status FROM rooms WHERE status IN ('waiting','live')").all();
   for(const row of results){
    const roomCode=row.code,prefix="room:"+roomCode+":presence:",keys=await env.IPL_2027_AUCTION_KV.list({prefix});
    let online=false;
@@ -503,7 +503,8 @@ export default {async fetch(request,env){
    if(online){await safeKvDelete(env,offlineKey);continue;}
    const first=Number(await env.IPL_2027_AUCTION_KV.get(offlineKey)||0);
    if(!first){await env.IPL_2027_AUCTION_KV.put(offlineKey,String(Date.now()),{expirationTtl:600});continue;}
-   if(Date.now()-first<300000)continue;
+   const staleAfter=row.status==='live'?300000:86400000;
+   if(Date.now()-first<staleAfter)continue;
    await env.DB.batch([
     env.DB.prepare("DELETE FROM chat_messages WHERE room_code=?").bind(roomCode),
     env.DB.prepare("DELETE FROM bids WHERE room_code=?").bind(roomCode),

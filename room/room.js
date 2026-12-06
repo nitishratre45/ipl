@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All";
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const teamLogo=id=>TEAMS.find(t=>t[0]===id)?.[4]||"";
-const money=n=>"₹"+Number(n||0).toLocaleString("en-IN")+" L";
+const money=n=>{const lakhs=Number(n||0);if(!Number.isFinite(lakhs))return "₹0 L";const value=lakhs>=100?lakhs/100:lakhs;const unit=lakhs>=100?" Cr":" L";return "₹"+value.toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2})+unit;};
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notice(message,error=false){const el=$("notice");el.textContent=message;el.className="notice show"+(error?" error":"");}
 function clearNotice(){$("notice").className="notice";}

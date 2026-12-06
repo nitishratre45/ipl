@@ -191,13 +191,13 @@ function playerSet(p){
 }
 function renderPlayerModal(d){
  const players=Array.isArray(d.players)?d.players:[];
- const upcoming=players.filter(p=>p.status==="upcoming"),sold=players.filter(p=>p.status==="sold"),unsold=players.filter(p=>p.status==="unsold");
+ const retained=players.filter(p=>p.is_retained||(!p.auction_serial_no&&p.status==="sold"&&p.sold_to)),upcoming=players.filter(p=>p.status==="upcoming"&&!p.is_retained),sold=players.filter(p=>p.status==="sold"&&!p.is_retained),unsold=players.filter(p=>p.status==="unsold");
  let html="";
  if(playerTab==="leaderboard"){
-  const teams=TEAMS.map(t=>{const players=(d.squads||[]).filter(s=>s.team_id===t[0]),deduction=RETENTION_DEDUCTION_LAKH[t[0]]||0;return {id:t[0],name:teamName(t[0]),players,deduction,spent:players.reduce((n,p)=>n+Number(p.price||0),0)};}).filter(x=>x.players.length).sort((a,b)=>(b.spent+b.deduction)-(a.spent+a.deduction));
+  const teams=TEAMS.map(t=>{const players=(d.squads||[]).filter(s=>s.team_id===t[0]),deduction=d.room.auctionType==="mega"?0:(RETENTION_DEDUCTION_LAKH[t[0]]||0);return {id:t[0],name:teamName(t[0]),players,deduction,spent:players.reduce((n,p)=>n+Number(p.price||0),0)};}).filter(x=>x.players.length).sort((a,b)=>(b.spent+b.deduction)-(a.spent+a.deduction));
   html='<h3 class="modal-section-title">🏆 Team Spending</h3>'+teams.map((t,i)=>'<article class="result-row"><b>'+(i+1)+'</b><span>'+escapeHtml(t.name)+'<small>'+t.players.length+' players · Retention deduction '+money(t.deduction)+'</small></span><strong>'+money(t.spent+t.deduction)+'</strong></article>').join("");
  }else{
-  const list=playerTab==="upcoming"?upcoming:playerTab==="sold"?sold:unsold;
+  const list=playerTab==="upcoming"?upcoming:playerTab==="retained"?retained:playerTab==="sold"?sold:unsold;
   if(playerTab==="upcoming"){
    const setCategories=[...new Set(upcoming.map(playerSet))].sort((a,b)=>Number(a.replace(/\D/g,""))-Number(b.replace(/\D/g,"")));
    const cats=["All",...setCategories,"Batsman","Bowler","All-Rounder","Wicket-Keeper"];
@@ -207,7 +207,7 @@ function renderPlayerModal(d){
    const sets=[...new Set(filtered.map(playerSet))];
    html+=filtered.length?sets.map(set=>'<section class="auction-set"><div class="auction-set-head"><b>'+escapeHtml(set)+'</b><span>'+filtered.filter(p=>playerSet(p)===set).length+' players</span></div><div class="auction-player-grid">'+filtered.filter(p=>playerSet(p)===set).map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small><i class="role-tag '+playerRole(p).toLowerCase().replace(/[^a-z]+/g,"-")+'">'+playerRole(p)+'</i> '+(Number(p.is_overseas)?'<i class="os-tag">🌐 Overseas</i>':'<i class="ind-tag">IND</i>')+' · '+escapeHtml(p.country||"India")+' · '+escapeHtml(playerSet(p))+(p.auction_lot_no?' · Lot '+p.auction_lot_no:'')+(p.age?' · '+p.age+' yrs':'')+' · '+(Number(p.is_capped)?'Capped':'Uncapped')+(p.previous_team?' · Prev '+escapeHtml(p.previous_team):'')+(Number(p.rtm_used)?' · RTM':'')+'</small></span><strong>'+money(p.base_price)+'</strong></article>').join("")+'</div></section>').join(""):'<div class="empty category-empty"><b>Auction player pool not connected</b><br>Team squads are pre-assigned. Add the separate auction-player list to enable category-wise bidding.</div>';
   }else{
-   html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+playerRole(p)+' · '+escapeHtml(p.country||"India")+(p.status==="sold"&&p.sold_to?' · '+escapeHtml(teamName(p.sold_to)):'')+'</small></span><strong>'+money(p.status==="sold"?p.sold_price:p.base_price)+'</strong></article>').join(""):'<div class="empty">No players in this section yet.</div>';
+   html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+(playerTab==="retained"?'RETAINED · ':'')+playerRole(p)+' · '+escapeHtml(p.country||"India")+(p.sold_to?' · '+escapeHtml(teamName(p.sold_to)):'')+(p.previous_team?' · Original '+escapeHtml(p.previous_team):'')+'</small></span><strong>'+money(playerTab==="retained"?p.sold_price:p.status==="sold"?p.sold_price:p.base_price)+'</strong></article>').join(""):'<div class="empty">No players in this section yet.</div>';
   }
  }
  const hubBody=$("auctionHubBody");if(hubBody)hubBody.innerHTML=html;const modalBody=$("playersModalBody");if(modalBody)modalBody.innerHTML=html;
@@ -326,8 +326,8 @@ function renderRoom(d){
  $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+({bid:"🔨",join:"♟",sold:"🏆",unsold:"✕",chat:"💬"}[a.kind]||"•")+'</span><span>'+(a.kind==="join"?'<b>'+escapeHtml(a.name)+'</b> joined the room <small>'+escapeHtml(a.team)+'</small>':a.kind==="bid"?'<b>'+escapeHtml(a.name)+'</b> bid <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b> <small>'+escapeHtml(a.team)+'</small>':a.kind==="sold"?'<b>'+escapeHtml(a.name)+'</b> <strong>→ '+money(a.amount)+'</strong> <em class="activity-status">SOLD to '+escapeHtml(teamName(a.team))+'</em>':a.kind==="chat"?'<b>'+escapeHtml(a.name)+'</b> <small>'+escapeHtml(a.team)+'</small> '+(a.message.startsWith("GIF|")?'<img class="activity-chat-gif" src="'+escapeHtml(a.message.slice(4))+'" loading="lazy" alt="GIF shared by '+escapeHtml(a.name)+'"> ':'<span class="activity-chat-text">'+escapeHtml(a.message)+'</span>'):'<b>'+escapeHtml(a.name)+'</b> went <em class="activity-unsold">UNSOLD</em>')+'</span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
  
  applyRoomTab();
- const sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold"),upcoming=d.players.filter(p=>p.status==="upcoming");
- $("upcomingCount").textContent=upcoming.length;$("modalSoldCount").textContent=sold.length;$("unsoldCount").textContent=unsold.length;
+ const retained=d.players.filter(p=>p.is_retained||(!p.auction_serial_no&&p.status==="sold"&&p.sold_to)),sold=d.players.filter(p=>p.status==="sold"&&!p.is_retained),unsold=d.players.filter(p=>p.status==="unsold"),upcoming=d.players.filter(p=>p.status==="upcoming"&&!p.is_retained);
+ $("upcomingCount").textContent=upcoming.length;$("retainedCount").textContent=retained.length;$("modalSoldCount").textContent=sold.length;$("unsoldCount").textContent=unsold.length;
  const spending=TEAMS.map(t=>({team:t[0],name:teamName(t[0]),players:d.squads.filter(s=>s.team_id===t[0]),color:t[2]})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));
  $("leaderboardCount").textContent=spending.length;
  renderPlayerModal(d);

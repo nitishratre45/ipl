@@ -494,17 +494,20 @@ export default {async fetch(request,env){
  }catch(e){return json({error:"Server error",detail:String(e?.message||e)},500)}
  },
  async scheduled(controller,env){
-  const {results=[]}=await env.DB.prepare("SELECT code,status FROM rooms WHERE status IN ('waiting','live')").all();
+  // Run every minute. A room expires after 5 continuous minutes with zero active members.
+  const {results=[]}=await env.DB.prepare("SELECT code FROM rooms").all();
   for(const row of results){
-   const roomCode=row.code,prefix="room:"+roomCode+":presence:",keys=await env.IPL_2027_AUCTION_KV.list({prefix});
+   const roomCode=row.code;
+   const members=await env.DB.prepare("SELECT id FROM members WHERE room_code=?").bind(roomCode).all();
    let online=false;
-   for(const key of keys.keys){if(await env.IPL_2027_AUCTION_KV.get(key.name)){online=true;break;}}
+   for(const member of members.results||[]){
+    if(await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":presence:"+member.id)){online=true;break;}
+   }
    const offlineKey="room:"+roomCode+":offline-since";
    if(online){await safeKvDelete(env,offlineKey);continue;}
    const first=Number(await env.IPL_2027_AUCTION_KV.get(offlineKey)||0);
    if(!first){await env.IPL_2027_AUCTION_KV.put(offlineKey,String(Date.now()),{expirationTtl:600});continue;}
-   const staleAfter=row.status==='live'?300000:86400000;
-   if(Date.now()-first<staleAfter)continue;
+   if(Date.now()-first<300000)continue;
    await env.DB.batch([
     env.DB.prepare("DELETE FROM chat_messages WHERE room_code=?").bind(roomCode),
     env.DB.prepare("DELETE FROM bids WHERE room_code=?").bind(roomCode),
@@ -514,8 +517,9 @@ export default {async fetch(request,env){
     env.DB.prepare("DELETE FROM auction_state WHERE room_code=?").bind(roomCode),
     env.DB.prepare("DELETE FROM rooms WHERE code=?").bind(roomCode)
    ]);
-   const allKeys=await env.IPL_2027_AUCTION_KV.list({prefix:"room:"+roomCode+":"});
-   for(const key of allKeys.keys)await safeKvDelete(env,key.name);
+   // Delete known per-room KV keys without a namespace-wide list operation.
+   for(const member of members.results||[])await safeKvDelete(env,"room:"+roomCode+":presence:"+member.id);
+   for(const suffix of ["offline-since","auction-pause","result-hold","squads"])await safeKvDelete(env,"room:"+roomCode+":"+suffix);
    await safeKvDelete(env,"ipl2027:public-rooms");
    if(env.ROOM_HUB){try{const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));await stub.fetch("https://room-hub/cleanup",{method:"POST"});}catch(e){console.warn("Room hub cleanup failed",e);}}
   }

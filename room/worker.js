@@ -133,12 +133,13 @@ export default {async fetch(request,env){
    return json(payload);
   }
   if(path==="/api/rooms"&&request.method==="POST"){
-   const b=await parse(request),name=safeText(b.name||"IPL 2027 Auction",60),host=safeText(b.hostName,24),team=safeText(b.teamId,8).toUpperCase(),visibility=b.visibility,auctionType="mini",deviceToken=safeText(b.deviceToken,80);if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
+   const b=await parse(request),name=safeText(b.name||"IPL Auction",60),host=safeText(b.hostName,24),team=safeText(b.teamId,8).toUpperCase(),visibility=b.visibility,auctionType=b.auctionType==="mega"?"mega":"mini",deviceToken=safeText(b.deviceToken,80);if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
    if(!host||!TEAMS.includes(team)||!["public","private"].includes(visibility))return fail("Enter your name, choose a franchise and room visibility.");
-   const [squads,pool]=await Promise.all([loadSquads(env),loadAuctionPool(env)]);
+   const squads=auctionType==="mega"?emptyRosters():await loadSquads(env);
+   const pool=auctionType==="mega"?await loadMegaSquads(env):await loadAuctionPool(env);
    const existing=squads[team]?.players||[];
    const retainedSpend=existing.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
-   const retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
+   const retentionDeduction=auctionType==="mega"?0:(RETENTION_DEDUCTION_LAKH[team]||0);
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction;
    let roomCode;for(let i=0;i<8;i++){roomCode=code();if(!await env.DB.prepare("SELECT code FROM rooms WHERE code=?").bind(roomCode).first())break;}
    const memberId=id(),playerStatements=auctionType==="mega"?megaAuctionStatements(env,roomCode,pool):auctionPoolStatements(env,roomCode,pool);

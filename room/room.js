@@ -255,8 +255,25 @@ function renderRoom(d){
    const teamButtons=[...document.querySelectorAll("[data-wait-team]")];
    const paintAvailability=(members)=>{
     const occupied=new Map((members||[]).map(m=>[m.team_id,m]));
-    teamButtons.forEach(btn=>{const owner=occupied.get(btn.dataset.waitTeam),taken=!!owner;btn.disabled=taken;btn.classList.toggle("taken",taken);btn.classList.toggle("selected",!taken&&btn.dataset.waitTeam===selected);const small=btn.querySelector("small");if(small)small.textContent=taken?"Taken · "+owner.display_name:"Available";btn.setAttribute("aria-label",teamName(btn.dataset.waitTeam)+(taken?" already selected":" available"));});
-    if(selected&&occupied.has(selected)){selected="";selectedLabel.textContent="That franchise was just taken. Please choose another.";refreshJoin();}
+    teamButtons.forEach(btn=>{
+     const owner=occupied.get(btn.dataset.waitTeam),taken=!!owner;
+     btn.disabled=taken||checkingTeams;
+     btn.classList.toggle("taken",taken);
+     btn.classList.toggle("selected",!taken&&btn.dataset.waitTeam===selected);
+     const small=btn.querySelector("small");
+     if(small)small.textContent=taken?"Taken · "+owner.display_name:(btn.dataset.waitTeam===selected?"Selected ✓":"Available");
+     btn.setAttribute("aria-pressed",String(!taken&&btn.dataset.waitTeam===selected));
+     btn.setAttribute("aria-label",teamName(btn.dataset.waitTeam)+(taken?" already selected":btn.dataset.waitTeam===selected?" selected":" available"));
+    });
+    if(selected&&occupied.has(selected)){
+     selected="";
+     selectedLabel.textContent="That franchise was just taken. Please choose another.";
+     selectedLabel.classList.remove("has-selection");
+     selectedRetentions.clear();
+     retentionGrid.innerHTML="";
+     retentionSummary.textContent="";
+     refreshJoin();
+    }
    };
    const refreshJoin=()=>{joinBtn.disabled=checkingTeams||!(nameInput.value.trim().length>0&&selected);};
    const getFreshAvailability=async()=>{const fresh=await api("/rooms/"+r.code,{silent:true});paintAvailability(fresh.members||[]);return fresh;};

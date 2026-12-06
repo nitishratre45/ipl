@@ -46,10 +46,20 @@ async function seedAuctionPool(code,memberId){
  return result.added||players.length;
 }
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
+function scheduleRoomPoll(){
+ if(pollTimer)clearTimeout(pollTimer);
+ const delay=document.hidden?30000:(latestData?.room?.status==="live"?4500:12000);
+ pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
+}
+document.addEventListener("visibilitychange",()=>{
+ if(!currentRoom)return;
+ if(document.hidden){scheduleRoomPoll();}
+ else{if(pollTimer)clearTimeout(pollTimer);loadRoom(true).finally(scheduleRoomPoll);}
+});
 async function enterRoom(code,memberId){
  currentRoom=code;currentMember=memberId||null;if(memberId)saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
  $("roomView").hidden=false;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
- await loadRoom();if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>loadRoom(true),2200);
+ await loadRoom();if(pollTimer)clearInterval(pollTimer);pollTimer=scheduleRoomPoll();
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
 }
 $("createForm").addEventListener("submit",async e=>{
@@ -82,8 +92,8 @@ function playerRole(p){
  return "Batsman";
 }
 function playerSet(p){
- const raw=String(p.auction_set||p.set_name||p.category_set||p.set||"").trim();
- return raw||"Other Sets";
+ const number=Number(p.auction_set_number??p.setNumber??0);
+ return Number.isInteger(number)&&number>0?"Set "+number:"Unassigned Set";
 }
 function renderPlayerModal(d){
  const players=Array.isArray(d.players)?d.players:[];
@@ -95,12 +105,13 @@ function renderPlayerModal(d){
  }else{
   const list=playerTab==="upcoming"?upcoming:playerTab==="sold"?sold:unsold;
   if(playerTab==="upcoming"){
-   const cats=["All","Marquee Set 1","Marquee Set 2","Marquee Set 3","Marquee Set 4","Marquee Set 5","Batsman","Bowler","All-Rounder","Wicket-Keeper","Other Sets"];
-   const count=cat=>cat==="All"?upcoming.length:cat.startsWith("Marquee")?upcoming.filter(p=>playerSet(p)===cat).length:cat==="Other Sets"?upcoming.filter(p=>!/^Marquee Set/.test(playerSet(p))).length:upcoming.filter(p=>playerRole(p)===cat).length;
+   const setCategories=[...new Set(upcoming.map(playerSet))].sort((a,b)=>Number(a.replace(/\D/g,""))-Number(b.replace(/\D/g,"")));
+   const cats=["All",...setCategories,"Batsman","Bowler","All-Rounder","Wicket-Keeper"];
+   const count=cat=>cat==="All"?upcoming.length:cat.startsWith("Set ")?upcoming.filter(p=>playerSet(p)===cat).length:upcoming.filter(p=>playerRole(p)===cat).length;
    html='<div class="category-filter" aria-label="Filter upcoming players">'+cats.filter(cat=>cat==="All"||count(cat)>0).map(cat=>'<button class="category-chip '+(playerCategory===cat?'active':'')+'" data-category="'+escapeHtml(cat)+'">'+escapeHtml(cat)+' <b>'+count(cat)+'</b></button>').join("")+'</div>';
-   const filtered=upcoming.filter(p=>playerCategory==="All"||(playerCategory.startsWith("Marquee")?playerSet(p)===playerCategory:playerCategory==="Other Sets"?!/^Marquee Set/.test(playerSet(p)):playerRole(p)===playerCategory));
+   const filtered=upcoming.filter(p=>playerCategory==="All"||(playerCategory.startsWith("Set ")?playerSet(p)===playerCategory:playerRole(p)===playerCategory));
    const sets=[...new Set(filtered.map(playerSet))];
-   html+=filtered.length?sets.map(set=>'<section class="auction-set"><div class="auction-set-head"><b>'+escapeHtml(set)+'</b><span>'+filtered.filter(p=>playerSet(p)===set).length+' players</span></div><div class="auction-player-grid">'+filtered.filter(p=>playerSet(p)===set).map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small><i class="role-tag '+playerRole(p).toLowerCase().replace(/[^a-z]+/g,"-")+'">'+playerRole(p)+'</i> '+(p.country&&p.country!=="India"?'<i class="os-tag">🌐 Overseas</i>':'<i class="ind-tag">IND</i>')+'</small></span><strong>'+money(p.base_price)+'</strong></article>').join("")+'</div></section>').join(""):'<div class="empty category-empty"><b>Auction player pool not connected</b><br>Team squads are pre-assigned. Add the separate auction-player list to enable category-wise bidding.</div>';
+   html+=filtered.length?sets.map(set=>'<section class="auction-set"><div class="auction-set-head"><b>'+escapeHtml(set)+'</b><span>'+filtered.filter(p=>playerSet(p)===set).length+' players</span></div><div class="auction-player-grid">'+filtered.filter(p=>playerSet(p)===set).map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small><i class="role-tag '+playerRole(p).toLowerCase().replace(/[^a-z]+/g,"-")+'">'+playerRole(p)+'</i> '+(Number(p.is_overseas)?'<i class="os-tag">🌐 Overseas</i>':'<i class="ind-tag">IND</i>')+' · '+escapeHtml(p.country||"India")+' · '+escapeHtml(playerSet(p))+(p.age?' · '+p.age+' yrs':'')+' · '+(Number(p.is_capped)?'Capped':'Uncapped')+(Number(p.rtm_used)?' · RTM':'')+'</small></span><strong>'+money(p.base_price)+'</strong></article>').join("")+'</div></section>').join(""):'<div class="empty category-empty"><b>Auction player pool not connected</b><br>Team squads are pre-assigned. Add the separate auction-player list to enable category-wise bidding.</div>';
   }else{
    html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+playerRole(p)+' · '+escapeHtml(p.country||"India")+(p.status==="sold"&&p.sold_to?' · '+escapeHtml(teamName(p.sold_to)):'')+'</small></span><strong>'+money(p.status==="sold"?p.sold_price:p.base_price)+'</strong></article>').join(""):'<div class="empty">No players in this section yet.</div>';
   }
@@ -112,6 +123,7 @@ function applyRoomTab(){
  const host=!!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);
  const show=(selector,visible)=>{const el=document.querySelector(selector);if(el){el.hidden=!visible;el.classList.toggle("tab-hidden",!visible);}};
  document.querySelectorAll("[data-room-tab]").forEach(b=>{const active=b.dataset.roomTab===roomTab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
+ show(".auction-stage",roomTab==="activity");
  show(".history-panel",roomTab==="activity");
  show(".chat-panel",roomTab==="activity");
  show(".side-card:nth-child(1)",roomTab==="community");
@@ -171,7 +183,7 @@ function renderRoom(d){
  $("bidHistory").innerHTML=d.bids.length?d.bids.map(b=>'<div class="bid-row-item"><span>'+escapeHtml(b.display_name)+' · '+escapeHtml(b.team_id)+' · '+escapeHtml(b.player_name)+'</span><b>'+money(b.amount)+'</b></div>').join(""):'<div class="empty">No bids yet.</div>';
  $("chatInput").disabled=!me;$("chatForm").querySelector("button[type=submit]").disabled=!me;$("gifPicker").disabled=!me;
  $("chatMessages").innerHTML=d.chats?.length?d.chats.map(c=>{const gif=c.message.startsWith("GIF|"),value=gif?c.message.slice(4):c.message;return '<div class="chat-message"><b>'+escapeHtml(c.display_name)+' <small>'+escapeHtml(c.team_id)+'</small></b>'+(gif?'<a class="chat-gif-link" href="'+escapeHtml(value)+'" target="_blank" rel="noopener"><img class="chat-gif" src="'+escapeHtml(value)+'" loading="lazy" alt="GIF shared by '+escapeHtml(c.display_name)+'"></a>':'<span>'+escapeHtml(value)+'</span>')+'<time>'+escapeHtml(c.created_at)+'</time></div>';}).join(""):'<div class="empty">Say hello to your auction room.</div>';
- const activity=[...(d.joins||[]).map(m=>({kind:"join",name:m.display_name,team:m.team_id,at:m.joined_at})),...(d.bids||[]).map(b=>({kind:"bid",name:b.display_name,team:b.team_id,player:b.player_name,amount:b.amount,at:b.created_at})),...(d.squads||[]).map(p=>({kind:"sold",name:p.player_name,team:p.team_id,amount:p.price,at:p.created_at||""})),...(d.players||[]).filter(p=>p.status==="unsold").map(p=>({kind:"unsold",name:p.name,team:"",at:p.created_at||""}))].sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,60);
+ const activity=[...(d.joins||[]).map(m=>({kind:"join",name:m.display_name,team:m.team_id,at:m.joined_at})),...(d.bids||[]).map(b=>({kind:"bid",name:b.display_name,team:b.team_id,player:b.player_name,amount:b.amount,at:b.created_at})),...(d.squads||[]).filter(p=>String(p.player_id||"").startsWith(currentRoom+"-pool-")).map(p=>({kind:"sold",name:p.player_name,team:p.team_id,amount:p.price,at:p.created_at||""})),...(d.players||[]).filter(p=>p.status==="unsold").map(p=>({kind:"unsold",name:p.name,team:"",at:p.created_at||""}))].sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,60);
  $("activityFeed").innerHTML=activity.length?activity.map(a=>'<div class="activity-item '+a.kind+'"><span class="activity-icon">'+({bid:"🔨",join:"♟",sold:"🏆",unsold:"✕"}[a.kind]||"•")+'</span><span>'+(a.kind==="join"?'<b>'+escapeHtml(a.name)+'</b> joined the room <small>'+escapeHtml(a.team)+'</small>':a.kind==="bid"?'<b>'+escapeHtml(a.name)+'</b> bid <strong>'+money(a.amount)+'</strong> for <b>'+escapeHtml(a.player)+'</b> <small>'+escapeHtml(a.team)+'</small>':a.kind==="sold"?'<b>'+escapeHtml(a.name)+'</b> <strong>→ '+money(a.amount)+'</strong> <em class="activity-status">SOLD to '+escapeHtml(teamName(a.team))+'</em>':'<b>'+escapeHtml(a.name)+'</b> went <em class="activity-unsold">UNSOLD</em>')+'</span></div>').join(""):'<div class="empty">Room activity will appear here.</div>';
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
  applyRoomTab();
@@ -202,7 +214,7 @@ const params=new URLSearchParams(location.search),initialCode=(params.get("id")|
 if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector(".page-intro h1").innerHTML="JOIN AN <span>AUCTION ROOM.</span>";document.querySelector(".page-intro p").textContent="Enter your Room ID, choose your franchise and join the IPL 2027 auction.";tab("join");}
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
-fillTeams();loadOnline();setInterval(loadOnline,7000);
+fillTeams();loadOnline();setInterval(()=>{if(!document.hidden)loadOnline();},15000);
 $("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(latestData);};
 $("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
 $("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});

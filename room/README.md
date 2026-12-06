@@ -25,6 +25,8 @@ When a room is created, the Worker reads `ipl2027:squads` from KV and initialize
 - The room stays in waiting mode until the host presses Start Auction. Joining all 10 franchises does not start the auction automatically.
 - Host can add auction-pool players, call the next player, mark SOLD/UNSOLD, complete the auction, and remove participants.
 - Members bid in ₹25 lakh increments; bids are checked against the selected franchise's remaining purse.
+- The 282-player auction pool preserves set number, serial/lot number, age, capped/overseas flags, previous team and RTM status.
+- Room polling is adaptive: slower while waiting, faster while live, and paused while the browser tab is hidden.
 - Live chat, current bid, bid history, squads and remaining purse refresh automatically.
 - Room data is isolated by room ID. Existing team-roster players are pre-assigned; additional auction-pool players are added by the host.
 

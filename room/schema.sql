@@ -83,3 +83,11 @@ CREATE TABLE chat_messages (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_chat_room ON chat_messages(room_code,id);
+
+-- IPL 2027 central data mirror (synced from validated API snapshots)
+CREATE TABLE IF NOT EXISTS ipl_2027_teams (team_id TEXT PRIMARY KEY, short_name TEXT NOT NULL UNIQUE, team_name TEXT NOT NULL, season_year INTEGER NOT NULL, source TEXT NOT NULL, source_updated_at TEXT, raw_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS ipl_2027_squad_players (player_id TEXT PRIMARY KEY, team_id TEXT NOT NULL, short_name TEXT NOT NULL, player_name TEXT NOT NULL, nationality TEXT, role TEXT, is_overseas INTEGER NOT NULL DEFAULT 0, is_capped INTEGER NOT NULL DEFAULT 0, winning_bid_crore REAL, winning_bid_display TEXT, squad_status TEXT, previous_team TEXT, age INTEGER, source TEXT NOT NULL, raw_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_ipl_2027_squad_team ON ipl_2027_squad_players(short_name,player_name);
+CREATE TABLE IF NOT EXISTS ipl_2027_auction_pool (player_id TEXT PRIMARY KEY, player_name TEXT NOT NULL, nationality TEXT, role TEXT, is_overseas INTEGER NOT NULL DEFAULT 0, is_capped INTEGER NOT NULL DEFAULT 0, base_price_crore REAL, base_price_display TEXT, status TEXT, rtm_used INTEGER NOT NULL DEFAULT 0, previous_team TEXT, age INTEGER, set_number INTEGER, serial_no INTEGER, lot_no INTEGER, source TEXT NOT NULL, raw_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_ipl_2027_pool_lot ON ipl_2027_auction_pool(set_number,serial_no);
+CREATE TABLE IF NOT EXISTS ipl_2027_data_sync (dataset TEXT PRIMARY KEY, season_year INTEGER NOT NULL, record_count INTEGER NOT NULL, source TEXT NOT NULL, source_status TEXT, synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

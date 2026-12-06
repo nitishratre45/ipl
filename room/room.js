@@ -136,6 +136,7 @@ function applyRoomTab(){
  show(".side-card:nth-child(2)",roomTab==="squad");
  show(".side-card:nth-child(3)",roomTab==="squad");
  show(".host-tools",roomTab==="settings"&&host);
+ show(".host-actions",roomTab==="activity"&&host&&latestData?.room?.status==="live"&&!!latestData?.state?.current_player_id);
  show(".side-column",roomTab==="squad"||roomTab==="community");
  show("#settingsInfo",roomTab==="settings"&&!host);
  const bid=document.querySelector(".bid-panel");
@@ -210,10 +211,8 @@ function renderRoom(d){
  renderPlayerModal(d);
 
  const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||10);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
- const start=$("startAuction"),next=$("nextPlayer"),sell=$("sellPlayer"),unsoldBtn=$("unsoldPlayer"),complete=$("completeAuction");
- if(start){start.hidden=!waiting;start.disabled=!host||!waiting;start.textContent="Start Auction →";}
+ const sell=$("sellPlayer"),unsoldBtn=$("unsoldPlayer"),complete=$("completeAuction");
  const stageStart=$("stageStartAuction");if(stageStart){stageStart.disabled=!host||!waiting;stageStart.onclick=()=>action("start");}
- if(next){next.hidden=true;next.disabled=true;}
  if(sell)sell.disabled=!host||!current||!d.state?.current_member_id;
  if(unsoldBtn)unsoldBtn.disabled=!host||!current;
  if(complete){complete.disabled=!host||waiting||!!current||upcoming.length>0;complete.title=upcoming.length?"Finish all upcoming players first":current?"Close the active player first":"Complete auction";}
@@ -231,7 +230,7 @@ function tickAuctionClock(){const el=$("auctionClock");if(!el)return;const deadl
 if(clockInterval)clearInterval(clockInterval);clockInterval=setInterval(tickAuctionClock,200);
 let bidPending=false;async function placeCurrentBid(){const me=latestData?.members?.find(m=>m.id===currentMember),state=latestData?.state;if(bidPending||!me||!state?.current_player_id)return;if(state.current_team_id===me.team_id){notice("Your franchise already has the highest bid.");return;}const amount=Number(state.current_bid||0)+25;if(me.purse_remaining<amount){notice("Your remaining purse is too low for this bid.",true);return;}bidPending=true;const before=structuredClone(latestData),now=Date.now();latestData.state.current_bid=amount;latestData.state.current_member_id=me.id;latestData.state.current_team_id=me.team_id;latestData.state.deadline_ms=now+(Number(state.timer_seconds)||10)*1000;latestData.bids=[{id:"pending-"+now,amount,team_id:me.team_id,display_name:me.display_name,player_name:latestData.players.find(p=>p.id===state.current_player_id)?.name||"Current player",created_at:new Date(now).toISOString()},...(latestData.bids||[])].slice(0,20);renderRoom(latestData);$("placeBid").classList.add("bid-confirmed");try{await api("/rooms/"+currentRoom+"/bid",body({memberId:currentMember,amount}));await loadRoom(true);setTimeout(()=>$("placeBid")?.classList.remove("bid-confirmed"),350);}catch(err){latestData=before;renderRoom(latestData);notice(err.message,true);await loadRoom(true);}finally{bidPending=false;}}
 $("placeBid").onclick=placeCurrentBid;
-$("startAuction").onclick=()=>action("start");$("nextPlayer").onclick=()=>action("call");$("sellPlayer").onclick=()=>action("sell");$("unsoldPlayer").onclick=()=>action("unsold");$("completeAuction").onclick=()=>action("complete");
+$("sellPlayer").onclick=()=>action("sell");$("unsoldPlayer").onclick=()=>action("unsold");$("completeAuction").onclick=()=>action("complete");
 
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=$("chatInput"),message=input.value.trim();if(!message)return;try{await api("/rooms/"+currentRoom+"/chat",body({memberId:currentMember,message}));input.value="";await loadRoom(true);}catch(err){notice(err.message,true);}});
 $("gifPicker").onclick=()=>{const q=prompt("Search for a GIF on Tenor. Copy its direct GIF URL and paste it into chat:","https://tenor.com/search/funny-gifs");if(q)window.open(q.startsWith("https://tenor.com/")?q:"https://tenor.com/search/"+encodeURIComponent(q)+"-gifs","_blank","noopener");};

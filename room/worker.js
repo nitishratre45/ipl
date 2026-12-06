@@ -72,8 +72,7 @@ export default {async fetch(request,env){
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining) VALUES(?,?,?, ?,0,?)").bind(memberId,roomCode,name,team,remaining).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
-   let autoStarted=false;
-   if(Number(members?.total)===10){await env.DB.prepare("UPDATE rooms SET status='live' WHERE code=? AND status='waiting'").bind(roomCode).run();autoStarted=true;}
+   const autoStarted=false;
    return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0)});
   }
   if(action==="detail"&&request.method==="GET"){

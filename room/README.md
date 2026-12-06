@@ -16,11 +16,11 @@ Multiplayer IPL 2027 auction rooms, hosted by the `ipl-auction-rooms-api` Worker
 - KV namespace: `IPL_2027_AUCTION_KV` (NITISH 4)
 
 ## IPL 2027 data and storage
-- `ipl2027:squads` in `IPL_2027_AUCTION_KV` is the source for all 10 retained team rosters and retention values.
-- `ipl2027:auction-pool` in KV is the source for the 282 upcoming auction players, including set, serial/lot, age, capped/overseas, previous-team and RTM metadata.
-- New rooms seed the 282-player pool from KV in one D1 batch as part of room creation. The browser no longer downloads the JSON and sends a second player-seed request.
-- Retained squads are not copied into D1. The full per-room squad view (retained players plus newly SOLD auction purchases) is materialized to `room:<ROOMCODE>:squads` in KV and served from that snapshot. It is refreshed after a successful SOLD result.
-- D1 remains the transactional source for bids, purse deductions, player status and room membership. KV is eventually consistent, so D1 is intentionally retained for correctness-critical auction writes rather than using KV for atomic bidding.
+- Central 2027 source snapshots are mirrored into D1: `ipl_2027_teams` (10 teams), `ipl_2027_squad_players` (184 roster records), `ipl_2027_auction_pool` (282 auction-pool records), and `ipl_2027_data_sync` (dataset sync metadata).
+- `worker.js` reads the 2027 team squads, Mega Auction squads and auction pool from D1 first; KV (`ipl2027:squads`, `ipl2027:mega-squads`, `ipl2027:auction-pool`) remains a temporary fallback/cache source.
+- New Mega rooms seed the 184-player roster pool into room-scoped D1 `players`; selected retained players are removed from the upcoming pool and added to that room's `squads`. Mini rooms use their own 282-player auction pool.
+- Per-room state (players, bids, purse, squads, members and chat) remains isolated by room code in D1. KV is used for presence, snapshots/cache, device sessions and temporary auction coordination.
+- The central D1 snapshot is sourced from user-supplied API snapshots; refresh it only after validating a new source payload and record counts.
 - Full room-detail reads are cached in the per-room `RoomHub` Durable Object. The browser's post-action `/sync` request rebuilds the snapshot once and broadcasts it to connected members; subsequent room refreshes read the Durable Object snapshot instead of repeating five large D1 queries per participant.
 - Public room snapshots hide member IDs; only the requesting member receives their own ID, while the authenticated host session receives the IDs needed for host-only participant controls.
 - The public-room lobby response is cached in `IPL_2027_AUCTION_KV` for 20 seconds and invalidated after room mutations. Rosters, the auction pool, per-room squads, pause state and the lobby cache are KV-backed.
@@ -31,7 +31,7 @@ Multiplayer IPL 2027 auction rooms, hosted by the `ipl-auction-rooms-api` Worker
 - Public rooms appear in the homepage Play Online section and the room lobby; live rooms can be viewed publicly.
 - Private rooms are accessible by Room ID.
 - Each franchise can be claimed once per room, even if the franchise owner is otherwise offline.
-- The room stays in waiting mode until the host presses Start Auction. Joining all 10 franchises does not start the auction automatically.
+- The room stays in waiting mode until the host presses Start Auction. Joining all 10 franchises does not start the auction automatically. A waiting room is retained for up to 24 hours without presence; an inactive live room is cleaned after 5 minutes without presence.
 - The 282-player auction pool is loaded automatically from KV when a room is created. The host starts the auction and can pause/resume the live timer. When a player's timer expires, the highest bidder is automatically marked SOLD; with no bid, the player is automatically marked UNSOLD. There are no manual SOLD/UNSOLD or Complete Auction buttons.
 - Members bid in ₹25 lakh increments; bids are checked against the selected franchise's remaining purse.
 - The 282-player auction pool preserves set number, serial/lot number, age, capped/overseas flags, previous team and RTM status.

@@ -136,7 +136,7 @@ function renderRoom(d){
     e.preventDefault();const name=nameInput.value.trim();
     if(!name||!selected){notice("Enter your name and choose an available team.",true);return;}
     joinBtn.disabled=true;joinBtn.textContent="Joining room…";
-    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
+    try{const out=await api("/rooms/"+r.code+"/join",body({name,teamId:selected}));currentMember=out.memberId;saveSession(r.code,currentMember);$("waitingLobby").innerHTML="";await loadRoom(true);if(out.autoStarted)notice("All 10 franchises joined. Auction started automatically!");}
     catch(err){notice(err.message,true);joinBtn.textContent="Join Auction Room →";refreshJoin();}
    };
   }

@@ -245,3 +245,13 @@ body{background:#080d18;color:#f4f6fb}
 footer{border-top-color:#9eb5df20;background:#060b14}.foot{color:#9eacc2}.footer-brand{color:#f3f6fc}.footer-brand span{color:#8494ae}.foot>span b{color:#ffad55}
 .menu{border-color:#9eb5df3b;background:#ffffff08;color:#ffbd78}
 @media(max-width:760px){.links{border-color:#7899d94a;background:rgba(10,18,32,.99)}.links a{color:#d6dfef}.links a:hover{background:#477fff14}}
+
+/* Compact homepage closing strip */
+.about-strip{padding:42px 0;background:linear-gradient(110deg,#111d30,#0b1423);border-top:1px solid #9eb5df18;border-bottom:1px solid #9eb5df18}
+.about-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}
+.about-inner h2{font:800 clamp(28px,3.6vw,42px)/.98 "Barlow Condensed",sans-serif;margin:10px 0 0;color:#f4f6fb}
+.about-inner h2 span{color:#ffbd78}
+.about-inner>p{max-width:420px;margin:0;color:#aebbd0;font-size:12px;line-height:1.8}
+.editions-section{padding-top:62px;padding-bottom:66px}
+.editions-section .section-head{margin-bottom:26px}
+@media(max-width:760px){.about-strip{padding:32px 0}.about-inner{display:block}.about-inner>p{margin-top:14px}.editions-section{padding-top:46px;padding-bottom:48px}}

@@ -153,12 +153,12 @@ function applyRoomTab(){
  show(".auction-stage",roomTab!=="settings");
  show(".history-panel",roomTab==="activity");
  show(".chat-panel",roomTab==="activity");
- show(".side-card:nth-child(1)",roomTab==="squad");
+ show(".side-card:nth-child(1)",roomTab==="community");
  show(".side-card:nth-child(2)",roomTab==="squad");
  show(".side-card:nth-child(3)",roomTab==="squad");
  show(".host-tools",roomTab==="settings"&&host);
  show(".host-actions",roomTab==="activity"&&host&&latestData?.room?.status==="live"&&!!latestData?.state?.current_player_id);
- show(".side-column",roomTab==="squad");
+ show(".side-column",roomTab==="squad"||roomTab==="community");
  show("#settingsInfo",roomTab==="settings"&&!host);
  const bid=document.querySelector(".bid-panel");
  if(bid)bid.hidden=!(roomTab!=="settings"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);

@@ -173,7 +173,7 @@ function renderRoom(d){
 
  const start=$("startAuction"),next=$("nextPlayer"),sell=$("sellPlayer"),unsoldBtn=$("unsoldPlayer"),complete=$("completeAuction");
  if(start){start.hidden=!waiting;start.disabled=!host||!waiting;start.textContent="Start Auction →";}
- if(next){next.hidden=waiting;next.disabled=!host||!upcoming.length||!!current;}
+ if(next){next.hidden=true;next.disabled=true;}
  if(sell)sell.disabled=!host||!current||!d.state?.current_member_id;
  if(unsoldBtn)unsoldBtn.disabled=!host||!current;
  if(complete){complete.disabled=!host||waiting||!!current||upcoming.length>0;complete.title=upcoming.length?"Finish all upcoming players first":current?"Close the active player first":"Complete auction";}

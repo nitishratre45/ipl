@@ -295,11 +295,11 @@ export default {async fetch(request,env){
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(occupied)return fail("This franchise is already selected by another player.");
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?, ?,0,?,?)").bind(memberId,roomCode,name,team,remaining,retentionDeduction).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
-   if(room.auction_type==="mega"&&selectedRetentions.length){const statements=selectedRetentions.map(p=>{const playerId=roomCode+"-mega-"+p.id,price=Math.round(Number(p.winningBid||0)*100);return [env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=?,sold_at=CURRENT_TIMESTAMP,sold_at=CURRENT_TIMESTAMP,previous_team=? WHERE id=? AND room_code=? AND status='upcoming'").bind(team,price,team,playerId,roomCode),env.DB.prepare("INSERT INTO squads(room_code,team_id,player_id,price) VALUES(?,?,?,?)").bind(roomCode,team,playerId,price)];}).flat();await env.DB.batch(statements);roomDetailCache.delete(roomCode);}
+   if(room.auction_type==="mega"&&selectedRetentions.length){const statements=selectedRetentions.map(p=>{const playerId=roomCode+"-mega-"+p.id,price=Math.round(Number(p.winningBid||0)*100);return [env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=?,sold_at=CURRENT_TIMESTAMP,previous_team=? WHERE id=? AND room_code=? AND status='upcoming'").bind(team,price,team,playerId,roomCode),env.DB.prepare("INSERT INTO squads(room_code,team_id,player_id,price) VALUES(?,?,?,?)").bind(roomCode,team,playerId,price)];}).flat();await env.DB.batch(statements);roomDetailCache.delete(roomCode);}
    await env.IPL_2027_AUCTION_KV.put(deviceKey,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    const autoStarted=false;
-   return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0)});
+   return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0),teamId:team,retainedPlayers:selectedRetentions.length,retentionSpendLakh:retainedSpend,purseRemaining:remaining});
   }
 
   if(action==="advance"&&request.method==="POST"){

@@ -291,8 +291,11 @@ function renderRoom(d){
     joinBtn.disabled=true;joinBtn.textContent="Checking availability…";
     try{
      const fresh=await getFreshAvailability();
-     if((fresh.members||[]).some(m=>m.team_id===selected)){
-      notice(teamName(selected)+" was just taken. Select another franchise.",true);
+     const existingOwner=(fresh.members||[]).find(m=>m.team_id===selected);
+     // If this exact name already owns the selected franchise, let the API recover the saved join.
+     // This handles retries after the first request saved to D1 but the browser lost its response/session.
+     if(existingOwner&&String(existingOwner.display_name||"").trim().toLowerCase()!==name.toLowerCase()){
+      notice(teamName(selected)+" was just taken by "+existingOwner.display_name+". Select another franchise.",true);
       joinBtn.textContent="Join Auction Room →";refreshJoin();return;
      }
      joinBtn.textContent="Saving your team and retained players…";

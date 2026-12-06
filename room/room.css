@@ -612,3 +612,8 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 @media(max-width:700px){.brand>img{width:136px;max-height:40px}.hero-side{max-width:none;grid-template-columns:1fr 1fr;align-items:center}.hero-auction-art{grid-column:1/-1;width:min(100%,220px);max-height:155px;object-fit:contain;margin:-8px auto -2px}.hero-team-strip{display:block;padding:11px 12px;margin-bottom:12px}.hero-team-strip>span{display:block;margin-bottom:10px}.hero-team-strip>div{gap:10px;overflow-x:auto;justify-content:flex-start;padding:2px 1px 5px;scrollbar-width:none}.hero-team-strip>div::-webkit-scrollbar{display:none}.hero-team-strip img{flex:0 0 30px;width:30px;height:32px}}
 @media(max-width:380px){.brand>img{width:118px}.hero-auction-art{max-height:130px}}
 @media(prefers-reduced-motion:reduce){.hero-auction-art,.hero-decoration-one,.hero-decoration-two,.hero-live-dot{animation:none!important}.hero-team-strip img{transition:none}}
+
+/* Compact franchise logo beside each team name in the squad list */
+.squad-group summary b.squad-team-title{display:flex;align-items:center;gap:6px;min-width:58px;color:#ffbd78;white-space:nowrap}
+.squad-team-logo{width:22px;height:22px;object-fit:contain;flex:0 0 22px;filter:drop-shadow(0 2px 3px #0005)}
+@media(max-width:680px){.squad-team-logo{width:19px;height:19px;flex-basis:19px}.squad-group summary b.squad-team-title{min-width:52px;gap:4px}}

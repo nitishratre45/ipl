@@ -17,7 +17,7 @@
 <form id="createForm" class="form-grid">
 <label class="field full">Room name<input id="roomName" maxlength="32" placeholder="e.g. Sunday Night Auction" required></label>
 <label class="field">Your name<input id="hostName" maxlength="24" placeholder="Enter your display name" required></label>
-<label class="field">Choose your franchise<select id="hostTeam" required><option value="">Select a team</option></select></label>
+<div class="field full"><span class="field-title">Choose your franchise</span><select id="hostTeam" class="team-select-hidden" required><option value="">Select a team</option></select><div class="team-grid" id="hostTeamCards"></div></div>
 <div class="field full"><span class="field-title">Room visibility</span><div class="choice-row">
 <label class="choice selected"><input type="radio" name="visibility" value="public" checked><span class="choice-icon">🌐</span><span><b>Public Room</b><small>Anyone can find and join</small></span></label>
 <label class="choice"><input type="radio" name="visibility" value="private"><span class="choice-icon">🔒</span><span><b>Private Room</b><small>Join only with Room ID</small></span></label>
@@ -29,7 +29,7 @@
 <div class="form-foot full"><span>Each room gets a unique 6-character ID.</span><button class="primary-btn" type="submit">Create Auction Room <b>→</b></button></div>
 </form></section>
 <section class="panel" id="joinPanel"><div class="panel-head"><div><span class="kicker">HAVE A ROOM CODE?</span><h2>Join your friends</h2></div><span class="step">02 / JOIN ROOM</span></div>
-<form id="joinForm" class="form-grid"><label class="field full">Room ID<input id="joinCode" maxlength="6" placeholder="Enter 6-character Room ID" required></label><label class="field">Your name<input id="joinName" maxlength="24" placeholder="Display name" required></label><label class="field">Choose your franchise<select id="joinTeam" required><option value="">Select a team</option></select></label><div class="form-foot full"><span>Private and public rooms both accept Room IDs.</span><button class="primary-btn" type="submit">Join Room <b>→</b></button></div></form></section>
+<form id="joinForm" class="form-grid"><label class="field full">Room ID<input id="joinCode" maxlength="6" placeholder="Enter 6-character Room ID" required></label><label class="field">Your name<input id="joinName" maxlength="24" placeholder="Display name" required></label><div class="field full"><span class="field-title">Choose your franchise</span><select id="joinTeam" class="team-select-hidden" required><option value="">Select a team</option></select><div class="team-grid compact" id="joinTeamCards"></div></div><div class="form-foot full"><span>Private and public rooms both accept Room IDs.</span><button class="primary-btn" type="submit">Join Room <b>→</b></button></div></form></section>
 <section class="panel" id="browsePanel"><div class="panel-head"><div><span class="kicker">OPEN LOBBY</span><h2>Public rooms</h2></div><button class="small-btn" id="refreshRooms">↻ Refresh</button></div><div id="publicRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
 <div id="notice" class="notice" role="status"></div>
 <section id="roomView" class="room-view" hidden>

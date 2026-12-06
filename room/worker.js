@@ -383,7 +383,7 @@ export default {async fetch(request,env){
    if(pauseInfo?.paused)return fail("The host has paused this auction. Please wait for the resume.");
    const state=await env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(!state?.current_player_id)return fail("No player is currently up for bidding.");if(Number(state.deadline_ms||0)<=Date.now())return fail("Bidding time has expired.");
-   if(state.current_team_id&&state.current_team_id===member.team_id)return fail("Your franchise already holds the highest bid. Wait for another team to bid.");
+   if(state.current_team_id&&state.current_team_id===member.team_id)return fail("Your franchise already holds the highest bid. Wait for another team to bid.",409);
    const rosters=await loadSquads(env),squadCount=await teamSquadCount(env,roomCode,member.team_id,rosters);
    if(squadCount>=MAX_SQUAD_SIZE)return fail("Your franchise already has 25 players. The squad limit is 25.");
    if(member.purse_remaining<Number(state.current_bid||0)+25)return fail("Your remaining purse is too low for the next bid.");

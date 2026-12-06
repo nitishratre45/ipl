@@ -185,6 +185,7 @@ export default {async fetch(request,env){
    const member=await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(memberId,roomCode).first();
    if(!member)return fail("Your room session was not found. Rejoin the room.");
    if(member.team_id===team)return json({ok:true,teamId:team,unchanged:true});
+   if(room.auction_type==="mega"){const retained=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NULL").bind(roomCode,member.team_id).first();if(Number(retained?.total||0)>0)return fail("This franchise has retained players locked to it. Create a new Mega room to change retention selections.");}
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=? AND id<>?").bind(roomCode,team,memberId).first();
    if(occupied)return fail("That franchise is already selected. Choose another available team.");
    const squads=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roster=squads[team]?.players||[];

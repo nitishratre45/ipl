@@ -250,7 +250,9 @@ export default {async fetch(request,env){
    if(hold&&Date.now()<Number(hold.readyAt||0))return json({ok:true,waitMs:Math.max(250,Number(hold.readyAt)-Date.now())});
    const roomStatus=await env.DB.prepare("SELECT status FROM rooms WHERE code=?").bind(roomCode).first();
    if(roomStatus?.status!=="live")return fail("Auction room is not live.",409);
-   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();
+   // Heal orphaned bidding rows left behind if a previous advance was interrupted.
+   await env.DB.prepare("UPDATE players SET status='upcoming' WHERE room_code=? AND status='bidding' AND id NOT IN (SELECT current_player_id FROM auction_state WHERE room_code=? AND current_player_id IS NOT NULL)").bind(roomCode,roomCode).run();
+   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY auction_serial_no ASC, rowid ASC LIMIT 1").bind(roomCode).first();
    if(next){
     const started=await env.DB.batch([
      env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(next.id),
@@ -259,6 +261,8 @@ export default {async fetch(request,env){
     if(!Number(started[0]?.meta?.changes||0))return json({ok:true,alreadyAdvanced:true});
    }
    await safeKvDelete(env,"room:"+roomCode+":result-hold");
+   const fresh=await buildRoomSnapshot(env,roomCode);
+   await publishRoom(env,roomCode,"advance",fresh);
    return json({ok:true,nextPlayer:next||null,completed:!next});
   }
 

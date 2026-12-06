@@ -34,7 +34,7 @@
 <div id="notice" class="notice" role="status"></div>
 <section id="roomView" class="room-view" hidden>
 <div class="room-banner"><div><span class="kicker">YOUR AUCTION ROOM</span><h2 id="roomTitle">Room</h2><div class="room-meta"><span id="roomCodeText"></span><span id="roomTypeText"></span><span id="roomStatus"></span></div></div><button class="copy-btn" id="copyRoom">Copy Room ID</button></div>
-<div class="room-layout">
+<section id="waitingLobby" class="waiting-lobby" hidden></section><div id="liveTabs" class="room-tabs" hidden><button class="active" data-room-tab="activity">◉ Activity</button><button data-room-tab="squad">♧ Squad</button><button data-room-tab="community">♙ Community</button><button data-room-tab="settings">⚙ Settings</button></div><div class="room-layout">
 <div class="main-column">
 <div class="auction-stage" id="auctionStage"><div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>Waiting for the auction</h3><p>Host can add the player list and start the auction when everyone is ready.</p></div></div>
 <div class="host-tools" id="hostTools" hidden>
@@ -47,8 +47,8 @@
 </div>
 <aside class="side-column"><div class="side-card"><div class="side-head"><h3>Franchises in room</h3><span id="memberCount">0/10</span></div><div id="membersList" class="members-list"></div><p class="side-hint">Empty franchises can be claimed by friends using the room link.</p></div>
 <div class="side-card"><div class="side-head"><h3>Squad summary</h3><span id="soldCount">0 SOLD</span></div><div id="squadSummary" class="squad-summary"><div class="empty">No players sold yet.</div></div></div>
-<div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><div id="playerList" class="player-list"><div class="empty">Players will appear here.</div></div></div></aside>
-</div></section>
+<div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><button id="openPlayers" class="small-btn player-list-open">Players & Results ↗</button><div id="playerList" class="player-list" hidden><div class="empty">Players will appear here.</div></div></div></aside>
+</div><div id="playersModal" class="players-modal" hidden><div class="players-modal-card"><button id="closePlayers" class="modal-close" aria-label="Close">×</button><div class="modal-tabs"><button class="active" data-player-tab="upcoming">Upcoming <b id="upcomingCount">0</b></button><button data-player-tab="sold">Sold <b id="modalSoldCount">0</b></button><button data-player-tab="unsold">Unsold <b id="unsoldCount">0</b></button><button data-player-tab="leaderboard">Leaderboard <b id="leaderboardCount">0</b></button></div><div id="playersModalBody" class="players-modal-body"></div></div></div></section>
 </main>
 <script src="room.js"></script>
 </body></html>

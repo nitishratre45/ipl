@@ -5,11 +5,11 @@
 <title>IPL Auction Rooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="room.css?v=online-presence-cleanup-20261206">
+<link rel="stylesheet" href="room.css?v=compact-room-navbar-20261206">
 </head>
 <body>
 
-<header class="topbar"><a class="brand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><div class="topbar-actions"><button class="pause-toggle" id="auctionPauseToggle" type="button" hidden>⏸ Stop</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sound On</button><a class="back-link" href="../">← Back to home</a></div></header>
+<header class="topbar"><a class="brand" id="homeBrand" href="../">🏏 <span>IPL AUCTION HUB<small>ROOMS & LIVE AUCTIONS</small></span></a><div class="room-nav-left" id="roomNavLeft" hidden><button type="button" class="nav-room-code" id="navRoomCode" title="Copy room ID">ROOM</button><span class="nav-online-pill"><i></i><b id="navOnlineCount">0/10</b></span><a class="nav-icon-btn nav-whatsapp" id="navWhatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Invite on WhatsApp" title="Invite on WhatsApp">◉</a><button type="button" class="nav-icon-btn" id="navShare" aria-label="Share room" title="Share room">⌯</button></div><div class="topbar-actions"><button class="pause-toggle" id="auctionPauseToggle" type="button" hidden>⏸ Stop</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sound On</button><a class="back-link home-nav-link" id="homeNavLink" href="../"><span aria-hidden="true">⌂</span> <b>Home</b></a></div></header>
 <main class="shell">
 <section class="page-intro"><div class="eyebrow">MULTIPLAYER AUCTION EXPERIENCE</div><h1>CREATE YOUR <span>AUCTION ROOM.</span></h1><p>Join a public IPL 2027 auction, invite friends, claim a franchise and build your squad together.</p></section>
 <section class="panel active" id="onlinePanel"><div class="panel-head"><div><span class="kicker">PLAY ONLINE</span><h2>Public auction lobby</h2><p class="lobby-subtitle">Join a waiting room or watch a live auction.</p></div><div class="lobby-actions"><button class="secondary-btn" id="joinRoomFromLobby">Join with ID</button><button class="primary-btn" id="createRoomFromLobby">Create Room +</button><button class="small-btn" id="refreshOnline">↻ Refresh</button></div></div><div id="onlineRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>

@@ -22,7 +22,7 @@ async function loadSquads(env){
 let auctionPoolCache=null,auctionPoolCacheUntil=0;
 async function loadAuctionPool(env){if(auctionPoolCache&&Date.now()<auctionPoolCacheUntil)return auctionPoolCache;const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:auction-pool",{type:"json"});if(!Array.isArray(data?.players)||data.players.length!==282)throw new Error("IPL 2027 auction pool is missing or incomplete in KV.");auctionPoolCache=data;auctionPoolCacheUntil=Date.now()+300000;return auctionPoolCache;}
 function auctionPoolStatements(env,roomCode,pool){return pool.players.map(p=>{const setNumber=Number.isInteger(Number(p.setNumber))?Number(p.setNumber):null,serialNo=Number.isInteger(Number(p.serialNo))?Number(p.serialNo):null,lotNo=Number.isInteger(Number(p.lotNo))?Number(p.lotNo):serialNo,age=Number.isInteger(Number(p.age))?Number(p.age):null,previousTeam=safeText(p.previousTeam?.shortName||p.previousTeam||"",12)||null,playerId=roomCode+"-pool-"+String(serialNo||p.id).padStart(4,"0")+"-"+p.id;return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status,auction_set_number,auction_serial_no,auction_lot_no,age,is_capped,is_overseas,previous_team,rtm_used) VALUES(?,?,?,?,?,?,'upcoming',?,?,?,?,?,?,?,?)").bind(playerId,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,Math.min(20000,Math.round(Number(p.basePrice||0.3)*100))),setNumber,serialNo,lotNo,age,p.capped?1:0,p.isOverseas?1:0,previousTeam,p.rtmUsed?1:0);});}
-const roomSquadCache=new Map();
+const roomSquadCache=new Map(),roomDetailCache=new Map();
 function retainedRows(rosters,team){return (rosters[team]?.players||[]).map(p=>({team_id:team,player_id:"retained-"+team+"-"+p.id,player_name:p.displayName,price:Math.round(Number(p.winningBid||0)*100),is_retained:true,auction_serial_no:null,created_at:null,country:p.nationality||"India",role:p.role||"All-rounder",is_overseas:!!p.isOverseas,capped:!!p.capped,age:p.age}));}
 async function composeRoomSquads(env,roomCode,rosters,includeD1=true){const purchased=includeD1?await env.DB.prepare("SELECT s.team_id,s.player_id,s.price,p.name AS player_name,p.created_at,p.auction_serial_no,p.auction_set_number,p.country,p.role,p.is_overseas,p.is_capped,p.age FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND p.auction_serial_no IS NOT NULL ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all():{results:[]};return {version:1,roomCode,updatedAt:Date.now(),teams:Object.fromEntries(TEAMS.map(team=>[team,[...retainedRows(rosters,team),...(purchased.results||[]).filter(p=>p.team_id===team)]]))};}
 async function saveRoomSquads(env,roomCode,rosters,includeD1=true){const snapshot=await composeRoomSquads(env,roomCode,rosters,includeD1);await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":squads",JSON.stringify(snapshot));roomSquadCache.set(roomCode,{snapshot,until:Date.now()+10000});return snapshot;}
@@ -65,7 +65,10 @@ export default {async fetch(request,env){
   }
   const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire))?$/);
   if(!match)return fail("Route not found.",404);
-  const roomCode=match[1],action=match[2]||"detail",room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
+  const roomCode=match[1],action=match[2]||"detail";
+  if(action==="detail"&&request.method==="GET"){const cached=roomDetailCache.get(roomCode);if(cached&&Date.now()<cached.until)return json(cached.data);}
+  const room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
+  if(request.method==="POST")roomDetailCache.delete(roomCode);
   if(!room)return fail("Room not found. Check the Room ID.",404);
   if(action==="join"&&request.method==="POST"){
    const b=await parse(request),name=safeText(b.name,24),team=safeText(b.teamId,8).toUpperCase();
@@ -92,7 +95,9 @@ export default {async fetch(request,env){
     env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 20").bind(roomCode).all(),
     env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
    ]);
-   return json({room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results});
+   const snapshot={room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results};
+   roomDetailCache.set(roomCode,{data:snapshot,until:Date.now()+2500});
+   return json(snapshot);
   }
   if(action==="expire"&&request.method==="POST"){
    const state=await env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first();

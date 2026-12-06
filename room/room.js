@@ -71,7 +71,7 @@ function connectRoomSocket(){
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
  // WebSocket is primary; frequent authoritative polling is the fallback for missed pushes.
- const delay=document.hidden?60000:(latestData?.room?.status==="live"?5000:10000);
+ const delay=document.hidden?60000:(latestData?.room?.status==="live"?2000:5000);
  pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
 }
 document.addEventListener("visibilitychange",()=>{
@@ -396,7 +396,7 @@ const params=new URLSearchParams(location.search),initialCode=(params.get("id")|
 if(mode==="create"){tab("create");}else if(mode==="join"){tab("join");}
 else if(mode==="public"){tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
-fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);},5000);const refreshLobbyIfVisible=()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);};document.addEventListener("visibilitychange",refreshLobbyIfVisible);window.addEventListener("pageshow",refreshLobbyIfVisible);window.addEventListener("online",refreshLobbyIfVisible);
+fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);},3000);const refreshLobbyIfVisible=()=>{if(!document.hidden&&$("onlinePanel")?.classList.contains("active"))loadOnline(true);};document.addEventListener("visibilitychange",refreshLobbyIfVisible);window.addEventListener("pageshow",refreshLobbyIfVisible);window.addEventListener("online",refreshLobbyIfVisible);
 $("openPlayers").onclick=()=>{
  playerHubReturnTab=roomTab==="squad"?"squad":"activity";
  roomTab="auction";applyRoomTab();playerTab="upcoming";

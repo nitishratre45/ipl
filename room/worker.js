@@ -7,6 +7,7 @@ const code=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Ar
 const id=()=>crypto.randomUUID();
 const parse=async req=>{try{return await req.json()}catch{return {}}};
 const safeText=(v,n=300)=>String(v||"").trim().slice(0,n);
+async function safeKvDelete(env,key){try{await env.IPL_2027_AUCTION_KV.delete(key);return true;}catch(error){console.warn("Non-critical KV invalidation failed",key,error);return false;}}
 let squadCache=null,squadCacheUntil=0;
 async function loadSquads(env){
  if(squadCache&&Date.now()<squadCacheUntil)return squadCache;
@@ -148,7 +149,7 @@ export default {async fetch(request,env){
    const member=await env.DB.prepare("SELECT id FROM members WHERE id=? AND room_code=?").bind(memberId,roomCode).first();
    if(!member)return fail("Join this room first.",403);
    await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":presence:"+memberId,String(Date.now()),{expirationTtl:90});
-   await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":offline-since");
+   await safeKvDelete(env,"room:"+roomCode+":offline-since");
    return json({ok:true,online:true});
   }
   if(action==="live"&&request.method==="GET"){
@@ -204,7 +205,7 @@ export default {async fetch(request,env){
    if(!member)return fail("Join this room first.");
    const snapshot=await buildRoomSnapshot(env,roomCode);
    if(!snapshot)return fail("Room not found. Check the Room ID.",404);
-   await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
+   await safeKvDelete(env,"ipl2027:public-rooms");
    await publishRoom(env,roomCode,"refresh",snapshot);
    return json({ok:true});
   }

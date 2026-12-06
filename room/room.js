@@ -1,7 +1,7 @@
 const API="https://ipl-auction-rooms-api.nitish-4.workers.dev/api";
 const TEAMS=[
 ["CSK","Chennai Super Kings","#f5d800","#0869ad","https://documents.iplt20.com/ipl/CSK/logos/Logooutline/CSKoutline.png"],
-["DC","Delhi Capitals","#173d8d","#ef4549","https://documents.iplt20.com/ipl/DC/Logos/Logooutline/DCoutline.png"],
+["DC","Delhi Capitals","#173d8d","#ef4549","https://commons.wikimedia.org/wiki/Special:FilePath/Delhi_Capitals_Logo.png"],
 ["GT","Gujarat Titans","#061b31","#bda15d","https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png"],
 ["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png"],
 ["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://d13ir53smqqeyp.cloudfront.net/flags/cr-flags/FC-LSG1%402x.png"],
@@ -99,14 +99,15 @@ $("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperC
 let onlineRoomsLoading=false;
 async function loadOnline(silent=false){
  if(onlineRoomsLoading)return;onlineRoomsLoading=true;
+ let requestTimer;
  try{
-  const data=await api("/rooms"),rooms=data.rooms||[];
+  const data=await Promise.race([api("/rooms"),new Promise((_,reject)=>{requestTimer=setTimeout(()=>reject(new Error("Server took too long to respond")),9000);})]),rooms=data.rooms||[];
   const onlineTotal=rooms.reduce((sum,r)=>sum+Number(r.online_count||0),0);if($("onlineUserCount"))$("onlineUserCount").textContent=onlineTotal.toLocaleString("en-IN");
   const markup=rooms.length?rooms.map(r=>'<article class="public-room"><div class="public-room-info"><div class="public-room-title"><h4>'+escapeHtml(r.name)+'</h4><span class="room-state '+(r.status==="live"?"is-live":"is-waiting")+'"><i></i>'+(r.status==="live"?"LIVE":"WAITING")+'</span></div><p><b>'+escapeHtml(r.code)+'</b><span>·</span>'+r.players_count+'/10 teams<span>·</span><i class="room-online-dot"></i>'+Number(r.online_count||0)+' online</p></div><button class="small-btn room-enter-btn" data-join="'+r.code+'" data-live="'+(r.status==="live"?"true":"false")+'">'+(r.status==="live"?"Watch auction ↗":"Join room ↗")+'</button></article>').join(""):'<div class="empty lobby-empty"><span>🏏</span><b>No public rooms yet</b><small>Be the first to create an auction and invite your friends.</small></div>';
   ["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML=markup;});
   document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{const code=b.dataset.join;if(b.dataset.live==="true"){const member=localStorage.getItem("ipl-room-"+code);enterRoom(code,member||null);}else{$("joinCode").value=code;tab("join");$("joinName").focus();}});
   if($("publicCount"))$("publicCount").textContent=rooms.length;
- }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Retrying automatically…</div>';});}finally{onlineRoomsLoading=false;}
+ }catch(e){const message=escapeHtml(e?.message||"Connection error");["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty lobby-empty"><span>🏏</span><b>Connecting to live auction rooms…</b><small>'+message+'. Automatically retrying — please wait.</small></div>';});}finally{clearTimeout(requestTimer);onlineRoomsLoading=false;}
 }
 if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
 let auctionResultTimer=null,auctionResultHoldUntil=0,recoveringNextPlayer=false,lastRecoveryAttempt=0;

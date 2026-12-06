@@ -88,7 +88,7 @@ async function enterRoom(code,memberId){
 }
 $("createForm").addEventListener("submit",async e=>{
  e.preventDefault();clearNotice();const btn=e.submitter;btn.disabled=true;btn.textContent="Creating room…";
- try{const hostName=$("hostName").value.trim();const deviceToken=makeDeviceToken();const data=await api("/rooms",body({name:"IPL 2027 Auction",hostName,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType:"mini",deviceToken}));saveDisplayName(hostName);saveRoomDeviceToken(data.room.code,deviceToken);await enterRoom(data.room.code,data.memberId);notice((data.auctionPlayers||282)+" auction players loaded from KV.");}
+ try{const hostName=$("hostName").value.trim();const deviceToken=makeDeviceToken();const edition=document.querySelector('input[name="auctionEdition"]:checked')?.value||"2027";const auctionType=edition==="mega"?"mega":"mini";const roomName=auctionType==="mega"?"IPL 2027 Mega Auction":"IPL 2027 Auction";const data=await api("/rooms",body({name:roomName,hostName,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType,deviceToken}));saveDisplayName(hostName);saveRoomDeviceToken(data.room.code,deviceToken);await enterRoom(data.room.code,data.memberId);notice(auctionType==="mega"?(data.auctionPlayers||184)+" Mega Auction players loaded.":"Mini Auction · "+(data.auctionPlayers||282)+" auction players loaded from KV.");}
  catch(err){notice(err.message,true);}finally{btn.disabled=false;btn.innerHTML='Create Auction Room <b>→</b>';}
 });
 $("joinForm").addEventListener("submit",async e=>{

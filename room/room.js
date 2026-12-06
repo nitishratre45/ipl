@@ -37,7 +37,7 @@ function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.re
 document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
 let requestCount=0;
 function showLoading(on){requestCount=Math.max(0,requestCount+(on?1:-1));document.body.classList.toggle("is-loading",requestCount>0);const el=$("globalLoader");if(el)el.hidden=requestCount===0;}
-async function api(path,options={}){showLoading(true);try{const r=await fetch(API+path,{...options,headers:{"content-type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");return data;}finally{showLoading(false);}}
+async function api(path,options={}){const {silent=false,...fetchOptions}=options;if(!silent)showLoading(true);try{const r=await fetch(API+path,{...fetchOptions,headers:{"content-type":"application/json",...(fetchOptions.headers||{})}});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");return data;}finally{if(!silent)showLoading(false);}}
 let audioContext=null;
 function playSound(kind="bid"){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(kind==="sold"?880:kind==="unsold"?260:kind==="bid"?620:440,now);osc.frequency.exponentialRampToValueAtTime(kind==="sold"?1320:kind==="unsold"?180:kind==="bid"?820:660,now+.11);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.19);}catch{}}
 const body=data=>({method:"POST",body:JSON.stringify(data)});
@@ -78,7 +78,7 @@ $("joinForm").addEventListener("submit",async e=>{
  catch(err){notice(err.message,true);}finally{btn.disabled=false;}
 });
 $("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6));
-async function loadOnline(){
+async function loadOnline(silent=false){
  try{
   const data=await api("/rooms"),rooms=data.rooms||[];
   const markup=rooms.length?rooms.map(r=>'<article class="public-room"><div><h4>'+escapeHtml(r.name)+'</h4><p>'+escapeHtml(r.code)+' · '+(r.status==="live"?"🔴 LIVE AUCTION":"🟡 WAITING")+' · '+r.players_count+'/10 teams · '+(r.retained_count||184)+' retained + '+r.squad_count+' bought · '+(r.auction_pool_count||0)+' auction lots</p></div><button class="small-btn" data-join="'+r.code+'">'+(r.status==="live"?"View room":"Join room")+'</button></article>').join():'<div class="empty">No public rooms yet. Create one and invite friends!</div>';
@@ -88,7 +88,7 @@ async function loadOnline(){
  }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Refresh to try again.</div>';});}
 }
 $("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
-async function loadRoom(silent=false){if(!currentRoom)return;try{const d=await api("/rooms/"+currentRoom);latestData=d;renderRoom(d);}catch(e){if(!silent)notice(e.message,true);}}
+async function loadRoom(silent=false){if(!currentRoom)return;try{const d=await api("/rooms/"+currentRoom,{silent});const previousBid=Number(latestData?.state?.current_bid||0);latestData=d;renderRoom(d);if(previousBid>0&&Number(d.state?.current_bid)>previousBid)playSound("bid");}catch(e){if(!silent)notice(e.message,true);}}
 function playerRole(p){
  const raw=String(p.role||p.category||"").toLowerCase();
  if(/keeper|wicket/.test(raw))return "Wicket-Keeper";
@@ -219,7 +219,7 @@ const params=new URLSearchParams(location.search),initialCode=(params.get("id")|
 if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector(".page-intro h1").innerHTML="JOIN AN <span>AUCTION ROOM.</span>";document.querySelector(".page-intro p").textContent="Enter your Room ID, choose your franchise and join the IPL 2027 auction.";tab("join");}
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
-fillTeams();loadOnline();setInterval(()=>{if(!document.hidden)loadOnline();},30000);
+fillTeams();loadOnline();setInterval(()=>{if(!document.hidden)loadOnline(true);},30000);
 $("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(latestData);};
 $("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
 $("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});

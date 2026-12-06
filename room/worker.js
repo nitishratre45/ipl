@@ -89,6 +89,10 @@ export class RoomHub {
     const {players=[],squads=[],...snapshotMeta}=payload.snapshot;
     await this.state.storage.put({roomSnapshot:snapshotMeta,roomPlayers:players,roomSquads:squads});
    }
+   const message=JSON.stringify({type:"room-update",event:safeText(payload.type||"refresh",30),at:Number(payload.at)||Date.now()});
+   for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}
+   return json({ok:true,connections:this.sockets.size,stored:!!payload.snapshot});
+  }
   if(request.method==="POST"&&url.pathname==="/broadcast"){
    const payload=await request.json().catch(()=>({type:"refresh"})),message=JSON.stringify({type:"room-update",event:safeText(payload.type,30),at:Number(payload.at)||Date.now()});
    for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}

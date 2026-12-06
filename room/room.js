@@ -143,12 +143,12 @@ function renderPlayerModal(d){
    html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+playerRole(p)+' · '+escapeHtml(p.country||"India")+(p.status==="sold"&&p.sold_to?' · '+escapeHtml(teamName(p.sold_to)):'')+'</small></span><strong>'+money(p.status==="sold"?p.sold_price:p.base_price)+'</strong></article>').join(""):'<div class="empty">No players in this section yet.</div>';
   }
  }
- $("playersModalBody").innerHTML=html;
+ const hubBody=$("auctionHubBody");if(hubBody)hubBody.innerHTML=html;const modalBody=$("playersModalBody");if(modalBody)modalBody.innerHTML=html;
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{playerCategory=b.dataset.category;renderPlayerModal(latestData);});
 }
 function applyRoomTab(){
  const host=!!latestData?.members?.some(m=>m.id===currentMember&&m.is_host);
- const auctionDisplay=document.querySelector(".auction-display");if(auctionDisplay)auctionDisplay.hidden=roomTab==="settings";
+ const auctionDisplay=document.querySelector(".auction-display");if(auctionDisplay)auctionDisplay.hidden=roomTab==="settings"||roomTab==="auction";const roomLayout=document.querySelector(".room-layout");if(roomLayout)roomLayout.hidden=roomTab==="auction";const auctionHub=document.getElementById("auctionHubPanel");if(auctionHub)auctionHub.hidden=roomTab!=="auction";
  const show=(selector,visible)=>{const el=document.querySelector(selector);if(el){el.hidden=!visible;el.classList.toggle("tab-hidden",!visible);}};
  document.querySelectorAll("[data-room-tab]").forEach(b=>{const active=b.dataset.roomTab===roomTab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
  show(".auction-stage",roomTab!=="settings");
@@ -292,8 +292,6 @@ if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
 fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden)loadOnline(true);},30000);
-$("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(latestData);};
-$("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
-$("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});
+$("openPlayers").onclick=()=>{roomTab="auction";applyRoomTab();playerTab="upcoming";document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x.dataset.playerTab==="upcoming"));renderPlayerModal(latestData);};
 document.querySelectorAll("[data-player-tab]").forEach(b=>b.onclick=()=>{playerTab=b.dataset.playerTab;document.querySelectorAll("[data-player-tab]").forEach(x=>x.classList.toggle("active",x===b));renderPlayerModal(latestData);});
 document.querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{roomTab=b.dataset.roomTab;applyRoomTab();});

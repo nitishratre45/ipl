@@ -103,9 +103,9 @@ export default {async fetch(request,env){
     statements.push(env.DB.prepare("UPDATE players SET status='unsold' WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND deadline_ms<=? AND current_member_id IS NULL)").bind(state.current_player_id,roomCode,state.current_player_id,now));
    }
    statements.push(env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,deadline_ms=0,updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND deadline_ms<=?").bind(roomCode,state.current_player_id,now));
-   await env.DB.batch(statements);
-   const closed=await env.DB.prepare("SELECT status FROM players WHERE id=?").bind(state.current_player_id).first();
-   if(closed?.status!==(won?"sold":"unsold"))return json({ok:true,expired:false});
+   const expiryResults=await env.DB.batch(statements);
+   const claimed=Number(expiryResults.at(-1)?.meta?.changes||0)>0;
+   if(!claimed)return json({ok:true,expired:false});
    const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();
    if(next)await env.DB.batch([
     env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(next.id),

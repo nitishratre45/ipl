@@ -107,8 +107,12 @@ export default {async fetch(request,env){
    return json({ok:true});
   }
   if(action==="chat"&&request.method==="POST"){
-   const message=safeText(b.message,300);
+   const message=safeText(b.message,600);
    if(!message)return fail("Write a message first.");
+   if(message.startsWith("GIF|")){
+    const gifUrl=message.slice(4);
+    if(!/^https:\/\/(media\.tenor\.com|c\.tenor\.com|media[0-9]?\.giphy\.com|i\.giphy\.com)\//i.test(gifUrl))return fail("Use a direct GIF URL from Tenor or GIPHY.");
+   }
    await env.DB.prepare("INSERT INTO chat_messages(room_code,member_id,message) VALUES(?,?,?)").bind(roomCode,member.id,message).run();
    return json({ok:true});
   }

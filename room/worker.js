@@ -67,6 +67,9 @@ export default {async fetch(request,env){
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
   if(action==="team"&&request.method==="POST"){
+   const room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
+   if(!room)return fail("Room not found. Check the Room ID.",404);
+   roomDetailCache.delete(roomCode);
    const b=await parse(request),memberId=safeText(b.memberId,100),team=safeText(b.teamId,8).toUpperCase();
    if(room.status!=="waiting")return fail("Franchise changes are locked after the auction starts.");
    if(!memberId||!TEAMS.includes(team))return fail("Choose a valid franchise.");

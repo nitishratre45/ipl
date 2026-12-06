@@ -73,7 +73,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
 @media(max-width:760px){.lobby-actions{width:100%}.lobby-actions>*{flex:1}.lobby-actions .small-btn{flex:0 0 auto}}
 
 /* Live activity stream and GIF chat */
-.activity-feed{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:0;padding:4px 2px}
+.activity-feed{max-height:none;height:auto;overflow:visible;display:flex;flex-direction:column;gap:0;padding:4px 2px}
 .activity-item{display:flex;align-items:flex-start;gap:9px;padding:9px 7px;border-bottom:1px solid #ffffff0d;font-size:10px;line-height:1.5;color:#b9c6d9}
 .activity-item b{color:#f2f5fb}.activity-item strong{color:#ffc36f}.activity-item small{color:#8fa3c2;margin-left:4px}
 .activity-icon{width:19px;flex:0 0 19px}

@@ -28,8 +28,9 @@ export default {async fetch(request,env){
    return json({teams:TEAMS.map(t=>({id:t,name:squads[t]?.team?.name||t,players:squads[t]?.players?.length||0,retainedValueLakh:(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeductionLakh:RETENTION_DEDUCTION_LAKH[t]||0,remainingPurseLakh:PURSE_LAKH-(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0)-(RETENTION_DEDUCTION_LAKH[t]||0)}))});
   }
   if(path==="/api/rooms"&&request.method==="GET"){
-   const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold') AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
-   return json({rooms:results});
+   const rosters=await loadSquads(env),retainedCount=TEAMS.reduce((n,t)=>n+(rosters[t]?.players?.length||0),0);
+   const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold' AND p.auction_serial_no IS NOT NULL) AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
+   return json({rooms:results.map(r=>({...r,retained_count:retainedCount}))});
   }
   if(path==="/api/rooms"&&request.method==="POST"){
    const b=await parse(request),name=safeText(b.name||"IPL 2027 Auction",60),host=safeText(b.hostName,24),team=safeText(b.teamId,8).toUpperCase(),visibility=b.visibility,auctionType="mini";
@@ -46,7 +47,7 @@ export default {async fetch(request,env){
     env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?,?,1,?,?)").bind(memberId,roomCode,host,team,remaining,retentionDeduction),
     env.DB.prepare("INSERT INTO auction_state(room_code,current_bid) VALUES(?,0)").bind(roomCode)
    ]);
-   await seedRosters(env,roomCode,squads);
+
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0)},201);
   }
   const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire))?$/);
@@ -61,7 +62,8 @@ export default {async fetch(request,env){
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
    const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
-   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction;
+   const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?, ?,0,?,?)").bind(memberId,roomCode,name,team,remaining,retentionDeduction).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();

@@ -235,7 +235,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
  .room-banner{display:flex;flex-direction:row;align-items:center;padding:9px 11px;margin:0;border-radius:11px;background:#15171b;border-color:#282b31}
  .room-banner .kicker{font-size:7px}.room-banner h2{font-size:18px;margin:2px 0 4px}.room-meta span{font-size:7px}
  .copy-btn{width:auto;flex:0 0 auto;padding:8px 9px;font-size:8px}
- .room-tabs{position:sticky;top:48px;z-index:20;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0;padding:5px;background:#15171b;border:1px solid #292c32;border-radius:11px}
+ .room-tabs{position:static!important;top:auto!important;z-index:1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0;padding:5px;background:#15171b;border:1px solid #292c32;border-radius:11px;align-self:stretch}
  .room-tabs button{padding:9px 3px;font-size:9px;border-radius:8px}
  .room-layout{display:flex!important;flex-direction:column;gap:8px;overflow:visible!important;min-height:0}
  .main-column,.side-column{display:contents!important}

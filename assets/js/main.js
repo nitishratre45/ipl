@@ -48,17 +48,29 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   revealTargets.forEach((element) => observer.observe(element));
 }
 
-/* Live Play Online lobby */
+/* Live Play Online lobby and aggregate public presence */
 (async function loadHomeAuctionRooms(){
  const host=document.getElementById("homePublicRooms");if(!host)return;
  const API="https://ipl-auction-rooms-api.nitish-3.workers.dev/api";
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  async function refresh(){
   try{
-   const response=await fetch(API+"/rooms");if(!response.ok)throw new Error("rooms unavailable");
+   const response=await fetch(API+"/rooms",{cache:"no-store"});if(!response.ok)throw new Error("rooms unavailable");
    const data=await response.json(),rooms=data.rooms||[];
-   host.innerHTML=rooms.length?rooms.slice(0,6).map(room=>'<article class="home-room-card"><div class="home-room-top"><span class="home-room-state '+(room.status==="live"?"is-live":"is-waiting")+'">'+(room.status==="live"?"● LIVE AUCTION":"◷ WAITING")+'</span><span class="home-room-count">'+room.players_count+'/10 TEAMS</span></div><h3>'+esc(room.name)+'</h3><p>Room ID: '+esc(room.code)+' · '+esc(room.host_name)+'</p><a href="room/?id='+encodeURIComponent(room.code)+'">Open room →</a></article>').join(""):'<div class="home-room-empty">No public rooms right now. Create a room and invite your friends!</div>';
-  }catch(e){host.innerHTML='<div class="home-room-empty">Public rooms are temporarily unavailable. Open Play Online to retry.</div>';}
+   const online=rooms.reduce((sum,room)=>sum+Math.max(0,Number(room.online_count)||0),0);
+   setText("homeOnlineCount",online.toLocaleString("en-IN"));
+   setText("lobbyOnlineCount",online.toLocaleString("en-IN"));
+   setText("lobbyRoomCount",rooms.length+" PUBLIC "+(rooms.length===1?"ROOM":"ROOMS"));
+   host.innerHTML=rooms.length?rooms.slice(0,6).map(room=>{
+    const live=room.status==="live";
+    return '<article class="home-room-card"><div class="home-room-top"><span class="home-room-state '+(live?"is-live":"is-waiting")+'"><i></i>'+(live?"LIVE AUCTION":"WAITING ROOM")+'</span><span class="home-room-count">'+esc(room.players_count||0)+'/10 TEAMS</span></div><h3>'+esc(room.name||"IPL 2027 Auction")+'</h3><p>HOSTED BY '+esc(room.host_name||"MANAGER")+'</p><div class="room-card-bottom"><span>ROOM ID <b>'+esc(room.code)+'</b></span><a href="room/?id='+encodeURIComponent(room.code)+'">JOIN ROOM <span>→</span></a></div></article>';
+   }).join(""):'<div class="home-room-empty"><strong>No public rooms right now</strong><span>Be the first to create an auction and invite your friends.</span><a href="room/?mode=create">CREATE A ROOM →</a></div>';
+  }catch(e){
+   setText("homeOnlineCount","—");setText("lobbyOnlineCount","—");setText("lobbyRoomCount","ROOM STATUS UNAVAILABLE");
+   host.innerHTML='<div class="home-room-empty"><strong>Could not load public rooms</strong><span>Please try again in a moment.</span><a href="room/?mode=public">OPEN PLAY ONLINE →</a></div>';
+  }
  }
- await refresh();setInterval(()=>{if(!document.hidden)refresh();},20000);
+ await refresh();setInterval(()=>{if(!document.hidden)refresh();},15000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();

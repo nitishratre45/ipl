@@ -12,8 +12,8 @@ This folder contains the multiplayer auction room interface.
 ## Live services
 - Pages route: `/room/`
 - API Worker: `ipl-auction-rooms-api`
-- API base: `https://ipl-auction-rooms-api.pages-1.workers.dev/api`
-- D1 database: `ipl-auction-rooms`
+- API base: `https://ipl-auction-rooms-api.nitish-4.workers.dev/api`
+- D1 database: `ipl-auction-rooms` (Nitish 4 account, APAC primary, automatic read replicas)
 
 ## Current auction flow
 1. Create a public or private room and select a franchise.

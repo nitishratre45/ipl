@@ -163,7 +163,7 @@ document.querySelectorAll("[data-lobby-category]").forEach(btn=>btn.addEventList
 $("refreshOnlineRooms")?.addEventListener("click",()=>{const b=$("refreshOnlineRooms");b.classList.add("spinning");loadOnline().finally(()=>b.classList.remove("spinning"));});
 $("lobbyCreateBtn")?.addEventListener("click",()=>tab("create"));
 $("findBestRoom")?.addEventListener("click",()=>{const candidate=[...lobbyRooms].filter(r=>Number(r.players_count||0)<10).sort((a,b)=>(a.status==="live"?0:1)-(b.status==="live"?0:1)||Number(b.players_count||0)-Number(a.players_count||0))[0];if(!candidate){notice("No joinable rooms right now. Create a new room!",true);return;}openLobbyJoin(candidate.code);});
-if($("lobbyDisplayName")){$("lobbyDisplayName").value=localStorage.getItem("ipl-auction-display-name-v1")||"";$("lobbyDisplayName").addEventListener("change",e=>saveDisplayName(e.target.value.trim()));}
+if($("lobbyDisplayName")){$("lobbyDisplayName").value=getSavedDisplayName();$("lobbyDisplayName").addEventListener("change",e=>saveDisplayName(e.target.value.trim()));}
 
 let auctionResultTimer=null,auctionResultHoldUntil=0,auctionResultPlayer=null,recoveringNextPlayer=false,lastRecoveryAttempt=0;
 function applyAuctionResultHold(){const held=Date.now()<auctionResultHoldUntil,bid=document.querySelector(".bid-panel");if(bid)bid.hidden=!held&&!(roomTab!=="settings"&&latestData?.room?.status==="live"&&latestData?.state?.current_player_id);}

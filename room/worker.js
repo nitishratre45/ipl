@@ -120,7 +120,7 @@ export default {async fetch(request,env){
    return json(payload);
   }
   if(path==="/api/rooms"&&request.method==="POST"){
-   const b=await parse(request),name=safeText(b.name||"IPL 2027 Auction",60),host=safeText(b.hostName,24),team=safeText(b.teamId,8).toUpperCase(),visibility=b.visibility,auctionType="mini";
+   const b=await parse(request),name=safeText(b.name||"IPL 2027 Auction",60),host=safeText(b.hostName,24),team=safeText(b.teamId,8).toUpperCase(),visibility=b.visibility,auctionType="mini",deviceToken=safeText(b.deviceToken,80);if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
    if(!host||!TEAMS.includes(team)||!["public","private"].includes(visibility))return fail("Enter your name, choose a franchise and room visibility.");
    const [squads,pool]=await Promise.all([loadSquads(env),loadAuctionPool(env)]);
    const existing=squads[team]?.players||[];
@@ -137,6 +137,7 @@ export default {async fetch(request,env){
    ]);
 
    await saveRoomSquads(env,roomCode,squads,false);
+   await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":device:"+deviceToken,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
    await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
@@ -204,17 +205,22 @@ export default {async fetch(request,env){
   if(request.method==="POST")roomDetailCache.delete(roomCode);
   if(!room)return fail("Room not found. Check the Room ID.",404);
   if(action==="join"&&request.method==="POST"){
-   const b=await parse(request),name=safeText(b.name,24),team=safeText(b.teamId,8).toUpperCase();
+   const b=await parse(request),name=safeText(b.name,24),team=safeText(b.teamId,8).toUpperCase(),deviceToken=safeText(b.deviceToken,80);
    if(!name||!TEAMS.includes(team))return fail("Enter your name and choose a franchise.");
-   if(room.status==="completed")return fail("This auction has been completed. New teams cannot join.");
+   if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
+   const deviceKey="room:"+roomCode+":device:"+deviceToken,existingDevice=await env.IPL_2027_AUCTION_KV.get(deviceKey,{type:"json"});
+   if(existingDevice?.memberId){const existingMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE id=? AND room_code=?").bind(existingDevice.memberId,roomCode).first();if(existingMember)return json({memberId:existingMember.id,roomCode,alreadyJoined:true,teamId:existingMember.team_id,displayName:existingMember.display_name});await env.IPL_2027_AUCTION_KV.delete(deviceKey);}
+   if(room.status!=="waiting")return fail("Auction has started. New teams can no longer join.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
    const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
    const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
+   const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(occupied)return fail("This franchise is already selected by another player.");
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?, ?,0,?,?)").bind(memberId,roomCode,name,team,remaining,retentionDeduction).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
+   await env.IPL_2027_AUCTION_KV.put(deviceKey,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    const autoStarted=false;
    return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0)});

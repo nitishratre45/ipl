@@ -12,7 +12,7 @@ const TEAMS=[
 ["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://www.vhv.rs/dpng/d/423-4231288_sunrisers-hyderabad-logo-png-transparent-png.png"]
 ];
 const $=id=>document.getElementById(id);
-let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All";
+let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All",roomLoadSequence=0,roomRefreshQueued=false;
 const RETENTION_DEDUCTION_LAKH={CSK:200,DC:550,GT:0,KKR:600,LSG:0,MI:0,PBKS:0,RR:0,RCB:0,SRH:0};
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const teamLogo=id=>TEAMS.find(t=>t[0]===id)?.[4]||"";
@@ -47,7 +47,7 @@ function connectRoomSocket(){
  if(!currentRoom||!currentMember)return;
  try{const wsUrl=API.replace(/^https:/,"wss:")+"/rooms/"+currentRoom+"/live?memberId="+encodeURIComponent(currentMember);roomSocket=new WebSocket(wsUrl);
  roomSocket.onopen=()=>{roomSocketDelay=1000;};
- roomSocket.onmessage=e=>{try{const msg=JSON.parse(e.data);if(msg.type==="room-update")loadRoom(true);}catch{}};
+ roomSocket.onmessage=e=>{try{const msg=JSON.parse(e.data);if(msg.type==="room-update"&&!roomRefreshQueued){roomRefreshQueued=true;setTimeout(()=>{roomRefreshQueued=false;loadRoom(true);},70);}}catch{}};
  roomSocket.onclose=()=>{if(currentRoom&&currentMember){roomSocketRetry=setTimeout(connectRoomSocket,roomSocketDelay);roomSocketDelay=Math.min(15000,roomSocketDelay*2);}};
  roomSocket.onerror=()=>{try{roomSocket.close();}catch{}};
  }catch{roomSocketRetry=setTimeout(connectRoomSocket,roomSocketDelay);roomSocketDelay=Math.min(15000,roomSocketDelay*2);}
@@ -89,7 +89,7 @@ async function loadOnline(silent=false){
  }catch(e){["onlineRooms","publicRooms"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty">Could not load public rooms. Refresh to try again.</div>';});}
 }
 $("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
-async function loadRoom(silent=false){if(!currentRoom)return;try{const d=await api("/rooms/"+currentRoom,{silent});const previousBid=Number(latestData?.state?.current_bid||0);latestData=d;renderRoom(d);if(previousBid>0&&Number(d.state?.current_bid)>previousBid)playSound("bid");}catch(e){if(!silent)notice(e.message,true);}}
+async function loadRoom(silent=false){if(!currentRoom)return;const sequence=++roomLoadSequence;try{const d=await api("/rooms/"+currentRoom,{silent});if(sequence!==roomLoadSequence)return;const previousBid=Number(latestData?.state?.current_bid||0);latestData=d;renderRoom(d);if(previousBid>0&&Number(d.state?.current_bid)>previousBid)playSound("bid");}catch(e){if(sequence===roomLoadSequence&&!silent)notice(e.message,true);}}
 function playerRole(p){
  const raw=String(p.role||p.category||"").toLowerCase();
  if(/keeper|wicket/.test(raw))return "Wicket-Keeper";

@@ -284,7 +284,8 @@ export default {async fetch(request,env){
    if(priorMember){
     await env.IPL_2027_AUCTION_KV.put(deviceKey,JSON.stringify({memberId:priorMember.id,teamId:priorMember.team_id,createdAt:Date.now()}));
     const retained=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();
-    try{const snapshot=await buildRoomSnapshot(env,roomCode);await publishRoom(env,roomCode,"join-recovered",snapshot);}catch(error){console.warn("Recovered join snapshot refresh failed",roomCode,error);}
+    // Return the persisted membership immediately. The client loads the canonical room
+    // snapshot after entering; do not make recovery depend on a Durable Object write.
     return json({memberId:priorMember.id,roomCode,alreadyJoined:true,recovered:true,teamId:priorMember.team_id,displayName:priorMember.display_name,retainedPlayers:Number(retained?.total||0)});
    }
    if(!["waiting","live"].includes(room.status))return fail("This auction room is already closed.");

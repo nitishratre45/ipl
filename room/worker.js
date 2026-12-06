@@ -90,7 +90,7 @@ export default {async fetch(request,env){
   const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
   if(!member)return fail("Join this room first.");
   const isHost=!!member.is_host;
-  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");await env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode).run();return json({ok:true});}
+  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,roomCode)]);return json({ok:true,player,autoNext:true});}
   if(action==="kick"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can remove a participant.",403);
    const target=safeText(b.targetMemberId,64);
@@ -158,7 +158,9 @@ export default {async fetch(request,env){
    }else{
     await env.DB.batch([env.DB.prepare("UPDATE players SET status='unsold' WHERE id=?").bind(state.current_player_id),env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(roomCode)]);
    }
-   return json({ok:true,status:action});
+   const nextPlayer=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();
+   if(nextPlayer)await env.DB.batch([env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(nextPlayer.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(nextPlayer.id,nextPlayer.base_price,roomCode)]);
+   return json({ok:true,status:action,nextPlayer});
   }
   if(action==="complete"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can complete the auction.",403);

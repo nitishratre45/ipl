@@ -4,59 +4,125 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07130f">
-  <meta name="description" content="IPL 2027 Auction — a fan-made auction simulator experience. Build squads, manage budgets and experience the bidding room.">
-  <title>IPL 2027 Auction | Auction Simulator</title>
+  <meta name="description" content="Build your dream IPL 2027 squad. Explore a fan-made cricket auction simulator with franchise strategy, player bidding and squad management.">
+  <title>IPL 2027 Auction | Build Your Champions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <header><div class="wrap nav">
-    <a class="brand" href="#" aria-label="IPL 2027 Auction home"><span class="brand-mark">🏏</span><span>IPL AUCTION<small>2027 SIMULATOR</small></span></a>
-    <nav class="links" id="navLinks"><a href="#features">Features</a><a href="#format">How it works</a><a href="#about">About</a></nav>
-    <a class="nav-cta" href="#format">Explore Auction <span>↗</span></a>
-    <button class="menu" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-  </div></header>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="IPL Auction home">
+        <span class="brand-mark">🏏</span>
+        <span class="brand-copy">IPL AUCTION<small>2027 · THE SIMULATOR</small></span>
+      </a>
+      <nav class="links" id="navLinks" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="nav-cta" href="#how-it-works">Explore the auction <span>↗</span></a>
+      <button class="menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </header>
+
   <main>
-    <section class="hero" id="about"><div class="wrap hero-grid">
-      <div>
-        <div class="eyebrow"><span class="pulse"></span> THE 2027 AUCTION EXPERIENCE</div>
-        <h1>BUILD YOUR<br><span>CHAMPIONS.</span></h1>
-        <p>Step into the auction room. Study the shortlisted talent, manage your franchise purse and create a squad built to lift the trophy. Your auction. Your strategy. Your team.</p>
-        <div class="actions"><a class="btn" href="#format">Explore the experience <span>→</span></a><a class="btn secondary" href="#features">Discover features</a></div>
-        <div class="subnote">FAN-MADE AUCTION SIMULATOR · IPL 2027</div>
-      </div>
-      <div class="auction-art" aria-label="Illustration of an auction player card">
-        <div class="orbit"></div><div class="gavel-card">
-          <div class="gavel-top"><span>AUCTION ROOM / 2027</span><span class="live-dot">● SIMULATOR</span></div>
-          <div class="hammer">🏏</div><div class="lot">THE NEXT BIG PICK</div><div class="player-name">YOUR NEXT STAR</div><div class="player-meta">PLAYER PROFILE · BASE PRICE</div>
-          <div class="bid-row"><div><small>BUILD YOUR SQUAD</small><strong>YOUR CALL</strong></div><div style="text-align:right"><small>THE GAVEL IS YOURS</small><strong>₹ CRORE</strong></div></div>
+    <section class="hero" id="home">
+      <div class="hero-glow hero-glow-one"></div>
+      <div class="hero-glow hero-glow-two"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span> THE ROAD TO IPL 2027</div>
+          <h1>BUILD YOUR SQUAD.<br><span>MAKE HISTORY.</span></h1>
+          <p class="hero-lead">Every franchise has a plan. Every player has a price. Step into the auction room, back your cricket instincts and build a squad worthy of the trophy.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#how-it-works">Explore the simulator <span>→</span></a>
+            <a class="btn btn-secondary" href="#features">Discover features</a>
+          </div>
+          <div class="hero-proof"><span class="proof-line"></span> FAN-MADE CRICKET AUCTION EXPERIENCE <span class="proof-dot">•</span> 2027 SEASON</div>
         </div>
-        <div class="floating f1">FRANCHISE STRATEGY<b>10 TEAMS</b></div><div class="floating f2">AUCTION MODE<b>BUILD YOUR XI</b></div>
+
+        <div class="auction-art" aria-label="Illustration of an IPL auction player card">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <div class="gavel-card">
+            <div class="gavel-top"><span>THE AUCTION ROOM</span><span class="live-dot"><i></i> SIMULATOR</span></div>
+            <div class="hammer-wrap"><div class="hammer">🏏</div></div>
+            <div class="lot">THE NEXT BIG PICK</div>
+            <div class="player-name">YOUR NEXT STAR</div>
+            <div class="player-meta">ONE PLAYER. ONE BIG DECISION.</div>
+            <div class="bid-row">
+              <div><small>BUILD YOUR SQUAD</small><strong>YOUR STRATEGY</strong></div>
+              <div class="bid-value"><small>THE TARGET</small><strong>THE TROPHY</strong></div>
+            </div>
+          </div>
+          <div class="floating f1"><span>FRANCHISE MODE</span><b>10 TEAMS</b></div>
+          <div class="floating f2"><span>YOUR MISSION</span><b>BUILD THE XI</b></div>
+          <div class="art-orb"></div>
+        </div>
       </div>
-    </div></section>
-    <div class="stats"><div class="wrap stats-grid">
-      <div class="stat"><strong>10</strong><span>Franchises</span></div><div class="stat"><strong>2027</strong><span>Auction season</span></div><div class="stat"><strong>Live</strong><span>Bidding experience</span></div><div class="stat"><strong>1</strong><span>Winning strategy</span></div>
-    </div></div>
-    <section id="features"><div class="wrap">
-      <div class="section-head"><div><div class="kicker">YOUR AUCTION TOOLKIT</div><h2>Every bid matters.</h2></div><p>Everything you need to run a strategic franchise auction, from the first player call to your final squad list.</p></div>
-      <div class="feature-grid">
-        <article class="feature"><div class="feature-icon">🔨</div><h3>Live bidding room</h3><p>Follow the auction flow with bid increments, team competition and sold or unsold decisions.</p></article>
-        <article class="feature"><div class="feature-icon">👥</div><h3>Shortlisted players</h3><p>Browse the official 2027 auction shortlist once the verified player data is loaded.</p></article>
-        <article class="feature"><div class="feature-icon">💰</div><h3>Franchise purse</h3><p>Track spending, remaining budget and squad slots as your auction progresses.</p></article>
-        <article class="feature"><div class="feature-icon">🧠</div><h3>Team strategy</h3><p>Balance roles, Indian and overseas combinations, and build a competitive squad.</p></article>
-        <article class="feature"><div class="feature-icon">📋</div><h3>Squad dashboard</h3><p>Review every signing and see your team take shape throughout the auction.</p></article>
-        <article class="feature"><div class="feature-icon">🏆</div><h3>Auction results</h3><p>Finish with a clear team-wise summary of purchases, spending and unsold players.</p></article>
+      <div class="hero-bottom-line"></div>
+    </section>
+
+    <section class="stats-band" aria-label="Auction simulator highlights">
+      <div class="wrap stats-grid">
+        <div class="stat"><strong>10</strong><span>Franchises</span></div>
+        <div class="stat"><strong>2027</strong><span>Auction season</span></div>
+        <div class="stat"><strong>XI</strong><span>Build your playing team</span></div>
+        <div class="stat"><strong>1</strong><span>Ultimate goal · The trophy</span></div>
       </div>
-    </div></section>
-    <section class="format" id="format"><div class="wrap">
-      <div class="section-head"><div><div class="kicker">THE GAME PLAN</div><h2>From shortlist to squad.</h2></div></div>
-      <div class="format-box">
-        <div><h3>Think like a franchise owner.</h3><p>Choose a team, plan your budget, compete for players and assemble a balanced squad. The simulator will keep your auction decisions organised from start to finish.</p><a class="btn" href="#features">See what's included <span>→</span></a></div>
-        <div class="checks"><div class="check"><i>✓</i> Select your franchise and auction setup</div><div class="check"><i>✓</i> Bid on players from the verified shortlist</div><div class="check"><i>✓</i> Manage purse, squad size and overseas slots</div><div class="check"><i>✓</i> Review your final squad and auction report</div></div>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">YOUR AUCTION TOOLKIT</div><h2>Think like an owner.<br><span>Play to win.</span></h2></div>
+          <p>From the first player call to the final squad, every decision shapes your franchise. Get ready to plan smart, bid wisely and build a balanced team.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><div class="feature-icon">🔨</div><div class="feature-number">01 / AUCTION</div><h3>The bidding room</h3><p>Experience the tension of a player battle, follow bid increments and make the call when the price is right.</p><span class="feature-arrow">↗</span></article>
+          <article class="feature"><div class="feature-icon">🏏</div><div class="feature-number">02 / PLAYERS</div><h3>Player shortlist</h3><p>Explore the auction pool with player profiles, roles and verified details as official information becomes available.</p><span class="feature-arrow">↗</span></article>
+          <article class="feature"><div class="feature-icon">💰</div><div class="feature-number">03 / BUDGET</div><h3>Purse management</h3><p>Keep your spending under control. Track your remaining purse and plan every signing with purpose.</p><span class="feature-arrow">↗</span></article>
+          <article class="feature"><div class="feature-icon">🧠</div><div class="feature-number">04 / STRATEGY</div><h3>Build a balanced XI</h3><p>Find the right mix of batters, bowlers and all-rounders while keeping team combinations in mind.</p><span class="feature-arrow">↗</span></article>
+          <article class="feature"><div class="feature-icon">📋</div><div class="feature-number">05 / SQUAD</div><h3>Your squad dashboard</h3><p>See your signings come together in one place, with a clear view of your squad and its composition.</p><span class="feature-arrow">↗</span></article>
+          <article class="feature"><div class="feature-icon">🏆</div><div class="feature-number">06 / RESULTS</div><h3>The final auction report</h3><p>Review your completed squad, player purchases and purse summary when your auction is done.</p><span class="feature-arrow">↗</span></article>
+        </div>
       </div>
-      <div class="disclaimer"><b>Note:</b> This is an independent fan-made simulator and is not affiliated with the BCCI, IPL or any franchise. Player names, shortlist status, base prices, retained squads and purse figures will be populated only from verified 2027 auction information. This homepage does not claim the auction has taken place.</div>
-    </div></section>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="wrap">
+        <div class="section-head section-head-centered">
+          <div><div class="kicker">YOUR GAME PLAN</div><h2>One auction.<br><span>Endless possibilities.</span></h2></div>
+          <p>Take the seat of a franchise owner. Make every crore count and shape a team that looks ready for the big stage.</p>
+        </div>
+        <div class="format-box">
+          <div class="format-copy">
+            <div class="format-label">THE OWNER'S PLAYBOOK</div>
+            <h3>Your team.<br>Your calls. Your legacy.</h3>
+            <p>Choose your franchise, set your strategy and build your squad player by player. The smartest auction plan starts with knowing what your team needs.</p>
+            <a class="btn btn-primary" href="#features">See the features <span>→</span></a>
+          </div>
+          <div class="checks">
+            <div class="check"><span>01</span><div><b>Pick your franchise</b><small>Choose the team you want to lead</small></div><i>✓</i></div>
+            <div class="check"><span>02</span><div><b>Plan your purse</b><small>Set priorities before the bidding begins</small></div><i>✓</i></div>
+            <div class="check"><span>03</span><div><b>Make your bids</b><small>Compete for players and build your squad</small></div><i>✓</i></div>
+            <div class="check"><span>04</span><div><b>Own your final XI</b><small>Review your squad and auction outcome</small></div><i>✓</i></div>
+          </div>
+        </div>
+        <div class="disclaimer" id="about"><b>Independent fan project:</b> This simulator is not affiliated with or endorsed by the BCCI, IPL or any franchise. Official 2027 player lists, base prices and auction details will be shown only when verified information is available.</div>
+      </div>
+    </section>
   </main>
-  <footer><div class="wrap foot"><span><b>IPL 2027 AUCTION SIMULATOR</b> · Fan-made project</span><span>Built for cricket fans. 🏏</span></div></footer>
+
+  <footer>
+    <div class="wrap foot">
+      <a class="footer-brand" href="#home">🏏 IPL AUCTION <span>2027 SIMULATOR</span></a>
+      <span>Made for the love of cricket. <b>♥</b></span>
+    </div>
+  </footer>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>

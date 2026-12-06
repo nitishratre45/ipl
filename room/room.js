@@ -38,8 +38,8 @@ document.querySelectorAll(".choice input").forEach(input=>input.addEventListener
 let requestCount=0;
 function showLoading(on){requestCount=Math.max(0,requestCount+(on?1:-1));document.body.classList.toggle("is-loading",requestCount>0);const el=$("globalLoader");if(el)el.hidden=requestCount===0;}
 async function api(path,options={}){const {silent=false,...fetchOptions}=options;if(!silent)showLoading(true);try{const r=await fetch(API+path,{...fetchOptions,headers:{"content-type":"application/json",...(fetchOptions.headers||{})}});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw new Error(data.error||"Request failed");return data;}finally{if(!silent)showLoading(false);}}
-let audioContext=null;
-function playSound(kind="bid"){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(kind==="sold"?880:kind==="unsold"?260:kind==="bid"?620:440,now);osc.frequency.exponentialRampToValueAtTime(kind==="sold"?1320:kind==="unsold"?180:kind==="bid"?820:660,now+.11);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.19);}catch{}}
+let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off";
+function playSound(kind="bid"){if(!soundEnabled)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(kind==="sold"?880:kind==="unsold"?260:kind==="bid"?620:440,now);osc.frequency.exponentialRampToValueAtTime(kind==="sold"?1320:kind==="unsold"?180:kind==="bid"?820:660,now+.11);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+.19);}catch{}}
 const body=data=>({method:"POST",body:JSON.stringify(data)});
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
 function scheduleRoomPoll(){
@@ -199,6 +199,12 @@ function renderRoom(d){
 }
 $("copyRoom").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{await navigator.clipboard.writeText(link);notice("Invite link copied. Share it with friends!");}catch{notice("Room ID: "+currentRoom+" · Link: "+link);}};
 async function action(path,data={}){try{clearNotice();await api("/rooms/"+currentRoom+"/"+path,body({...data,memberId:currentMember}));playSound(path==="sell"?"sold":path==="unsold"?"unsold":path==="bid"?"bid":"click");await loadRoom(true);return true;}catch(e){notice(e.message,true);return false;}}
+
+const soundToggle=$("soundToggle");
+function updateSoundToggle(){if(soundToggle){soundToggle.textContent=soundEnabled?"🔊 Sound On":"🔇 Sound Off";soundToggle.setAttribute("aria-pressed",String(soundEnabled));}}
+if(soundToggle){updateSoundToggle();soundToggle.addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("ipl-auction-sound",soundEnabled?"on":"off");updateSoundToggle();if(soundEnabled)playSound("click");});}
+document.addEventListener("pointerdown",()=>{if(!soundEnabled)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")audioContext.resume();}}catch{}},{once:true});
+
 let clockInterval=null,expiryAttempt="",expiryRetryAt=0;
 function tickAuctionClock(){const el=$("auctionClock");if(!el)return;const deadline=Number(el.dataset.deadline||0);const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));const value=el.querySelector("strong");if(value)value.textContent=remaining;el.classList.toggle("urgent",remaining<=3);if(deadline&&remaining===0&&latestData?.state?.current_player_id&&Date.now()>=expiryRetryAt){const key=currentRoom+":"+latestData.state.current_player_id+":"+deadline;if(expiryAttempt!==key){expiryAttempt=key;action("expire").then(ok=>{if(!ok){expiryAttempt="";expiryRetryAt=Date.now()+2000;}});}}}
 if(clockInterval)clearInterval(clockInterval);clockInterval=setInterval(tickAuctionClock,200);

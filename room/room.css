@@ -483,3 +483,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .telegram-copy b{font-size:14px;font-weight:800}
 .telegram-copy small{font-size:11px;color:#91a6ba}
 .telegram-external{font-size:16px;color:#8295a8}
+
+/* Let the document scroll; activity and chat must never create nested scroll areas */
+#roomView .history-panel{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:flex;flex-direction:column}
+#roomView .activity-feed{height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;overflow:visible!important;overscroll-behavior:auto!important}
+#roomView .chat-messages{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
+#roomView .chat-panel{height:auto!important;max-height:none!important;overflow:visible!important}

@@ -8,7 +8,7 @@ CREATE TABLE rooms (
   team_id TEXT NOT NULL,
   auction_type TEXT NOT NULL CHECK(auction_type IN ('mega','mini')),
   status TEXT NOT NULL DEFAULT 'waiting' CHECK(status IN ('waiting','live','completed')),
-  purse_total INTEGER NOT NULL DEFAULT 12000,
+  purse_total INTEGER NOT NULL DEFAULT 13000,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE members (
@@ -18,7 +18,8 @@ CREATE TABLE members (
   team_id TEXT NOT NULL,
   is_host INTEGER NOT NULL DEFAULT 0,
   joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  purse_remaining INTEGER NOT NULL DEFAULT 12000,
+  purse_remaining INTEGER NOT NULL DEFAULT 13000,
+  retention_deduction INTEGER NOT NULL DEFAULT 0,
   UNIQUE(room_code,team_id),
   UNIQUE(room_code,display_name)
 );

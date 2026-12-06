@@ -87,30 +87,6 @@ export default {async fetch(request,env){
    ]);
    return json({room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:squads.results,chats:chats.results.reverse(),joins:joins.results});
   }
-  const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
-  if(!member)return fail("Join this room first.");
-  const isHost=!!member.is_host;
-  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
-  if(action==="kick"&&request.method==="POST"){
-   if(!isHost)return fail("Only the host can remove a participant.",403);
-   const target=safeText(b.targetMemberId,64);
-   if(!target||target===member.id)return fail("Choose another participant to remove.");
-   const victim=await env.DB.prepare("SELECT id,is_host FROM members WHERE id=? AND room_code=?").bind(target,roomCode).first();
-   if(!victim||victim.is_host)return fail("Participant not found or cannot be removed.");
-   await env.DB.batch([
-    env.DB.prepare("UPDATE auction_state SET current_bid=(SELECT base_price FROM players WHERE id=current_player_id),current_member_id=NULL,current_team_id=NULL WHERE room_code=? AND current_member_id=?").bind(roomCode,target),
-    env.DB.prepare("DELETE FROM chat_messages WHERE member_id=? AND room_code=?").bind(target,roomCode),
-    env.DB.prepare("DELETE FROM bids WHERE member_id=? AND room_code=?").bind(target,roomCode),
-    env.DB.prepare("DELETE FROM members WHERE id=? AND room_code=?").bind(target,roomCode)
-   ]);
-   return json({ok:true});
-  }
-  if(action==="timer"&&request.method==="POST"){
-   if(!isHost)return fail("Only the host can change the bidding timer.",403);
-   const seconds=Number(b.seconds);if(![5,10,15,20,30,45,60].includes(seconds))return fail("Choose 5, 10, 15, 20, 30, 45 or 60 seconds.");
-   await env.DB.prepare("UPDATE auction_state SET timer_seconds=?,deadline_ms=CASE WHEN current_player_id IS NOT NULL THEN ? + (? * 1000) ELSE 0 END WHERE room_code=?").bind(seconds,Date.now(),seconds,roomCode).run();
-   return json({ok:true,timerSeconds:seconds});
-  }
   if(action==="expire"&&request.method==="POST"){
    const state=await env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first();
    const now=Date.now();
@@ -137,6 +113,31 @@ export default {async fetch(request,env){
    ]);
    return json({ok:true,expired:true,status:won?"sold":"unsold",nextPlayer:next});
   }
+  const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
+  if(!member)return fail("Join this room first.");
+  const isHost=!!member.is_host;
+  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
+  if(action==="kick"&&request.method==="POST"){
+   if(!isHost)return fail("Only the host can remove a participant.",403);
+   const target=safeText(b.targetMemberId,64);
+   if(!target||target===member.id)return fail("Choose another participant to remove.");
+   const victim=await env.DB.prepare("SELECT id,is_host FROM members WHERE id=? AND room_code=?").bind(target,roomCode).first();
+   if(!victim||victim.is_host)return fail("Participant not found or cannot be removed.");
+   await env.DB.batch([
+    env.DB.prepare("UPDATE auction_state SET current_bid=(SELECT base_price FROM players WHERE id=current_player_id),current_member_id=NULL,current_team_id=NULL WHERE room_code=? AND current_member_id=?").bind(roomCode,target),
+    env.DB.prepare("DELETE FROM chat_messages WHERE member_id=? AND room_code=?").bind(target,roomCode),
+    env.DB.prepare("DELETE FROM bids WHERE member_id=? AND room_code=?").bind(target,roomCode),
+    env.DB.prepare("DELETE FROM members WHERE id=? AND room_code=?").bind(target,roomCode)
+   ]);
+   return json({ok:true});
+  }
+  if(action==="timer"&&request.method==="POST"){
+   if(!isHost)return fail("Only the host can change the bidding timer.",403);
+   const seconds=Number(b.seconds);if(![5,10,15,20,30,45,60].includes(seconds))return fail("Choose 5, 10, 15, 20, 30, 45 or 60 seconds.");
+   await env.DB.prepare("UPDATE auction_state SET timer_seconds=?,deadline_ms=CASE WHEN current_player_id IS NOT NULL THEN ? + (? * 1000) ELSE 0 END WHERE room_code=?").bind(seconds,Date.now(),seconds,roomCode).run();
+   return json({ok:true,timerSeconds:seconds});
+  }
+
   if(action==="chat"&&request.method==="POST"){
    const message=safeText(b.message,600);
    if(!message)return fail("Write a message first.");

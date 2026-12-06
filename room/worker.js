@@ -63,9 +63,27 @@ export default {async fetch(request,env){
    await saveRoomSquads(env,roomCode,squads,false);
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
-  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire))?$/);
+  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire))?$/);
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
+  if(action==="team"&&request.method==="POST"){
+   const b=await parse(request),memberId=safeText(b.memberId,100),team=safeText(b.teamId,8).toUpperCase();
+   if(room.status!=="waiting")return fail("Franchise changes are locked after the auction starts.");
+   if(!memberId||!TEAMS.includes(team))return fail("Choose a valid franchise.");
+   const member=await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(memberId,roomCode).first();
+   if(!member)return fail("Your room session was not found. Rejoin the room.");
+   if(member.team_id===team)return json({ok:true,teamId:team,unchanged:true});
+   const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=? AND id<>?").bind(roomCode,team,memberId).first();
+   if(occupied)return fail("That franchise is already selected. Choose another available team.");
+   const squads=await loadSquads(env),roster=squads[team]?.players||[];
+   const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
+   const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
+   if(remaining<0)return fail("This franchise has no available purse.");
+   try{const changed=await env.DB.prepare("UPDATE members SET team_id=?,purse_remaining=?,retention_deduction=? WHERE id=? AND room_code=? AND team_id=? AND EXISTS(SELECT 1 FROM rooms WHERE code=? AND status='waiting') AND NOT EXISTS(SELECT 1 FROM members WHERE room_code=? AND team_id=? AND id<>?)").bind(team,remaining,retentionDeduction,memberId,roomCode,member.team_id,roomCode,roomCode,team,memberId).run();if(!changed.meta?.changes)return fail("Team could not be changed. Refresh and try again.");}
+   catch(e){return fail("That franchise is already taken. Choose another team.");}
+   return json({ok:true,teamId:team,purseRemaining:remaining});
+  }
   if(action==="detail"&&request.method==="GET"){const cached=roomDetailCache.get(roomCode);if(cached&&Date.now()<cached.until)return json(cached.data);}
   const room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
   if(request.method==="POST")roomDetailCache.delete(roomCode);

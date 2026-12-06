@@ -362,3 +362,93 @@ img{height:auto}
 }
 @media(max-width:390px){.hero-actions{grid-template-columns:1fr}.hero-actions .btn-play{grid-column:auto}.hero-trust{font-size:6px}.home-feature-grid{grid-template-columns:1fr}.play-online-home .section-head>.btn{font-size:8px;padding:10px}}
 @media(prefers-reduced-motion:reduce){.visual-ring{animation:none!important}}
+
+
+/* ===== Premium homepage finishing pass ===== */
+:root{--wrap:1280px}
+html{scroll-padding-top:86px}
+.site-header{height:82px}
+.brand{gap:12px}
+.brand-logo{width:46px;height:46px;padding:5px;border-radius:14px;background:linear-gradient(145deg,#1a2d49,#101b2d);border:1px solid #83aaff40;box-shadow:0 6px 20px #0004}
+.brand-copy{font-size:22px;letter-spacing:.055em}
+.brand-copy small{font-size:8px;letter-spacing:.19em}
+.links{gap:34px}
+.links a{font-size:12px}
+.nav-cta{padding:14px 21px;font-size:12px}
+.hero-refresh{min-height:650px;padding:88px 0 76px}
+.hero-refresh .hero-grid{grid-template-columns:1.05fr .95fr;gap:54px}
+.hero-refresh h1{font-size:clamp(66px,6.4vw,94px);line-height:.94;max-width:760px}
+.hero-refresh .hero-lead{font-size:15px;line-height:1.9;max-width:590px;color:#c1cce0}
+.hero-online{margin-top:3px;margin-bottom:25px}
+.hero-online strong{font-size:17px}
+.hero-actions{gap:12px}
+.hero-actions .btn{min-height:53px;padding:16px 21px;font-size:11px}
+.hero-actions .btn-play{min-width:178px;font-size:12px;letter-spacing:.1em}
+.hero-trust{font-size:9px;letter-spacing:.16em;margin-top:27px}
+.hero-visual{min-height:460px}
+.hero-visual>img{width:min(100%,570px);filter:drop-shadow(0 32px 40px #0008)}
+.ring-one{width:440px;height:440px}
+.ring-two{width:350px;height:350px}
+.visual-chip{padding:14px 17px;font-size:10px;border-radius:14px}
+.chip-top{right:-4px;top:35px}
+.chip-bottom{left:-4px;bottom:38px}
+.play-online-home{padding:78px 0}
+.play-online-home .section-head{margin-bottom:23px}
+.play-online-home .section-head h2{font-size:clamp(42px,4.3vw,54px)}
+.lobby-summary{padding:14px 18px;margin-bottom:20px;border-radius:13px}
+.home-room-grid{gap:16px}
+.home-room-card{padding:22px;border-radius:16px;min-height:170px}
+.home-room-card h3{font-size:24px}
+.home-room-card p{font-size:10px}
+.room-card-bottom{margin-top:auto}
+.editions-section{padding:82px 0}
+.section-head{margin-bottom:34px}
+.section-head h2{font-size:clamp(42px,4.2vw,56px)}
+.section-head>p{font-size:13px;max-width:470px}
+.home-feature-grid{gap:17px}
+.home-feature-grid .feature{min-height:215px;padding:27px;border-radius:17px}
+.home-feature-grid .feature-icon{width:50px;height:50px;font-size:23px;border-radius:15px}
+.home-feature-grid .feature h3{font-size:26px}
+.home-feature-grid .feature p{font-size:12px;line-height:1.85}
+.how-section{padding:82px 0}
+.steps-grid{gap:17px}
+.step-card{min-height:220px;padding:27px;border-radius:17px}
+.step-card h3{font-size:26px}
+.step-card p{font-size:12px;line-height:1.85}
+.bottom-cta{padding:29px 32px;border-radius:18px}
+.bottom-cta h2{font-size:35px}
+footer{padding:30px 0}
+@media(max-width:1050px){
+ :root{--wrap:100%}
+ .hero-refresh .hero-grid{gap:20px}
+ .hero-refresh h1{font-size:clamp(58px,6.7vw,78px)}
+ .hero-actions .btn{padding-inline:14px}
+ .links{gap:22px}
+}
+@media(max-width:760px){
+ .site-header{height:70px}
+ .brand-logo{width:41px;height:41px}
+ .brand-copy{font-size:18px}
+ .links{top:69px}
+ .hero-refresh{padding:53px 0 37px}
+ .hero-refresh h1{font-size:clamp(50px,11.2vw,72px);line-height:.96}
+ .hero-refresh .hero-lead{font-size:13px;line-height:1.8}
+ .hero-visual{min-height:310px}
+ .hero-visual>img{width:min(100%,390px)}
+ .ring-one{width:285px;height:285px}.ring-two{width:225px;height:225px}
+ .play-online-home{padding:52px 0}
+ .editions-section,.how-section{padding:54px 0}
+ .home-feature-grid .feature{padding:18px 15px;min-height:205px}
+ .home-feature-grid .feature h3{font-size:21px}
+ .home-feature-grid .feature p{font-size:10px}
+ .step-card{padding:20px}
+ .step-card h3{font-size:23px}
+ .bottom-cta{padding:21px}
+}
+@media(max-width:420px){
+ .brand-copy{font-size:16px}
+ .hero-refresh h1{font-size:48px}
+ .hero-actions .btn{font-size:9px}
+ .hero-actions .btn-play{font-size:11px}
+ .visual-chip{font-size:7px;padding:8px 9px}
+}

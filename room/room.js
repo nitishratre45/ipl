@@ -12,7 +12,7 @@ const TEAMS=[
 ["SRH","Sunrisers Hyderabad","#f45a00","#f4a21b","https://www.vhv.rs/dpng/d/423-4231288_sunrisers-hyderabad-logo-png-transparent-png.png"]
 ];
 const $=id=>document.getElementById(id);
-let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming";
+let currentRoom=null,currentMember=null,pollTimer=null,latestData=null,roomTab="activity",playerTab="upcoming",playerCategory="All";
 const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN")+" L";
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -64,7 +64,40 @@ async function loadOnline(){
 }
 $("refreshRooms").onclick=loadOnline;if($("refreshOnline"))$("refreshOnline").onclick=loadOnline;if($("createRoomFromLobby"))$("createRoomFromLobby").onclick=()=>tab("create");if($("joinRoomFromLobby"))$("joinRoomFromLobby").onclick=()=>tab("join");
 async function loadRoom(silent=false){if(!currentRoom)return;try{const d=await api("/rooms/"+currentRoom);latestData=d;renderRoom(d);}catch(e){if(!silent)notice(e.message,true);}}
-function renderPlayerModal(d){const upcoming=d.players.filter(p=>p.status==="upcoming"),sold=d.players.filter(p=>p.status==="sold"),unsold=d.players.filter(p=>p.status==="unsold");let html="";if(playerTab==="leaderboard"){const teams=TEAMS.map(t=>({id:t[0],name:teamName(t[0]),players:d.squads.filter(s=>s.team_id===t[0])})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));html="<h3>🏆 Team Spending</h3>"+teams.map((t,i)=>'<article class="result-row"><b>'+(i+1)+'</b><span>'+escapeHtml(t.name)+'<small>'+t.players.length+' players</small></span><strong>'+money(t.players.reduce((n,p)=>n+Number(p.price||0),0))+'</strong></article>').join("");}else{const list=playerTab==="upcoming"?upcoming:playerTab==="sold"?sold:unsold;html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.role)+' · '+escapeHtml(p.country)+'</small></span><strong>'+money(p.sold_price||p.base_price)+'</strong></article>').join(''):'<div class="empty">No players in this section yet.</div>';} $("playersModalBody").innerHTML=html;}
+function playerRole(p){
+ const raw=String(p.role||p.category||"").toLowerCase();
+ if(/keeper|wicket/.test(raw))return "Wicket-Keeper";
+ if(/all.?round/.test(raw))return "All-Rounder";
+ if(/bowl|pace|spin/.test(raw))return "Bowler";
+ return "Batsman";
+}
+function playerSet(p){
+ const raw=String(p.auction_set||p.set_name||p.category_set||p.set||"").trim();
+ return raw||"Other Sets";
+}
+function renderPlayerModal(d){
+ const players=Array.isArray(d.players)?d.players:[];
+ const upcoming=players.filter(p=>p.status==="upcoming"),sold=players.filter(p=>p.status==="sold"),unsold=players.filter(p=>p.status==="unsold");
+ let html="";
+ if(playerTab==="leaderboard"){
+  const teams=TEAMS.map(t=>({id:t[0],name:teamName(t[0]),players:(d.squads||[]).filter(s=>s.team_id===t[0])})).filter(x=>x.players.length).sort((a,b)=>b.players.reduce((n,p)=>n+Number(p.price||0),0)-a.players.reduce((n,p)=>n+Number(p.price||0),0));
+  html='<h3 class="modal-section-title">🏆 Team Spending</h3>'+teams.map((t,i)=>'<article class="result-row"><b>'+(i+1)+'</b><span>'+escapeHtml(t.name)+'<small>'+t.players.length+' players</small></span><strong>'+money(t.players.reduce((n,p)=>n+Number(p.price||0),0))+'</strong></article>').join("");
+ }else{
+  const list=playerTab==="upcoming"?upcoming:playerTab==="sold"?sold:unsold;
+  if(playerTab==="upcoming"){
+   const cats=["All","Marquee Set 1","Marquee Set 2","Marquee Set 3","Marquee Set 4","Marquee Set 5","Batsman","Bowler","All-Rounder","Wicket-Keeper","Other Sets"];
+   const count=cat=>cat==="All"?upcoming.length:cat.startsWith("Marquee")?upcoming.filter(p=>playerSet(p)===cat).length:cat==="Other Sets"?upcoming.filter(p=>!/^Marquee Set/.test(playerSet(p))).length:upcoming.filter(p=>playerRole(p)===cat).length;
+   html='<div class="category-filter" aria-label="Filter upcoming players">'+cats.filter(cat=>cat==="All"||count(cat)>0).map(cat=>'<button class="category-chip '+(playerCategory===cat?'active':'')+'" data-category="'+escapeHtml(cat)+'">'+escapeHtml(cat)+' <b>'+count(cat)+'</b></button>').join("")+'</div>';
+   const filtered=upcoming.filter(p=>playerCategory==="All"||(playerCategory.startsWith("Marquee")?playerSet(p)===playerCategory:playerCategory==="Other Sets"?!/^Marquee Set/.test(playerSet(p)):playerRole(p)===playerCategory));
+   const sets=[...new Set(filtered.map(playerSet))];
+   html+=filtered.length?sets.map(set=>'<section class="auction-set"><div class="auction-set-head"><b>'+escapeHtml(set)+'</b><span>'+filtered.filter(p=>playerSet(p)===set).length+' players</span></div><div class="auction-player-grid">'+filtered.filter(p=>playerSet(p)===set).map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small><i class="role-tag '+playerRole(p).toLowerCase().replace(/[^a-z]+/g,"-")+'">'+playerRole(p)+'</i> '+(p.country&&p.country!=="India"?'<i class="os-tag">🌐 Overseas</i>':'<i class="ind-tag">IND</i>')+'</small></span><strong>'+money(p.base_price)+'</strong></article>').join("")+'</div></section>').join(""):'<div class="empty category-empty">No players in this category yet.</div>';
+  }else{
+   html=list.length?list.map(p=>'<article class="modal-player"><span><b>'+escapeHtml(p.name)+'</b><small>'+playerRole(p)+' · '+escapeHtml(p.country||"India")+(p.status==="sold"&&p.sold_to?' · '+escapeHtml(teamName(p.sold_to)):'')+'</small></span><strong>'+money(p.status==="sold"?p.sold_price:p.base_price)+'</strong></article>').join(""):'<div class="empty">No players in this section yet.</div>';
+  }
+ }
+ $("playersModalBody").innerHTML=html;
+ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{playerCategory=b.dataset.category;renderPlayerModal(latestData);});
+}
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id);
  const waiting=r.status==="waiting";

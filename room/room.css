@@ -744,3 +744,8 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 .auction-hub-back{border:1px solid #ffffff24;background:#ffffff0a;color:#e9edf5;border-radius:9px;padding:8px 12px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
 .auction-hub-back:hover{border-color:#ffc36f;color:#ffc36f}
 @media(max-width:520px){.auction-hub-head{align-items:flex-start}.auction-hub-actions{flex-direction:column-reverse;align-items:flex-end}.auction-hub-back{padding:8px 10px}}
+/* Separate Mega Auction destination card */
+.mega-edition-link{color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.mega-edition-link:hover{border-color:#f2bd7d88;background:#f2bd7d0d;transform:translateY(-2px)}
+.mega-edition-link:focus-visible{outline:2px solid #f2bd7d;outline-offset:3px}
+.mega-edition-link .coming-soon{color:#ffd39e;border-color:#f2bd7d55}

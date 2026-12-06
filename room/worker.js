@@ -188,9 +188,10 @@ export default {async fetch(request,env){
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=? AND id<>?").bind(roomCode,team,memberId).first();
    if(occupied)return fail("That franchise is already selected. Choose another available team.");
    const squads=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roster=squads[team]?.players||[];
-   const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
-   const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
-   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
+   let retainedSpend=0,boughtSpend=0,retentionDeduction=0;
+   if(room.auction_type==="mega"){const spend=await env.DB.prepare("SELECT COALESCE(SUM(price),0) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();retainedSpend=Number(spend?.total||0);}
+   else{retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();boughtSpend=Number(bought?.total||0);}
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-boughtSpend;
    if(remaining<0)return fail("This franchise has no available purse.");
    try{const changed=await env.DB.prepare("UPDATE members SET team_id=?,purse_remaining=?,retention_deduction=? WHERE id=? AND room_code=? AND team_id=? AND EXISTS(SELECT 1 FROM rooms WHERE code=? AND status='waiting') AND NOT EXISTS(SELECT 1 FROM members WHERE room_code=? AND team_id=? AND id<>?)").bind(team,remaining,retentionDeduction,memberId,roomCode,member.team_id,roomCode,roomCode,team,memberId).run();if(!changed.meta?.changes)return fail("Team could not be changed. Refresh and try again.");}
    catch(e){return fail("That franchise is already taken. Choose another team.");}
@@ -242,9 +243,10 @@ export default {async fetch(request,env){
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roster=squads[team]?.players||[];
-   const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
-   const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
-   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
+   let retainedSpend=0,boughtSpend=0,retentionDeduction=0;
+   if(room.auction_type==="mega"){const spend=await env.DB.prepare("SELECT COALESCE(SUM(price),0) AS total FROM squads WHERE room_code=? AND team_id=?").bind(roomCode,team).first();retainedSpend=Number(spend?.total||0);}
+   else{retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();boughtSpend=Number(bought?.total||0);}
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-boughtSpend;
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=?").bind(roomCode,team).first();if(occupied)return fail("This franchise is already selected by another player.");
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?, ?,0,?,?)").bind(memberId,roomCode,name,team,remaining,retentionDeduction).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}

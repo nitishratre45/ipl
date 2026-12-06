@@ -59,7 +59,7 @@ document.addEventListener("visibilitychange",()=>{
 async function enterRoom(code,memberId){
  currentRoom=code;currentMember=memberId||null;if(memberId)saveSession(code,memberId);history.replaceState({}, "", "?id="+encodeURIComponent(code));
  $("roomView").hidden=false;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
- await loadRoom();if(pollTimer)clearInterval(pollTimer);pollTimer=scheduleRoomPoll();
+ await loadRoom();if(pollTimer)clearTimeout(pollTimer);pollTimer=scheduleRoomPoll();
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
 }
 $("createForm").addEventListener("submit",async e=>{

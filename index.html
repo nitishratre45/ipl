@@ -1,44 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#080d18">
-<meta name="description" content="Explore IPL mega auctions, mini auctions and editions across seasons in one place.">
-<title>IPL Auction Hub | Every Auction, One Place</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18">
+<meta name="description" content="Create or join an IPL 2027 auction room. Pick your franchise, bid live and build your championship squad with friends.">
+<title>IPL Auction Hub — Play IPL 2027 Auction Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=ipl-clean-2">
-</head>
-<body>
+<link rel="icon" href="assets/criczone-ipl-favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css?v=home-refresh-3">
+</head><body>
 <header class="site-header"><div class="wrap nav">
-<a class="brand" href="#home" aria-label="IPL Auction Hub home"><span class="brand-mark">🏏</span><span class="brand-copy">IPL AUCTION HUB<small>EVERY AUCTION · ONE PLACE</small></span></a>
-<nav class="links" id="navLinks" aria-label="Main navigation"><a href="#auctions">Auctions</a><a href="room/?mode=join">Join with ID</a><a href="room/?mode=public">Play Online</a><a href="#about">About</a></nav>
-<a class="nav-cta" href="room/?mode=create">Create Room <span>↗</span></a>
-<button class="menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks">☰</button>
+<a class="brand" href="#home" aria-label="IPL Auction Hub home"><img class="brand-logo" src="assets/criczone-ipl-logo.svg" alt=""><span class="brand-copy">IPL AUCTION HUB<small>BUILD YOUR WINNING XI</small></span></a>
+<nav class="links" id="navLinks" aria-label="Main navigation"><a href="#play-online">Play Online</a><a href="#how-it-works">How it works</a><a href="#features">Features</a></nav>
+<a class="nav-cta" href="room/?mode=create">Create Room <span>↗</span></a><button class="menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks">☰</button>
 </div></header>
-<main>
-<section class="hero" id="home"><div class="hero-glow hero-glow-one"></div><div class="hero-glow hero-glow-two"></div>
-<div class="wrap hero-grid"><div class="hero-copy">
-<div class="eyebrow"><span class="pulse"></span> THE IPL AUCTION HUB</div>
-<h1>EVERY AUCTION.<br><span>ONE DESTINATION.</span></h1>
-<p class="hero-lead">Mega auctions. Mini auctions. Every season. Explore the player battles and build your dream franchise — all in one place.</p>
-<div class="actions"><a class="btn btn-primary" href="room/?mode=create">Create Auction Room <span>→</span></a><a class="btn btn-secondary" href="room/?mode=join">Join with ID</a><a class="btn btn-secondary" href="room/?mode=public">Play Online</a></div>
-</div>
-<div class="auction-art" aria-label="IPL auction room illustration"><div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
-<div class="gavel-card"><div class="gavel-top"><span>AUCTION ROOM</span><span class="live-dot"><i></i> ALL SEASONS</span></div>
-<div class="hammer-wrap"><div class="hammer">🏏</div></div><div class="lot">THE NEXT BIG SIGNING</div><div class="player-name">YOUR NEXT STAR</div><div class="player-meta">ONE PLAYER. ONE BIG DECISION.</div>
-<div class="bid-row"><div><small>FORMATS</small><strong>MEGA · MINI</strong></div><div class="bid-value"><small>SEASONS</small><strong>ALL IPL</strong></div></div></div>
-<div class="floating f1"><span>AUCTION TYPES</span><b>MEGA + MINI</b></div><div class="floating f2"><span>ONE HUB</span><b>EVERY SEASON</b></div></div></div><div class="hero-bottom-line"></div>
-</section>
-<section class="play-online-home" id="play-online"><div class="wrap"><div class="section-head"><div><div class="kicker">MULTIPLAYER IPL 2027</div><h2>Play online with friends.</h2></div><a class="btn btn-primary" href="room/?mode=public">Open Play Online →</a></div><div id="homePublicRooms" class="home-room-grid"><div class="home-room-empty">Loading public auction rooms…</div></div></div></section>
-<section class="editions-section" id="auctions"><div class="wrap">
-<div class="section-head"><div><div class="kicker">CHOOSE YOUR AUCTION</div><h2>Explore editions.</h2></div><p>Pick a season. Each edition can have its own Mega or Mini Auction, players, teams and results.</p></div>
-<div class="edition-grid">
-<article class="edition-card edition-featured"><div class="edition-top"><span class="edition-tag">CURRENT EDITION</span><span class="edition-status">AVAILABLE</span></div><div class="edition-year">2027</div><h3>IPL 2027 Auction</h3><p>Explore the 2027 auction edition and its dedicated auction workspace.</p><a class="edition-link" href="room/?mode=create">Create IPL 2027 room <span>→</span></a></article>
-<article class="edition-card"><div class="edition-top"><span class="edition-tag">FUTURE SEASONS</span><span class="edition-icon">＋</span></div><div class="edition-symbol">＋</div><h3>More auctions</h3><p>New seasons and auction editions can be added here whenever they are ready.</p><span class="edition-note">READY TO EXPAND</span></article>
-<article class="edition-card"><div class="edition-top"><span class="edition-tag">PAST SEASONS</span><span class="edition-icon">◷</span></div><div class="edition-symbol">◷</div><h3>Auction archive</h3><p>Revisit previous seasons, franchise squads and auction results.</p><span class="edition-note">HISTORY IN ONE PLACE</span></article>
+<main id="home">
+<section class="hero hero-refresh"><div class="wrap hero-grid"><div class="hero-copy">
+<div class="eyebrow"><span class="pulse"></span> IPL 2027 · ONLINE AUCTION</div><h1>BUILD YOUR<br><span>CHAMPION SQUAD.</span></h1>
+<p class="hero-lead">Pick your IPL franchise, join your friends and battle it out in a live player auction. Every bid matters. Every squad tells a story.</p>
+<div class="hero-online"><span class="online-indicator"></span><strong id="homeOnlineCount">—</strong><span>players online in public rooms</span></div>
+<div class="actions hero-actions"><a class="btn btn-primary btn-play" href="room/?mode=public">PLAY ONLINE <span>→</span></a><a class="btn btn-secondary" href="room/?mode=create">Create Auction Room</a><a class="btn btn-secondary" href="room/?mode=join">Join with Room ID</a></div>
+<div class="hero-trust"><span>10 IPL FRANCHISES</span><i></i><span>LIVE BIDDING</span><i></i><span>REAL-TIME ROOMS</span></div>
+</div><div class="hero-visual"><div class="visual-ring ring-one"></div><div class="visual-ring ring-two"></div><img src="assets/auction-hero-art.svg" alt="IPL auction trophy and cricket ball illustration" fetchpriority="high"><div class="visual-chip chip-top"><span>🏆</span><b>YOUR TEAM.<br>YOUR STRATEGY.</b></div><div class="visual-chip chip-bottom"><span class="online-indicator"></span><b>AUCTION<br>IS LIVE</b></div></div></div></section>
+<section class="play-online-home" id="play-online"><div class="wrap"><div class="section-head"><div><div class="kicker">FIND YOUR NEXT AUCTION</div><h2>Public rooms <span class="live-heading-dot"></span></h2><p class="lobby-subtitle">Jump into a waiting room or join an auction already in progress.</p></div><a class="btn btn-primary" href="room/?mode=public">View all rooms <span>→</span></a></div>
+<div class="lobby-summary"><span><i class="online-indicator"></i> <b id="lobbyOnlineCount">—</b> ONLINE NOW</span><span id="lobbyRoomCount">Checking rooms…</span><span class="lobby-refresh">LIVE UPDATES</span></div>
+<div id="homePublicRooms" class="home-room-grid" aria-live="polite"><div class="home-room-empty">Finding active auction rooms…</div></div></div></section>
+<section class="editions-section" id="features"><div class="wrap"><div class="section-head"><div><div class="kicker">THE AUCTION EXPERIENCE</div><h2>Everything in one room.</h2></div><p>From the first team selection to the final hammer, manage your auction with your friends in real time.</p></div>
+<div class="feature-grid home-feature-grid">
+<article class="feature"><div class="feature-icon">⚡</div><div class="feature-number">01 / REAL-TIME</div><h3>Live bidding</h3><p>Follow every bid and auction update as it happens.</p></article>
+<article class="feature"><div class="feature-icon">🏏</div><div class="feature-number">02 / FRANCHISE</div><h3>Pick your team</h3><p>Represent an IPL franchise and build your squad strategy.</p></article>
+<article class="feature"><div class="feature-icon">💰</div><div class="feature-number">03 / PURSE</div><h3>Track your purse</h3><p>Keep an eye on spending, winning bids and squad balance.</p></article>
+<article class="feature"><div class="feature-icon">💬</div><div class="feature-number">04 / COMMUNITY</div><h3>Room chat</h3><p>Talk tactics and react to the biggest auction moments.</p></article>
+<article class="feature"><div class="feature-icon">🔗</div><div class="feature-number">05 / INVITE</div><h3>Play with friends</h3><p>Share a room code or link and bring your group together.</p></article>
+<article class="feature"><div class="feature-icon">📋</div><div class="feature-number">06 / SQUAD</div><h3>Squad overview</h3><p>See sold players, unsold players and your team composition.</p></article>
 </div></div></section>
-<section class="about-strip" id="about"><div class="wrap about-inner"><div><div class="kicker">ONE PLATFORM · MANY AUCTIONS</div><h2>Mega or Mini.<br><span>Your auction starts here.</span></h2></div><p>Every season can have its own auction format, player pool, franchise purse and results — without cluttering the homepage.</p></div></section>
-</main>
-<footer><div class="wrap foot"><a class="footer-brand" href="#home">🏏 IPL AUCTION HUB <span>EVERY AUCTION · ONE PLACE</span></a><span>Independent fan project · Made for cricket fans</span></div></footer>
-<script src="assets/js/main.js?v=nitish3-api-fix-2" defer></script>
-</body></html>
+<section class="how-section" id="how-it-works"><div class="wrap"><div class="section-head"><div><div class="kicker">GET IN THE GAME</div><h2>Three steps. One champion.</h2></div></div>
+<div class="steps-grid"><article class="step-card"><span>01</span><div class="step-icon">➕</div><h3>Create or join</h3><p>Start a private room, browse public rooms or enter a room ID.</p></article><article class="step-card"><span>02</span><div class="step-icon">🛡️</div><h3>Choose your franchise</h3><p>Select your IPL team and get ready for the bidding battle.</p></article><article class="step-card"><span>03</span><div class="step-icon">🔨</div><h3>Build your squad</h3><p>Bid smart, manage your purse and complete your winning squad.</p></article></div>
+<div class="bottom-cta"><div><div class="kicker">YOUR AUCTION STARTS HERE</div><h2>Ready to call the first bid?</h2></div><a class="btn btn-primary" href="room/?mode=create">CREATE YOUR ROOM ↗</a></div></div></section>
+</main><footer><div class="wrap foot"><a class="footer-brand" href="#home">IPL AUCTION HUB <span>BUILT FOR CRICKET FANS</span></a><span>Independent fan project · Not affiliated with the IPL or BCCI</span></div></footer>
+<script src="assets/js/main.js?v=home-refresh-3" defer></script></body></html>

@@ -88,11 +88,6 @@ function renderRoom(d){
 }
 $("copyRoom").onclick=async()=>{const link=location.origin+location.pathname+"?id="+currentRoom;try{await navigator.clipboard.writeText(link);notice("Invite link copied. Share it with friends!");}catch{notice("Room ID: "+currentRoom+" · Link: "+link);}};
 async function action(path,data={}){try{clearNotice();await api("/rooms/"+currentRoom+"/"+path,body({...data,memberId:currentMember}));await loadRoom(true);}catch(e){notice(e.message,true);}}
-$("addPlayers").onclick=async()=>{
- const players=$("playerInput").value.split("\n").map(line=>{const [name,role="All-rounder",country="India",basePrice="50"]=line.split("|").map(x=>x.trim());return{name,role,country,basePrice:Number(basePrice)||50};}).filter(p=>p.name);
- if(!players.length)return notice("Enter at least one auction player.",true);
- try{const d=await api("/rooms/"+currentRoom+"/players",body({memberId:currentMember,players}));$("playerInput").value="";notice(d.added+" auction players added.");await loadRoom(true);}catch(e){notice(e.message,true);}
-};
 $("startAuction").onclick=()=>action("start");$("nextPlayer").onclick=()=>action("call");$("sellPlayer").onclick=()=>action("sell");$("unsoldPlayer").onclick=()=>action("unsold");$("completeAuction").onclick=()=>action("complete");
 $("placeBid").onclick=()=>{const amount=Number(latestData?.state?.current_bid||0)+25;action("bid",{amount});};
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=$("chatInput"),message=input.value.trim();if(!message)return;try{await api("/rooms/"+currentRoom+"/chat",body({memberId:currentMember,message}));input.value="";await loadRoom(true);}catch(err){notice(err.message,true);}});

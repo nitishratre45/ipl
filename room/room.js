@@ -171,6 +171,7 @@ function renderRoom(d){
  $("leaderboardCount").textContent=spending.length;
  renderPlayerModal(d);
 
+ const timerSelect=$("auctionTimerSelect");if(timerSelect){timerSelect.value=String(d.state?.timer_seconds||10);timerSelect.disabled=!host;timerSelect.onchange=()=>action("timer",{seconds:Number(timerSelect.value)});}
  const start=$("startAuction"),next=$("nextPlayer"),sell=$("sellPlayer"),unsoldBtn=$("unsoldPlayer"),complete=$("completeAuction");
  if(start){start.hidden=!waiting;start.disabled=!host||!waiting;start.textContent="Start Auction →";}
  if(next){next.hidden=true;next.disabled=true;}

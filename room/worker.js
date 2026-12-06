@@ -64,7 +64,7 @@ export default {async fetch(request,env){
   if(action==="join"&&request.method==="POST"){
    const b=await parse(request),name=safeText(b.name,24),team=safeText(b.teamId,8).toUpperCase();
    if(!name||!TEAMS.includes(team))return fail("Enter your name and choose a franchise.");
-   if(room.status!=="waiting")return fail("This auction is already live. New team slots are closed.");
+   if(room.status==="completed")return fail("This auction has been completed. New teams cannot join.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];

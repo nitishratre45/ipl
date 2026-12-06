@@ -156,7 +156,7 @@ function applyRoomTab(){
  show(".side-card:nth-child(1)",roomTab==="squad");
  show(".side-card:nth-child(2)",roomTab==="squad");
  show(".side-card:nth-child(3)",roomTab==="squad");
- show(".side-card:nth-child(4)",roomTab==="community");
+ show(".side-card:nth-child(3)",roomTab==="community");
  show(".host-tools",roomTab==="settings"&&host);
  show(".host-actions",roomTab==="activity"&&host&&latestData?.room?.status==="live"&&!!latestData?.state?.current_player_id);
  show(".side-column",roomTab==="squad"||roomTab==="community");

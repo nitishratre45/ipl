@@ -66,7 +66,7 @@ async function publishRoom(env,roomCode,event="refresh",snapshot=null){
   const endpoint=snapshot?"/snapshot":"/broadcast";
   const payload={type:event,at:Date.now(),...(snapshot?{snapshot}:{})};
   await stub.fetch("https://room-hub"+endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
-  if(snapshot)roomDetailCache.set(roomCode,{data:snapshot,until:Date.now()+1500});
+  if(snapshot)roomDetailCache.set(roomCode,{data:snapshot,until:Date.now()+5000});
  }catch(e){console.error("Room broadcast failed",e);}
 }
 export class RoomHub {
@@ -76,8 +76,12 @@ export class RoomHub {
   if(request.method==="POST"&&url.pathname==="/cleanup"){await this.state.storage.deleteAll();this.snapshotCache=null;this.snapshotLoaded=true;for(const socket of this.sockets){try{socket.close(1000,"Room expired");}catch{}}this.sockets.clear();return json({ok:true});}
   if(request.method==="GET"&&url.pathname==="/snapshot"){
    if(!this.snapshotLoaded){
-    const [stored,players,squads]=await Promise.all([this.state.storage.get("roomSnapshot"),this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
-    this.snapshotCache=stored?(Array.isArray(stored.players)?stored:{...stored,players:players||[],squads:squads||[]}):null;
+    const stored=await this.state.storage.get("roomSnapshot");
+    if(stored&&Array.isArray(stored.players))this.snapshotCache=stored;
+    else if(stored){
+     const [players,squads]=await Promise.all([this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
+     this.snapshotCache={...stored,players:players||[],squads:squads||[]};
+    }else this.snapshotCache=null;
     this.snapshotLoaded=true;
    }
    return json({snapshot:this.snapshotCache});
@@ -86,8 +90,10 @@ export class RoomHub {
    const payload=await request.json().catch(()=>({}));
    if(payload.snapshot){
     this.snapshotCache=payload.snapshot;this.snapshotLoaded=true;
-    const {players=[],squads=[],...snapshotMeta}=payload.snapshot;
-    await this.state.storage.put({roomSnapshot:snapshotMeta,roomPlayers:players,roomSquads:squads});
+    // Store the complete snapshot in one SQLite row instead of three separate rows.
+    await this.state.storage.put("roomSnapshot",payload.snapshot);
+    // Remove legacy split keys once; future snapshots use the single-row format.
+    await this.state.storage.delete(["roomPlayers","roomSquads"]);
    }
    const message=JSON.stringify({type:"room-update",event:safeText(payload.type||"refresh",30),at:Number(payload.at)||Date.now()});
    for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}

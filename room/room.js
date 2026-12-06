@@ -257,7 +257,7 @@ function renderRoom(d){
     const occupied=new Map((members||[]).map(m=>[m.team_id,m]));
     teamButtons.forEach(btn=>{
      const owner=occupied.get(btn.dataset.waitTeam),taken=!!owner;
-     btn.disabled=taken||checkingTeams;
+     btn.disabled=taken;
      btn.classList.toggle("taken",taken);
      btn.classList.toggle("selected",!taken&&btn.dataset.waitTeam===selected);
      const small=btn.querySelector("small");

@@ -190,6 +190,10 @@ export default {async fetch(request,env){
    return json({ok:true,teamId:team,purseRemaining:remaining});
   }
   if(action==="detail"&&request.method==="GET"){
+   // Always verify the canonical D1 room row before serving any in-memory or Durable Object snapshot.
+   // This prevents deleted rooms from reappearing through stale realtime snapshots.
+   const canonicalRoom=await env.DB.prepare("SELECT code FROM rooms WHERE code=?").bind(roomCode).first();
+   if(!canonicalRoom){roomDetailCache.delete(roomCode);return fail("This room has been deleted or is no longer available.",404);}
    const cached=roomDetailCache.get(roomCode);
    if(cached&&Date.now()<cached.until)return json(snapshotForViewer(cached.data,safeText(url.searchParams.get("memberId"),100)));
    if(env.ROOM_HUB){

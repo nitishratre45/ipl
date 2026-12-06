@@ -328,3 +328,13 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
  .host-tools .tool-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
  .players-modal-body{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Reference-style synchronized bidding clock */
+.auction-clock{display:flex;align-items:center;justify-content:center;gap:5px;min-width:72px;padding:7px 10px;border:1px solid #ffb52f66;border-radius:10px;background:#422d12;color:#ffd36a}
+.auction-clock small{font-size:7px;font-weight:900;letter-spacing:.12em}.auction-clock strong{font:900 25px "Barlow Condensed",sans-serif;min-width:20px;text-align:center}.auction-clock em{font-size:8px;font-style:normal;font-weight:900}
+.auction-clock.urgent{background:#4b171b;border-color:#ff5e67;color:#ff7b82;animation:auctionClockPulse .55s infinite alternate}
+.timer-setting{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;margin:0 0 10px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff05}
+.timer-setting label{font-size:10px;font-weight:900;color:#f2c879}.timer-setting select{background:#101722;color:#fff;border:1px solid #ffffff25;border-radius:7px;padding:8px 10px;font-size:10px}.timer-setting span{font-size:9px;color:#8e9cb1}
+@keyframes auctionClockPulse{to{filter:brightness(1.4);transform:scale(1.025)}}
+@media(min-width:681px){.active-player{grid-template-columns:minmax(0,1fr) auto auto}.auction-clock{grid-column:3;grid-row:1/4;min-width:92px;min-height:76px;flex-direction:column;gap:1px}.auction-clock strong{font-size:36px}}
+@media(max-width:680px){.auction-clock{grid-column:2;grid-row:1/4;min-width:52px;padding:5px;flex-direction:column;gap:0}.auction-clock strong{font-size:23px}.auction-clock small{font-size:6px}.timer-setting{gap:6px;padding:8px}.timer-setting span{flex-basis:100%}}

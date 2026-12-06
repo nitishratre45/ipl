@@ -21,20 +21,27 @@ const money=n=>{const lakhs=Number(n||0);if(!Number.isFinite(lakhs))return "₹0
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notice(message,error=false){const el=$("notice");el.textContent=message;el.className="notice show"+(error?" error":"");}
 function clearNotice(){$("notice").className="notice";}
-let megaSquadData=null,megaSelectedRetentions=new Set(),megaRetentionTeam="";
+let megaSquadData=null,megaSelectedRetentions=new Set(),megaRetentionTeam="",megaRetentionRenderToken=0;
 async function loadMegaSquadData(){if(megaSquadData)return megaSquadData;const response=await fetch("../mega-auction/data/ipl-2027-squads.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load 2027 Mega Auction squad data.");megaSquadData=await response.json();return megaSquadData;}
 function renderMegaRetentions(){
  const panel=$("megaRetentionPanel"),grid=$("megaRetentionPlayers"),summary=$("megaRetentionSummary"),edition=document.querySelector('input[name="auctionEdition"]:checked')?.value;
+ const token=++megaRetentionRenderToken;
  if(!panel)return;panel.hidden=edition!=="mega";if(edition!=="mega")return;
- const team=$("hostTeam")?.value||"";if(team!==megaRetentionTeam){megaSelectedRetentions.clear();megaRetentionTeam=team;}
+ const team=$("hostTeam")?.value||"";
+ if(team!==megaRetentionTeam){megaSelectedRetentions.clear();megaRetentionTeam=team;}
  if(!team){grid.innerHTML="";summary.textContent="Choose your franchise first.";return;}
+ grid.innerHTML="";
+ summary.textContent="Loading "+team+" players…";
  loadMegaSquadData().then(data=>{
+  // Ignore stale responses when the user switches franchises while data is loading.
+  if(token!==megaRetentionRenderToken||$("hostTeam")?.value!==team||document.querySelector('input[name="auctionEdition"]:checked')?.value!=="mega")return;
   const roster=data.teams.find(t=>t.shortName===team)?.players||[];
-  grid.innerHTML=roster.map(p=>{const checked=megaSelectedRetentions.has(String(p.id));return '<label class="retention-player '+(checked?"selected":"")+'"><input type="checkbox" data-retain-id="'+escapeHtml(p.id)+'" '+(checked?"checked":"")+'><span><b>'+escapeHtml(p.displayName)+'</b><small>'+escapeHtml(p.role||"Player")+' · '+escapeHtml(p.nationality||"India")+'</small></span><strong>'+escapeHtml(p.winningBidDisplay||"Value unavailable")+'</strong></label>';}).join("");
+  if(!roster.length){summary.textContent="No players found for "+team+". Please refresh and try again.";return;}
+  grid.innerHTML=roster.map(p=>{const id=String(p.id),checked=megaSelectedRetentions.has(id);return '<label class="retention-player '+(checked?"selected":"")+'"><input type="checkbox" data-retain-id="'+escapeHtml(id)+'" '+(checked?"checked":"")+'><span><b>'+escapeHtml(p.displayName)+'</b><small>'+escapeHtml(p.role||"Player")+' · '+escapeHtml(p.nationality||"India")+'</small></span><strong>'+escapeHtml(p.winningBidDisplay||"Value unavailable")+'</strong></label>';}).join("");
   const update=()=>{const selected=roster.filter(p=>megaSelectedRetentions.has(String(p.id)));const spend=selected.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);summary.innerHTML='<b>'+selected.length+'/5 retained</b><span>Retention cost: '+money(spend)+' · Remaining purse: '+money(13000-spend)+'</span>';};
   grid.querySelectorAll("[data-retain-id]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.retainId;if(input.checked&&megaSelectedRetentions.size>=5){input.checked=false;notice("Maximum 5 players can be retained.",true);return;}if(input.checked)megaSelectedRetentions.add(id);else megaSelectedRetentions.delete(id);input.closest(".retention-player").classList.toggle("selected",input.checked);update();}));
   update();
- }).catch(error=>{summary.textContent=error.message;});
+ }).catch(error=>{if(token===megaRetentionRenderToken)summary.textContent=error.message;});
 }
 function fillTeams(){
  ["hostTeam","joinTeam"].forEach((id,index)=>{

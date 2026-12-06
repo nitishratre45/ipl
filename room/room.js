@@ -21,6 +21,21 @@ const money=n=>{const lakhs=Number(n||0);if(!Number.isFinite(lakhs))return "₹0
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notice(message,error=false){const el=$("notice");el.textContent=message;el.className="notice show"+(error?" error":"");}
 function clearNotice(){$("notice").className="notice";}
+let megaSquadData=null,megaSelectedRetentions=new Set(),megaRetentionTeam="";
+async function loadMegaSquadData(){if(megaSquadData)return megaSquadData;const response=await fetch("../mega-auction/data/ipl-2027-squads.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load 2027 Mega Auction squad data.");megaSquadData=await response.json();return megaSquadData;}
+function renderMegaRetentions(){
+ const panel=$("megaRetentionPanel"),grid=$("megaRetentionPlayers"),summary=$("megaRetentionSummary"),edition=document.querySelector('input[name="auctionEdition"]:checked')?.value;
+ if(!panel)return;panel.hidden=edition!=="mega";if(edition!=="mega")return;
+ const team=$("hostTeam")?.value||"";if(team!==megaRetentionTeam){megaSelectedRetentions.clear();megaRetentionTeam=team;}
+ if(!team){grid.innerHTML="";summary.textContent="Choose your franchise first.";return;}
+ loadMegaSquadData().then(data=>{
+  const roster=data.teams.find(t=>t.shortName===team)?.players||[];
+  grid.innerHTML=roster.map(p=>{const checked=megaSelectedRetentions.has(String(p.id));return '<label class="retention-player '+(checked?"selected":"")+'"><input type="checkbox" data-retain-id="'+escapeHtml(p.id)+'" '+(checked?"checked":"")+'><span><b>'+escapeHtml(p.displayName)+'</b><small>'+escapeHtml(p.role||"Player")+' · '+escapeHtml(p.nationality||"India")+'</small></span><strong>'+escapeHtml(p.winningBidDisplay||"Value unavailable")+'</strong></label>';}).join("");
+  const update=()=>{const selected=roster.filter(p=>megaSelectedRetentions.has(String(p.id)));const spend=selected.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);summary.innerHTML='<b>'+selected.length+'/5 retained</b><span>Retention cost: '+money(spend)+' · Remaining purse: '+money(13000-spend)+'</span>';};
+  grid.querySelectorAll("[data-retain-id]").forEach(input=>input.addEventListener("change",()=>{const id=input.dataset.retainId;if(input.checked&&megaSelectedRetentions.size>=5){input.checked=false;notice("Maximum 5 players can be retained.",true);return;}if(input.checked)megaSelectedRetentions.add(id);else megaSelectedRetentions.delete(id);input.closest(".retention-player").classList.toggle("selected",input.checked);update();}));
+  update();
+ }).catch(error=>{summary.textContent=error.message;});
+}
 function fillTeams(){
  ["hostTeam","joinTeam"].forEach((id,index)=>{
   const select=$(id),grid=$(index===0?"hostTeamCards":"joinTeamCards");
@@ -31,7 +46,7 @@ function fillTeams(){
    const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);
    const card=document.createElement("button");card.type="button";card.className="team-card";card.dataset.team=code;card.setAttribute("aria-label","Select "+name);card.setAttribute("aria-pressed","false");card.style.setProperty("--team-primary",primary);card.style.setProperty("--team-secondary",secondary);
    card.innerHTML='<span class="team-art"><img loading="lazy" src="'+logo+'" alt="'+name+' logo"><span class="team-fallback">'+code+'</span></span><span class="team-name">'+name+'</span><span class="team-availability">Available</span>';
-   card.addEventListener("click",()=>{if(card.disabled)return;select.value=code;grid.querySelectorAll(".team-card").forEach(x=>{const active=x===card;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active));});});
+   card.addEventListener("click",()=>{if(card.disabled)return;select.value=code;grid.querySelectorAll(".team-card").forEach(x=>{const active=x===card;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active));});if(index===0)renderMegaRetentions();});
    card.querySelector("img").addEventListener("error",e=>{e.target.style.display="none";card.querySelector(".team-fallback").style.display="grid"});
    grid.append(card);
   });
@@ -39,7 +54,7 @@ function fillTeams(){
 }
 
 function tab(name){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(name+"Panel")?.classList.add("active");if($("homeHero"))$("homeHero").hidden=publicLobbyMode||name!=="online";clearNotice();if(name==="online"){renderOnlineRooms();loadOnline(true);}}
-document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked))}));
+document.querySelectorAll(".choice input").forEach(input=>input.addEventListener("change",()=>{document.querySelectorAll('input[name="'+input.name+'"]').forEach(i=>i.closest(".choice").classList.toggle("selected",i.checked));if(input.name==="auctionEdition")renderMegaRetentions();}));
 async function api(path,options={}){const memberMatch=path.match(/^\/rooms\/([A-Z0-9]{6})$/);const requestPath=memberMatch&&currentMember?path+"?memberId="+encodeURIComponent(currentMember):path;const headers={...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})};const r=await fetch(API+requestPath,{...options,headers,cache:"no-store",mode:"cors"});const data=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok){const error=new Error(data.error||"Request failed");error.status=r.status;throw error;}const parts=path.split("/");if(parts.length===4&&parts[1]==="rooms"&&parts[3]!=="sync"&&parts[3]!=="bid"&&options.method==="POST"){try{const payload=JSON.parse(options.body||"{}");if(payload.memberId)await fetch(API+"/rooms/"+parts[2]+"/sync",body({memberId:payload.memberId}));}catch(e){console.warn("Live sync signal failed",e);}}return data;}
 let audioContext=null,soundEnabled=localStorage.getItem("ipl-auction-sound")!=="off",audioUnlocked=false;
 function unlockAuctionAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return Promise.resolve(false);audioContext=audioContext||new Ctx();return (audioContext.state==="suspended"?audioContext.resume():Promise.resolve()).then(()=>{audioUnlocked=audioContext.state==="running";return audioUnlocked;}).catch(()=>false);}catch{return Promise.resolve(false);}}
@@ -88,7 +103,7 @@ async function enterRoom(code,memberId){
 }
 $("createForm").addEventListener("submit",async e=>{
  e.preventDefault();clearNotice();const btn=e.submitter;btn.disabled=true;btn.textContent="Creating room…";
- try{const hostName=$("hostName").value.trim();const deviceToken=makeDeviceToken();const edition=document.querySelector('input[name="auctionEdition"]:checked')?.value||"2027";const auctionType=edition==="mega"?"mega":"mini";const roomName=auctionType==="mega"?"IPL 2027 Mega Auction":"IPL 2027 Auction";const data=await api("/rooms",body({name:roomName,hostName,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType,deviceToken}));saveDisplayName(hostName);saveRoomDeviceToken(data.room.code,deviceToken);await enterRoom(data.room.code,data.memberId);notice(auctionType==="mega"?(data.auctionPlayers||184)+" Mega Auction players loaded.":"Mini Auction · "+(data.auctionPlayers||282)+" auction players loaded from KV.");}
+ try{const hostName=$("hostName").value.trim();const deviceToken=makeDeviceToken();const edition=document.querySelector('input[name="auctionEdition"]:checked')?.value||"2027";const auctionType=edition==="mega"?"mega":"mini";const roomName=auctionType==="mega"?"IPL 2027 Mega Auction":"IPL 2027 Auction";const data=await api("/rooms",body({name:roomName,hostName,teamId:$("hostTeam").value,visibility:document.querySelector('input[name="visibility"]:checked').value,auctionType,retainedPlayerIds:auctionType==="mega"?Array.from(megaSelectedRetentions):[],deviceToken}));saveDisplayName(hostName);saveRoomDeviceToken(data.room.code,deviceToken);await enterRoom(data.room.code,data.memberId);notice(auctionType==="mega"?(data.auctionPlayers||184)+" Mega Auction players loaded.":"Mini Auction · "+(data.auctionPlayers||282)+" auction players loaded from KV.");}
  catch(err){notice(err.message,true);}finally{btn.disabled=false;btn.innerHTML='Create Auction Room <b>→</b>';}
 });
 $("joinForm").addEventListener("submit",async e=>{

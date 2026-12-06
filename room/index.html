@@ -5,7 +5,7 @@
 <title>IPL Auction Rooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="room.css?v=kv-squad-pro-6">
+<link rel="stylesheet" href="room.css?v=waiting-team-switch-1">
 </head>
 <body>
 <div class="global-loader" id="globalLoader" hidden role="status" aria-live="polite"><span class="loader-ball">🏏</span><span>Loading auction room…</span></div>
@@ -34,7 +34,7 @@
 <section class="panel" id="browsePanel"><div class="panel-head"><div><span class="kicker">OPEN LOBBY</span><h2>Public rooms</h2></div><button class="small-btn" id="refreshRooms">↻ Refresh</button></div><div id="publicRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
 <div id="notice" class="notice" role="status"></div>
 <section id="roomView" class="room-view" hidden>
-<div class="room-banner"><div><span class="kicker">YOUR AUCTION ROOM</span><h2 id="roomTitle">Room</h2><div class="room-meta"><span id="roomCodeText"></span><span id="roomTypeText"></span><span id="roomStatus"></span></div></div><button class="copy-btn" id="copyRoom">Copy Room ID</button></div>
+<div class="room-banner"><div><span class="kicker">YOUR AUCTION ROOM</span><h2 id="roomTitle">Room</h2><div class="room-meta"><span id="roomCodeText"></span><span id="roomTypeText"></span><span id="roomStatus"></span></div></div><div class="room-banner-actions"><button class="primary-btn top-start-btn" id="topStartAuction" hidden>▶ Start</button><button class="copy-btn" id="copyRoom">Copy Room ID</button></div></div>
 <section id="waitingLobby" class="waiting-lobby" hidden></section><div id="liveTabs" class="room-tabs" hidden><button class="active" type="button" role="tab" aria-selected="true" data-room-tab="activity">◉ Activity</button><button type="button" role="tab" aria-selected="false" data-room-tab="squad">♧ Squad</button><button type="button" role="tab" aria-selected="false" data-room-tab="community">♙ Community</button><button type="button" role="tab" aria-selected="false" data-room-tab="settings">⚙ Settings</button></div><div class="room-layout">
 <div class="main-column">
 <div class="auction-stage" id="auctionStage"><div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>Waiting for the auction</h3><p>Host can add the player list and start the auction when everyone is ready.</p></div></div>

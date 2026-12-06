@@ -237,7 +237,7 @@ export default {async fetch(request,env){
    const hold=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":result-hold",{type:"json"});
    const state=await env.DB.prepare("SELECT current_player_id FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(state?.current_player_id){await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":result-hold");return json({ok:true,alreadyAdvanced:true});}
-   if(hold&&Date.now()<Number(hold.readyAt||0))return fail("Auction result is still being displayed.",409);
+   if(hold&&Date.now()<Number(hold.readyAt||0))return json({ok:true,waitMs:Math.max(250,Number(hold.readyAt)-Date.now())});
    const roomStatus=await env.DB.prepare("SELECT status FROM rooms WHERE code=?").bind(roomCode).first();
    if(roomStatus?.status!=="live")return fail("Auction room is not live.",409);
    const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();

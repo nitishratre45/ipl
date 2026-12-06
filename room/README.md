@@ -7,6 +7,7 @@ This folder contains the multiplayer auction room interface.
 - `room.css` — responsive navy/blue/amber room styling
 - `room.js` — room creation, joining, polling, host controls and bidding client
 - `schema.sql` — D1 schema reference
+- `worker.js` — deployed Cloudflare Worker API source
 
 ## Live services
 - Pages route: `/room/`

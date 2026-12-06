@@ -11,6 +11,12 @@ async function safeKvDelete(env,key){try{await env.IPL_2027_AUCTION_KV.delete(ke
 let squadCache=null,squadCacheUntil=0;
 async function loadSquads(env){
  if(squadCache&&Date.now()<squadCacheUntil)return squadCache;
+ // KV is the primary source for IPL retention rosters. This avoids repeated D1 row reads.
+ const kv=await env.IPL_2027_AUCTION_KV.get("ipl2027:squads",{type:"json"});
+ if(kv?.squads&&Object.keys(kv.squads).length===10&&Object.values(kv.squads).every(t=>Array.isArray(t?.players))){
+  squadCache=kv.squads;squadCacheUntil=Date.now()+300000;return squadCache;
+ }
+ // One-time recovery path only: rebuild missing KV cache from D1, then persist it.
  const [teamRows,playerRows]=await Promise.all([
   env.DB.prepare("SELECT team_id,short_name,team_name,raw_json FROM ipl_2027_teams WHERE season_year=2027 ORDER BY short_name").all(),
   env.DB.prepare("SELECT short_name,raw_json FROM ipl_2027_squad_players ORDER BY short_name,player_name").all()
@@ -18,13 +24,14 @@ async function loadSquads(env){
  if(teamRows.results?.length===10&&playerRows.results?.length===184){
   const data={};
   for(const row of teamRows.results){const team=JSON.parse(row.raw_json);data[row.short_name]={competition:"ipl",seasonYear:2027,auctionStatus:"upcoming",team:{id:row.team_id,name:row.team_name,shortName:row.short_name},lastUpdatedAt:null,players:[]};}
-  for(const row of playerRows.results){const player=JSON.parse(row.raw_json);const key=player.team?.shortName||player.team?.short_name; if(data[key])data[key].players.push(player);}
-  if(Object.keys(data).length===10&&Object.values(data).every(t=>t.players.length>0)){squadCache=data;squadCacheUntil=Date.now()+300000;return data;}
+  for(const row of playerRows.results){const player=JSON.parse(row.raw_json);const key=player.team?.shortName||player.team?.short_name;if(data[key])data[key].players.push(player);}
+  if(Object.keys(data).length===10&&Object.values(data).every(t=>t.players.length>0)){
+   squadCache=data;squadCacheUntil=Date.now()+300000;
+   await env.IPL_2027_AUCTION_KV.put("ipl2027:squads",JSON.stringify({squads:data,updatedAt:Date.now(),source:"d1-recovery"}));
+   return data;
+  }
  }
- if(!env.IPL_2027_AUCTION_KV)throw new Error("IPL 2027 squad data is missing from D1 and KV.");
- const legacy=await env.IPL_2027_AUCTION_KV.get("ipl2027:squads",{type:"json"});
- if(!legacy?.squads||Object.keys(legacy.squads).length!==10)throw new Error("IPL 2027 team roster data is incomplete.");
- squadCache=legacy.squads;squadCacheUntil=Date.now()+60000;return squadCache;
+ throw new Error("IPL 2027 retention roster cache is missing or incomplete in KV and D1.");
 }
 
 let auctionPoolCache=null,auctionPoolCacheUntil=0;

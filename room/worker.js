@@ -22,9 +22,13 @@ async function loadSquads(env){
 
 let auctionPoolCache=null,auctionPoolCacheUntil=0;
 async function loadAuctionPool(env){if(auctionPoolCache&&Date.now()<auctionPoolCacheUntil)return auctionPoolCache;const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:auction-pool",{type:"json"});if(!Array.isArray(data?.players)||data.players.length!==282)throw new Error("IPL 2027 auction pool is missing or incomplete in KV.");auctionPoolCache=data;auctionPoolCacheUntil=Date.now()+300000;return auctionPoolCache;}
+let megaSquadCache=null,megaSquadCacheUntil=0;
+async function loadMegaSquads(env){if(megaSquadCache&&Date.now()<megaSquadCacheUntil)return megaSquadCache;const data=await env.IPL_2027_AUCTION_KV.get("ipl2027:mega-squads",{type:"json"});if(data?.seasonYear!==2027||!Array.isArray(data.teams)||data.teams.length!==10||data.playerCount!==184)throw new Error("Mega Auction 2027 squad data is missing or incomplete.");megaSquadCache=data;megaSquadCacheUntil=Date.now()+300000;return data;}
+function megaAuctionStatements(env,roomCode,data){let serial=0;return data.teams.flatMap(t=>t.players.map(p=>{serial++;const previousTeam=t.shortName,playerId=roomCode+"-mega-"+p.id;return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status,auction_serial_no,age,is_capped,is_overseas,previous_team) VALUES(?,?,?,?,?,30,'upcoming',?,?,?,?,?)").bind(playerId,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),serial,Number.isInteger(Number(p.age))?Number(p.age):null,p.capped?1:0,p.isOverseas?1:0,previousTeam); }));}
+function emptyRosters(){return Object.fromEntries(TEAMS.map(t=>[t,{team:{shortName:t,name:t},players:[]} ]));}
 function auctionPoolStatements(env,roomCode,pool){return pool.players.map(p=>{const setNumber=Number.isInteger(Number(p.setNumber))?Number(p.setNumber):null,serialNo=Number.isInteger(Number(p.serialNo))?Number(p.serialNo):null,lotNo=Number.isInteger(Number(p.lotNo))?Number(p.lotNo):serialNo,age=Number.isInteger(Number(p.age))?Number(p.age):null,previousTeam=safeText(p.previousTeam?.shortName||p.previousTeam||"",12)||null,playerId=roomCode+"-pool-"+String(serialNo||p.id).padStart(4,"0")+"-"+p.id;return env.DB.prepare("INSERT OR IGNORE INTO players(id,room_code,name,country,role,base_price,status,auction_set_number,auction_serial_no,auction_lot_no,age,is_capped,is_overseas,previous_team,rtm_used) VALUES(?,?,?,?,?,?,'upcoming',?,?,?,?,?,?,?,?)").bind(playerId,roomCode,safeText(p.displayName,60),safeText(p.nationality||"India",40),safeText(p.role||"All-rounder",30),Math.max(25,Math.min(20000,Math.round(Number(p.basePrice||0.3)*100))),setNumber,serialNo,lotNo,age,p.capped?1:0,p.isOverseas?1:0,previousTeam,p.rtmUsed?1:0);});}
 const roomSquadCache=new Map(),roomDetailCache=new Map();
-async function teamSquadCount(env,roomCode,team,rosters){const retained=(rosters[team]?.players||[]).length;const bought=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();return retained+Number(bought?.total||0);}
+async function teamSquadCount(env,roomCode,team,rosters,auctionType="mini"){const retained=auctionType==="mega"?0:(rosters[team]?.players||[]).length;const bought=await env.DB.prepare("SELECT COUNT(*) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();return retained+Number(bought?.total||0);}
 const MAX_SQUAD_SIZE=25;
 function retainedRows(rosters,team){return (rosters[team]?.players||[]).map(p=>({team_id:team,player_id:"retained-"+team+"-"+p.id,player_name:p.displayName,price:Math.round(Number(p.winningBid||0)*100),is_retained:true,auction_serial_no:null,created_at:null,country:p.nationality||"India",role:p.role||"All-rounder",is_overseas:!!p.isOverseas,capped:!!p.capped,age:p.age}));}
 async function composeRoomSquads(env,roomCode,rosters,includeD1=true){const purchased=includeD1?await env.DB.prepare("SELECT s.team_id,s.player_id,s.price,p.name AS player_name,p.created_at,p.auction_serial_no,p.auction_set_number,p.country,p.role,p.is_overseas,p.is_capped,p.age FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND p.auction_serial_no IS NOT NULL ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all():{results:[]};return {version:1,roomCode,updatedAt:Date.now(),teams:Object.fromEntries(TEAMS.map(team=>[team,[...retainedRows(rosters,team),...(purchased.results||[]).filter(p=>p.team_id===team)]]))};}
@@ -33,7 +37,7 @@ async function loadRoomSquads(env,roomCode,rosters){const cached=roomSquadCache.
 async function buildRoomSnapshot(env,roomCode){
  const room=await env.DB.prepare("SELECT * FROM rooms WHERE code=?").bind(roomCode).first();
  if(!room)return null;
- const rosters=await loadSquads(env),roomSquads=await loadRoomSquads(env,roomCode,rosters);
+ const rosters=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roomSquads=await loadRoomSquads(env,roomCode,rosters);
  const [members,players,state,bids,chats]=await Promise.all([
   env.DB.prepare("SELECT id,display_name,team_id,is_host,purse_remaining,joined_at FROM members WHERE room_code=? ORDER BY joined_at").bind(roomCode).all(),
   env.DB.prepare("SELECT * FROM players WHERE room_code=? AND auction_serial_no IS NOT NULL ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id").bind(roomCode).all(),
@@ -137,7 +141,7 @@ export default {async fetch(request,env){
    const retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction;
    let roomCode;for(let i=0;i<8;i++){roomCode=code();if(!await env.DB.prepare("SELECT code FROM rooms WHERE code=?").bind(roomCode).first())break;}
-   const memberId=id(),playerStatements=auctionPoolStatements(env,roomCode,pool);
+   const memberId=id(),playerStatements=auctionType==="mega"?megaAuctionStatements(env,roomCode,pool):auctionPoolStatements(env,roomCode,pool);
    await env.DB.batch([
     env.DB.prepare("INSERT INTO rooms(code,name,host_name,visibility,team_id,auction_type,status,purse_total) VALUES(?,?,?,?,?,?,'waiting',?)").bind(roomCode,name,host,visibility,team,auctionType,PURSE_LAKH),
     env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?,?,1,?,?)").bind(memberId,roomCode,host,team,remaining,retentionDeduction),
@@ -180,7 +184,7 @@ export default {async fetch(request,env){
    if(member.team_id===team)return json({ok:true,teamId:team,unchanged:true});
    const occupied=await env.DB.prepare("SELECT id FROM members WHERE room_code=? AND team_id=? AND id<>?").bind(roomCode,team,memberId).first();
    if(occupied)return fail("That franchise is already selected. Choose another available team.");
-   const squads=await loadSquads(env),roster=squads[team]?.players||[];
+   const squads=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roster=squads[team]?.players||[];
    const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
    const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
@@ -234,7 +238,7 @@ export default {async fetch(request,env){
    if(!["waiting","live"].includes(room.status))return fail("This auction room is already closed.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
-   const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
+   const memberId=id(),squads=room.auction_type==="mega"?emptyRosters():await loadSquads(env),roster=squads[team]?.players||[];
    const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
    const bought=await env.DB.prepare("SELECT COALESCE(SUM(s.price),0) AS total FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? AND s.team_id=? AND p.auction_serial_no IS NOT NULL").bind(roomCode,team).first();
    const remaining=PURSE_LAKH-retainedSpend-retentionDeduction-Number(bought?.total||0);
@@ -278,7 +282,7 @@ export default {async fetch(request,env){
    if(!state?.current_player_id||Number(state.deadline_ms||0)>now)return json({ok:true,expired:false});
    const won=!!state.current_member_id;
    const buyer=won?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=? AND team_id=?").bind(state.current_member_id,roomCode,state.current_team_id).first():null;
-   if(won){const currentRosters=await loadSquads(env);if(await teamSquadCount(env,roomCode,state.current_team_id,currentRosters)>=MAX_SQUAD_SIZE)return fail("Winning franchise has reached the 25-player squad limit.");}
+   if(won){const currentRosters=await loadSquads(env);if(await teamSquadCount(env,roomCode,state.current_team_id,currentRosters,room.auction_type)>=MAX_SQUAD_SIZE)return fail("Winning franchise has reached the 25-player squad limit.");}
    if(won&&(!buyer||Number(buyer.purse_remaining)<Number(state.current_bid)))return fail("Winning team purse check failed.");
    const statements=[];
    if(won){
@@ -292,7 +296,7 @@ export default {async fetch(request,env){
    const expiryResults=await env.DB.batch(statements);
    const claimed=Number(expiryResults.at(-1)?.meta?.changes||0)>0;
    if(!claimed)return json({ok:true,expired:false});
-   if(won){const rosters=await loadSquads(env);await saveRoomSquads(env,roomCode,rosters,true);}
+   if(won){const rosters=room.auction_type==="mega"?emptyRosters():await loadSquads(env);await saveRoomSquads(env,roomCode,rosters,true);}
    await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":result-hold",JSON.stringify({readyAt:Date.now()+4500,status:won?"sold":"unsold",playerId:state.current_player_id}),{expirationTtl:60});
    return json({ok:true,expired:true,status:won?"sold":"unsold",nextPlayer:null,resultHold:true});
   }
@@ -392,7 +396,7 @@ export default {async fetch(request,env){
    const state=await env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(!state?.current_player_id)return fail("No player is currently up for bidding.");if(Number(state.deadline_ms||0)<=Date.now())return fail("Bidding time has expired.");
    if(state.current_team_id&&state.current_team_id===member.team_id)return fail("Your franchise already holds the highest bid. Wait for another team to bid.",409);
-   const rosters=await loadSquads(env),squadCount=await teamSquadCount(env,roomCode,member.team_id,rosters);
+   const rosters=room.auction_type==="mega"?emptyRosters():await loadSquads(env),squadCount=await teamSquadCount(env,roomCode,member.team_id,rosters,room.auction_type);
    if(squadCount>=MAX_SQUAD_SIZE)return fail("Your franchise already has 25 players. The squad limit is 25.");
    if(member.purse_remaining<Number(state.current_bid||0)+25)return fail("Your remaining purse is too low for the next bid.");
    const amount=Number(b.amount),min=Number(state.current_bid)+25;
@@ -416,7 +420,7 @@ export default {async fetch(request,env){
     if(!state.current_member_id)return fail("No bids placed on this player.");
     const buyer=await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=? AND team_id=?").bind(state.current_member_id,roomCode,state.current_team_id).first();
     if(!buyer||buyer.purse_remaining<state.current_bid||buyer.team_id!==state.current_team_id)return fail("Winning team purse or ownership check failed.");
-    const currentRosters=await loadSquads(env);if(await teamSquadCount(env,roomCode,buyer.team_id,currentRosters)>=MAX_SQUAD_SIZE)return fail("Winning franchise has reached the 25-player squad limit.");
+    const currentRosters=room.auction_type==="mega"?emptyRosters():await loadSquads(env);if(await teamSquadCount(env,roomCode,buyer.team_id,currentRosters,room.auction_type)>=MAX_SQUAD_SIZE)return fail("Winning franchise has reached the 25-player squad limit.");
     const sold=await env.DB.batch([
      env.DB.prepare("UPDATE players SET status='sold',sold_to=?,sold_price=? WHERE id=? AND status='bidding' AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_member_id=? AND current_team_id=?)").bind(state.current_team_id,state.current_bid,state.current_player_id,roomCode,state.current_player_id,state.current_member_id,state.current_team_id),
      env.DB.prepare("UPDATE members SET purse_remaining=purse_remaining-? WHERE id=? AND room_code=? AND team_id=? AND purse_remaining>=? AND EXISTS(SELECT 1 FROM players WHERE id=? AND status='sold' AND sold_to=? AND sold_price=?) AND EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_member_id=? AND current_team_id=?)").bind(state.current_bid,buyer.id,roomCode,state.current_team_id,state.current_bid,state.current_player_id,state.current_team_id,state.current_bid,roomCode,state.current_player_id,state.current_member_id,state.current_team_id),

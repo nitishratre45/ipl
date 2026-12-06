@@ -37,7 +37,7 @@ export default {async fetch(request,env){
    return json({teams:TEAMS.map(t=>({id:t,name:squads[t]?.team?.name||t,players:squads[t]?.players?.length||0,retainedValueLakh:(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0)}))});
   }
   if(path==="/api/rooms"&&request.method==="GET"){
-   const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code) AS squad_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
+   const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold') AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
    return json({rooms:results});
   }
   if(path==="/api/rooms"&&request.method==="POST"){
@@ -78,7 +78,7 @@ export default {async fetch(request,env){
   if(action==="detail"&&request.method==="GET"){
    const [members,players,state,bids,squads,chats,joins]=await Promise.all([
     env.DB.prepare("SELECT id,display_name,team_id,is_host,purse_remaining,joined_at FROM members WHERE room_code=? ORDER BY joined_at").bind(roomCode).all(),
-    env.DB.prepare("SELECT * FROM players WHERE room_code=? ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,created_at,id").bind(roomCode).all(),
+    env.DB.prepare("SELECT * FROM players WHERE room_code=? ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id").bind(roomCode).all(),
     env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first(),
     env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 20").bind(roomCode).all(),
     env.DB.prepare("SELECT s.team_id,s.player_id,s.price,p.name AS player_name,p.created_at,p.auction_serial_no,p.auction_set_number FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all(),
@@ -106,7 +106,7 @@ export default {async fetch(request,env){
    await env.DB.batch(statements);
    const closed=await env.DB.prepare("SELECT status FROM players WHERE id=?").bind(state.current_player_id).first();
    if(closed?.status!==(won?"sold":"unsold"))return json({ok:true,expired:false});
-   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();
+   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();
    if(next)await env.DB.batch([
     env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(next.id),
     env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(next.id,next.base_price,Date.now(),roomCode)
@@ -116,7 +116,7 @@ export default {async fetch(request,env){
   const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
   if(!member)return fail("Join this room first.");
   const isHost=!!member.is_host;
-  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
+  if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
   if(action==="kick"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can remove a participant.",403);
    const target=safeText(b.targetMemberId,64);
@@ -173,7 +173,7 @@ export default {async fetch(request,env){
    if(!isHost||room.status!=="live")return fail("Host only. Auction must be live.");
    const active=await env.DB.prepare("SELECT current_player_id FROM auction_state WHERE room_code=?").bind(roomCode).first();
    if(active?.current_player_id)return fail("Close the current player before calling the next one.");
-   const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();
+   const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();
    if(!player)return fail("No upcoming auction players. All pre-assigned squad players are already allocated.");
    await env.DB.batch([env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=(? + (SELECT timer_seconds FROM auction_state WHERE room_code=?)*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode,roomCode)]);
    return json({player});
@@ -208,7 +208,7 @@ export default {async fetch(request,env){
    }else{
     await env.DB.batch([env.DB.prepare("UPDATE players SET status='unsold' WHERE id=?").bind(state.current_player_id),env.DB.prepare("UPDATE auction_state SET current_player_id=NULL,current_bid=0,current_member_id=NULL,current_team_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(roomCode)]);
    }
-   const nextPlayer=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY created_at,id LIMIT 1").bind(roomCode).first();
+   const nextPlayer=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY COALESCE(auction_set_number,999),COALESCE(auction_serial_no,999999),created_at,id LIMIT 1").bind(roomCode).first();
    if(nextPlayer)await env.DB.batch([env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(nextPlayer.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(nextPlayer.id,nextPlayer.base_price,Date.now(),roomCode)]);
    return json({ok:true,status:action,nextPlayer});
   }

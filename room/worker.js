@@ -45,7 +45,7 @@ export default {async fetch(request,env){
    const squads=await loadSquads(env);
    const existing=squads[team]?.players||[];
    const retainedSpend=existing.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
-   const remaining=Math.max(0,PURSE_LAKH-retainedSpend);
+   const remaining=PURSE_LAKH-retainedSpend;
    let roomCode;for(let i=0;i<8;i++){roomCode=code();if(!await env.DB.prepare("SELECT code FROM rooms WHERE code=?").bind(roomCode).first())break;}
    const memberId=id();
    await env.DB.batch([
@@ -67,7 +67,7 @@ export default {async fetch(request,env){
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
-   const remaining=Math.max(0,PURSE_LAKH-roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0));
+   const remaining=PURSE_LAKH-roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
    try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining) VALUES(?,?,?, ?,0,?)").bind(memberId,roomCode,name,team,remaining).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();

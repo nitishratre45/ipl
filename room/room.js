@@ -369,7 +369,24 @@ $("placeBid").onclick=placeCurrentBid;
 
 
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=$("chatInput"),message=input.value.trim();if(!message)return;try{await api("/rooms/"+currentRoom+"/chat",body({memberId:currentMember,message}));input.value="";await loadRoom(true);}catch(err){notice(err.message,true);}});
-$("gifPicker").onclick=()=>{const q=prompt("Search for a GIF on Tenor. Copy its direct GIF URL and paste it into chat:","https://tenor.com/search/funny-gifs");if(q)window.open(q.startsWith("https://tenor.com/")?q:"https://tenor.com/search/"+encodeURIComponent(q)+"-gifs","_blank","noopener");};
+$("gifPicker").onclick=()=>{
+ const query=prompt("What GIF are you looking for?","funny");
+ if(query===null)return;
+ const searchUrl="https://tenor.com/search/"+encodeURIComponent(query.trim()||"funny")+"-gifs";
+ window.open(searchUrl,"_blank","noopener");
+ setTimeout(()=>{
+  const direct=prompt("Tenor tab mein GIF open karke uska direct media GIF URL copy karein (usually media.tenor.com se shuru hota hai), phir yahan paste karein:");
+  if(direct===null||!direct.trim())return;
+  const url=direct.trim();
+  if(!/^https:\/\//i.test(url)){notice("GIF URL https:// se shuru hona chahiye.",true);return;}
+  let parsed;try{parsed=new URL(url);}catch{notice("GIF URL valid nahi hai.",true);return;}
+  const host=parsed.hostname.toLowerCase();
+  const allowed=host==="media.tenor.com"||host.endsWith(".giphy.com")||host==="i.giphy.com"||host==="media.giphy.com";
+  if(!allowed||!(/\.gif($|[?#])/i.test(parsed.pathname+parsed.search))){notice("Tenor/GIPHY ka direct .gif media URL paste karein; normal tenor.com/view link kaam nahi karega.",true);return;}
+  const input=$("chatInput");input.value="GIF|"+url;input.focus();
+  notice("GIF ready hai — Send dabakar room mein share karein.");
+ },350);
+};
 const params=new URLSearchParams(location.search),initialCode=(params.get("id")||"").toUpperCase(),mode=params.get("mode");
 if(mode==="create"){tab("create");}else if(mode==="join"){tab("join");}
 else if(mode==="public"){tab("online");}

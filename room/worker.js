@@ -114,7 +114,7 @@ export default {async fetch(request,env){
     env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
    ]);
    const snapshot={room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:TEAMS.flatMap(team=>roomSquads.teams[team]||[]),chats:chats.results.reverse(),joins:members.results};
-   roomDetailCache.set(roomCode,{data:snapshot,until:Date.now()+2500});
+   roomDetailCache.set(roomCode,{data:snapshot,until:Date.now()+650});
    return json(snapshot);
   }
   if(action==="expire"&&request.method==="POST"){
@@ -218,10 +218,13 @@ export default {async fetch(request,env){
    const amount=Number(b.amount),min=Number(state.current_bid)+25;
    if(!Number.isInteger(amount)||amount<min)return fail("Next bid must be at least ₹"+min+" lakh.");
    if(amount>member.purse_remaining)return fail("Your remaining purse is too low.");
-   const res=await env.DB.prepare("UPDATE auction_state SET current_bid=?,current_member_id=?,current_team_id=?,deadline_ms=(? + timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_bid<? AND deadline_ms>? AND (current_team_id IS NULL OR current_team_id<>?)").bind(amount,member.id,member.team_id,Date.now(),roomCode,state.current_player_id,amount,Date.now(),member.team_id).run();
-   if(!res.meta?.changes)return fail("Another team placed a higher bid. Refresh and try again.",409);
-   await env.DB.prepare("INSERT INTO bids(room_code,player_id,member_id,team_id,amount) VALUES(?,?,?,?,?)").bind(roomCode,state.current_player_id,member.id,member.team_id,amount).run();
-   return json({ok:true,amount});
+   const now=Date.now();
+   const results=await env.DB.batch([
+    env.DB.prepare("UPDATE auction_state SET current_bid=?,current_member_id=?,current_team_id=?,deadline_ms=(? + timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=? AND current_bid<? AND deadline_ms>? AND (current_team_id IS NULL OR current_team_id<>?)").bind(amount,member.id,member.team_id,now,roomCode,state.current_player_id,amount,now,member.team_id),
+    env.DB.prepare("INSERT INTO bids(room_code,player_id,member_id,team_id,amount) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM auction_state WHERE room_code=? AND current_player_id=? AND current_bid=? AND current_member_id=? AND current_team_id=?)").bind(roomCode,state.current_player_id,member.id,member.team_id,amount,roomCode,state.current_player_id,amount,member.id,member.team_id)
+   ]);
+   if(!results[0]?.meta?.changes||!results[1]?.meta?.changes)return fail("Another team placed a higher bid. Refresh and try again.",409);
+   return json({ok:true,amount,deadlineMs:now+(Number(state.timer_seconds)||10)*1000});
   }
   if((action==="sell"||action==="unsold")&&request.method==="POST"){
    if(!isHost)return fail("Only the room host can close a player bid.",403);

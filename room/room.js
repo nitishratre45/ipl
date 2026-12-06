@@ -44,7 +44,7 @@ const body=data=>({method:"POST",body:JSON.stringify(data)});
 function saveSession(code,memberId){localStorage.setItem("ipl-room-"+code,memberId);}
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
- const delay=document.hidden?30000:(latestData?.room?.status==="live"?4500:12000);
+ const delay=document.hidden?30000:(latestData?.room?.status==="live"?2500:12000);
  pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
 }
 document.addEventListener("visibilitychange",()=>{
@@ -223,7 +223,7 @@ const params=new URLSearchParams(location.search),initialCode=(params.get("id")|
 if(mode==="create"){tab("create");}else if(mode==="join"){document.querySelector(".page-intro h1").innerHTML="JOIN AN <span>AUCTION ROOM.</span>";document.querySelector(".page-intro p").textContent="Enter your Room ID, choose your franchise and join the IPL 2027 auction.";tab("join");}
 else if(mode==="public"){document.querySelector(".page-intro h1").innerHTML="PLAY <span>ONLINE.</span>";document.querySelector(".page-intro p").textContent="Join a waiting room or view a live auction.";tab("online");}
 if(initialCode){const member=localStorage.getItem("ipl-room-"+initialCode);enterRoom(initialCode,member||null);}
-fillTeams();loadOnline();setInterval(()=>{if(!document.hidden)loadOnline(true);},30000);
+fillTeams();loadOnline(true);setInterval(()=>{if(!document.hidden)loadOnline(true);},30000);
 $("openPlayers").onclick=()=>{$("playersModal").hidden=false;renderPlayerModal(latestData);};
 $("closePlayers").onclick=()=>{$("playersModal").hidden=true;};
 $("playersModal").addEventListener("click",e=>{if(e.target===$("playersModal"))$("playersModal").hidden=true;});

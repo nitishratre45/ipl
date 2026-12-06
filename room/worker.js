@@ -86,7 +86,7 @@ export default {async fetch(request,env){
    await saveRoomSquads(env,roomCode,squads,false);
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
-  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync))?$/);
+  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync|pause|resume))?$/);
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
   if(action==="live"&&request.method==="GET"){

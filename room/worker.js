@@ -140,7 +140,7 @@ export default {async fetch(request,env){
    await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
-  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|live|sync|pause|resume|presence))?$/);
+  const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|advance|live|sync|pause|resume|presence))?$/);
   if(!match)return fail("Route not found.",404);
   const roomCode=match[1],action=match[2]||"detail";
   if(action==="presence"&&request.method==="POST"){
@@ -233,6 +233,24 @@ export default {async fetch(request,env){
    return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0)});
   }
 
+  if(action==="advance"&&request.method==="POST"){
+   const hold=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":result-hold",{type:"json"});
+   const state=await env.DB.prepare("SELECT current_player_id FROM auction_state WHERE room_code=?").bind(roomCode).first();
+   if(state?.current_player_id){await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":result-hold");return json({ok:true,alreadyAdvanced:true});}
+   if(!hold)return json({ok:true,alreadyAdvanced:true});
+   if(Date.now()<Number(hold.readyAt||0))return fail("Auction result is still being displayed.",409);
+   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();
+   if(next){
+    const started=await env.DB.batch([
+     env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(next.id),
+     env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(next.id,next.base_price,Date.now(),roomCode)
+    ]);
+    if(!Number(started[0]?.meta?.changes||0))return json({ok:true,alreadyAdvanced:true});
+   }
+   await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":result-hold");
+   return json({ok:true,nextPlayer:next||null,completed:!next});
+  }
+
   if(action==="expire"&&request.method==="POST"){
    const pauseInfo=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":auction-pause",{type:"json"});
    if(pauseInfo?.paused)return json({ok:true,expired:false,paused:true});
@@ -256,12 +274,8 @@ export default {async fetch(request,env){
    const claimed=Number(expiryResults.at(-1)?.meta?.changes||0)>0;
    if(!claimed)return json({ok:true,expired:false});
    if(won){const rosters=await loadSquads(env);await saveRoomSquads(env,roomCode,rosters,true);}
-   const next=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();
-   if(next)await env.DB.batch([
-    env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(next.id),
-    env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(next.id,next.base_price,Date.now(),roomCode)
-   ]);
-   return json({ok:true,expired:true,status:won?"sold":"unsold",nextPlayer:next});
+   await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":result-hold",JSON.stringify({readyAt:Date.now()+4500,status:won?"sold":"unsold",playerId:state.current_player_id}),{expirationTtl:60});
+   return json({ok:true,expired:true,status:won?"sold":"unsold",nextPlayer:null,resultHold:true});
   }
   const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
   if(!member)return fail("Join this room first.");
@@ -393,9 +407,8 @@ export default {async fetch(request,env){
     ]);
     if(!Number(closed[0]?.meta?.changes||0))return fail("This player was already closed. Refresh the room.",409);
    }
-   const nextPlayer=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();
-   if(nextPlayer)await env.DB.batch([env.DB.prepare("UPDATE players SET status='bidding' WHERE id=? AND status='upcoming'").bind(nextPlayer.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id IS NULL").bind(nextPlayer.id,nextPlayer.base_price,Date.now(),roomCode)]);
-   return json({ok:true,status:action,nextPlayer});
+   await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":result-hold",JSON.stringify({readyAt:Date.now()+4500,status:action==="sell"?"sold":"unsold",playerId:state.current_player_id}),{expirationTtl:60});
+   return json({ok:true,status:action,nextPlayer:null,resultHold:true});
   }
   if(action==="complete"&&request.method==="POST"){
    if(!isHost)return fail("Only the host can complete the auction.",403);

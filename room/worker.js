@@ -138,7 +138,7 @@ export default {async fetch(request,env){
 
    await saveRoomSquads(env,roomCode,squads,false);
    await env.IPL_2027_AUCTION_KV.put("room:"+roomCode+":device:"+deviceToken,JSON.stringify({memberId,teamId:team,createdAt:Date.now()}),{expirationTtl:600});
-   await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
+   await safeKvDelete(env,"ipl2027:public-rooms");
    return json({room:{code:roomCode,name,hostName:host,visibility,teamId:team,auctionType,status:"waiting"},memberId,rosterPlayers:Object.values(squads).reduce((n,s)=>n+(s.players?.length||0),0),auctionPlayers:playerStatements.length},201);
   }
   const match=path.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/(join|team|start|players|call|bid|sell|unsold|complete|kick|chat|timer|expire|advance|live|sync|pause|resume|presence))?$/);
@@ -217,7 +217,7 @@ export default {async fetch(request,env){
    if(!name||!TEAMS.includes(team))return fail("Enter your name and choose a franchise.");
    if(!/^[A-Za-z0-9_-]{20,80}$/.test(deviceToken))return fail("Refresh the page and try joining again.");
    const deviceKey="room:"+roomCode+":device:"+deviceToken,existingDevice=await env.IPL_2027_AUCTION_KV.get(deviceKey,{type:"json"});
-   if(existingDevice?.memberId){const existingMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE id=? AND room_code=?").bind(existingDevice.memberId,roomCode).first();if(existingMember)return json({memberId:existingMember.id,roomCode,alreadyJoined:true,teamId:existingMember.team_id,displayName:existingMember.display_name});await env.IPL_2027_AUCTION_KV.delete(deviceKey);}
+   if(existingDevice?.memberId){const existingMember=await env.DB.prepare("SELECT id,team_id,display_name FROM members WHERE id=? AND room_code=?").bind(existingDevice.memberId,roomCode).first();if(existingMember)return json({memberId:existingMember.id,roomCode,alreadyJoined:true,teamId:existingMember.team_id,displayName:existingMember.display_name});await safeKvDelete(env,deviceKey);}
    if(!["waiting","live"].includes(room.status))return fail("This auction room is already closed.");
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
@@ -237,7 +237,7 @@ export default {async fetch(request,env){
   if(action==="advance"&&request.method==="POST"){
    const hold=await env.IPL_2027_AUCTION_KV.get("room:"+roomCode+":result-hold",{type:"json"});
    const state=await env.DB.prepare("SELECT current_player_id FROM auction_state WHERE room_code=?").bind(roomCode).first();
-   if(state?.current_player_id){await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":result-hold");return json({ok:true,alreadyAdvanced:true});}
+   if(state?.current_player_id){await safeKvDelete(env,"room:"+roomCode+":result-hold");return json({ok:true,alreadyAdvanced:true});}
    if(hold&&Date.now()<Number(hold.readyAt||0))return json({ok:true,waitMs:Math.max(250,Number(hold.readyAt)-Date.now())});
    const roomStatus=await env.DB.prepare("SELECT status FROM rooms WHERE code=?").bind(roomCode).first();
    if(roomStatus?.status!=="live")return fail("Auction room is not live.",409);
@@ -249,7 +249,7 @@ export default {async fetch(request,env){
     ]);
     if(!Number(started[0]?.meta?.changes||0))return json({ok:true,alreadyAdvanced:true});
    }
-   await env.IPL_2027_AUCTION_KV.delete("room:"+roomCode+":result-hold");
+   await safeKvDelete(env,"room:"+roomCode+":result-hold");
    return json({ok:true,nextPlayer:next||null,completed:!next});
   }
 
@@ -299,7 +299,7 @@ export default {async fetch(request,env){
    if(pauseInfo.playerId&&pauseInfo.playerId!==state.current_player_id)return fail("The active player changed. Refresh the room.");
    const remainingMs=Math.max(0,Number(pauseInfo.remainingMs||0));
    await env.DB.prepare("UPDATE auction_state SET deadline_ms=? + ?,updated_at=CURRENT_TIMESTAMP WHERE room_code=? AND current_player_id=?").bind(Date.now(),remainingMs,roomCode,state.current_player_id).run();
-   await env.IPL_2027_AUCTION_KV.delete(pauseKey);
+   await safeKvDelete(env,pauseKey);
    return json({ok:true,paused:false,remainingMs});
   }
   if(action==="start"&&request.method==="POST"){if(!isHost)return fail("Only the room host can start the auction.",403);if(room.status!=="waiting")return fail("Auction has already started.");const player=await env.DB.prepare("SELECT * FROM players WHERE room_code=? AND status='upcoming' ORDER BY random() LIMIT 1").bind(roomCode).first();if(!player)return fail("No upcoming auction players are loaded.");await env.DB.batch([env.DB.prepare("UPDATE rooms SET status='live' WHERE code=?").bind(roomCode),env.DB.prepare("UPDATE players SET status='bidding' WHERE id=?").bind(player.id),env.DB.prepare("UPDATE auction_state SET current_player_id=?,current_bid=?,current_member_id=NULL,current_team_id=NULL,deadline_ms=? + (timer_seconds*1000),updated_at=CURRENT_TIMESTAMP WHERE room_code=?").bind(player.id,player.base_price,Date.now(),roomCode)]);return json({ok:true,player,autoNext:true});}
@@ -434,7 +434,7 @@ export default {async fetch(request,env){
    let online=false;
    for(const key of keys.keys){if(await env.IPL_2027_AUCTION_KV.get(key.name)){online=true;break;}}
    const offlineKey="room:"+roomCode+":offline-since";
-   if(online){await env.IPL_2027_AUCTION_KV.delete(offlineKey);continue;}
+   if(online){await safeKvDelete(env,offlineKey);continue;}
    const first=Number(await env.IPL_2027_AUCTION_KV.get(offlineKey)||0);
    if(!first){await env.IPL_2027_AUCTION_KV.put(offlineKey,String(Date.now()),{expirationTtl:600});continue;}
    if(Date.now()-first<300000)continue;
@@ -448,8 +448,8 @@ export default {async fetch(request,env){
     env.DB.prepare("DELETE FROM rooms WHERE code=?").bind(roomCode)
    ]);
    const allKeys=await env.IPL_2027_AUCTION_KV.list({prefix:"room:"+roomCode+":"});
-   for(const key of allKeys.keys)await env.IPL_2027_AUCTION_KV.delete(key.name);
-   await env.IPL_2027_AUCTION_KV.delete("ipl2027:public-rooms");
+   for(const key of allKeys.keys)await safeKvDelete(env,key.name);
+   await safeKvDelete(env,"ipl2027:public-rooms");
    if(env.ROOM_HUB){try{const stub=env.ROOM_HUB.get(env.ROOM_HUB.idFromName(roomCode));await stub.fetch("https://room-hub/cleanup",{method:"POST"});}catch(e){console.warn("Room hub cleanup failed",e);}}
   }
  }

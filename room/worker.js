@@ -30,6 +30,7 @@ export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname.replace(/\/$/,"");
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400"}});
  try{
+  if(path==="/"||path==="")return json({ok:true,service:"ipl-auction-rooms",health:"/api/health",rooms:"/api/rooms"});
   if(path==="/api/health")return json({ok:true,service:"ipl-auction-rooms",rosters:!!env.IPL_2027_AUCTION_KV});
   if(path==="/api/teams"&&request.method==="GET"){
    const squads=await loadSquads(env);
@@ -76,15 +77,16 @@ export default {async fetch(request,env){
    return json({memberId,roomCode,autoStarted,memberCount:Number(members?.total||0)});
   }
   if(action==="detail"&&request.method==="GET"){
-   const [members,players,state,bids,squads,chats]=await Promise.all([
+   const [members,players,state,bids,squads,chats,joins]=await Promise.all([
     env.DB.prepare("SELECT id,display_name,team_id,is_host,purse_remaining,joined_at FROM members WHERE room_code=? ORDER BY joined_at").bind(roomCode).all(),
     env.DB.prepare("SELECT * FROM players WHERE room_code=? ORDER BY CASE status WHEN 'bidding' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'sold' THEN 2 ELSE 3 END,created_at,id").bind(roomCode).all(),
     env.DB.prepare("SELECT * FROM auction_state WHERE room_code=?").bind(roomCode).first(),
     env.DB.prepare("SELECT b.id,b.amount,b.team_id,b.created_at,m.display_name,p.name AS player_name FROM bids b JOIN members m ON m.id=b.member_id JOIN players p ON p.id=b.player_id WHERE b.room_code=? ORDER BY b.id DESC LIMIT 20").bind(roomCode).all(),
     env.DB.prepare("SELECT s.team_id,s.price,p.name AS player_name FROM squads s JOIN players p ON p.id=s.player_id WHERE s.room_code=? ORDER BY s.team_id,s.rowid DESC").bind(roomCode).all(),
-    env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all()
+    env.DB.prepare("SELECT c.id,c.message,c.created_at,m.display_name,m.team_id FROM chat_messages c JOIN members m ON m.id=c.member_id WHERE c.room_code=? ORDER BY c.id DESC LIMIT 40").bind(roomCode).all(),
+    env.DB.prepare("SELECT id,display_name,team_id,is_host,joined_at FROM members WHERE room_code=? ORDER BY joined_at DESC LIMIT 30").bind(roomCode).all()
    ]);
-   return json({room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:squads.results,chats:chats.results.reverse()});
+   return json({room:{code:room.code,name:room.name,hostName:room.host_name,visibility:room.visibility,teamId:room.team_id,auctionType:room.auction_type,status:room.status,purseTotal:room.purse_total},members:members.results,players:players.results,state,bids:bids.results,squads:squads.results,chats:chats.results.reverse(),joins:joins.results});
   }
   const b=await parse(request),member=b.memberId?await env.DB.prepare("SELECT * FROM members WHERE id=? AND room_code=?").bind(b.memberId,roomCode).first():null;
   if(!member)return fail("Join this room first.");

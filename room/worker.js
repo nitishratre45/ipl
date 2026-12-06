@@ -72,12 +72,17 @@ export class RoomHub {
  async fetch(request){
   const url=new URL(request.url);
   if(request.method==="GET"&&url.pathname==="/snapshot"){
-   const snapshot=await this.state.storage.get("roomSnapshot");
-   return json({snapshot:snapshot||null});
+   const [stored,players,squads]=await Promise.all([this.state.storage.get("roomSnapshot"),this.state.storage.get("roomPlayers"),this.state.storage.get("roomSquads")]);
+   if(!stored)return json({snapshot:null});
+   const snapshot=Array.isArray(stored.players)?stored:{...stored,players:players||[],squads:squads||[]};
+   return json({snapshot});
   }
   if(request.method==="POST"&&url.pathname==="/snapshot"){
    const payload=await request.json().catch(()=>({}));
-   if(payload.snapshot)await this.state.storage.put("roomSnapshot",payload.snapshot);
+   if(payload.snapshot){
+    const {players=[],squads=[],...snapshotMeta}=payload.snapshot;
+    await this.state.storage.put({roomSnapshot:snapshotMeta,roomPlayers:players,roomSquads:squads});
+   }
    const message=JSON.stringify({type:"room-update",event:safeText(payload.type||"refresh",30),at:Number(payload.at)||Date.now()});
    for(const socket of this.sockets){try{socket.send(message);}catch{this.sockets.delete(socket);}}
    return json({ok:true,connections:this.sockets.size,stored:!!payload.snapshot});

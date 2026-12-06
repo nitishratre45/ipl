@@ -98,7 +98,10 @@ async function sendPresence(){if(!currentRoom||!currentMember)return;try{await f
 async function enterRoom(code,memberId){
  if(presenceTimer)clearInterval(presenceTimer);currentRoom=code;currentMember=memberId||null;if(memberId){saveSession(code,memberId);connectRoomSocket();sendPresence();presenceTimer=setInterval(sendPresence,15000);}history.replaceState({}, "", "?id="+encodeURIComponent(code));
  $("roomView").hidden=false;if($("homeHero"))$("homeHero").hidden=true;document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
- await loadRoom();if(pollTimer)clearTimeout(pollTimer);pollTimer=scheduleRoomPoll();
+ // Do not keep the join/create button waiting for the first room snapshot request.
+ // The membership is already saved; load the room in the background and let polling retry.
+ loadRoom();
+ if(pollTimer)clearTimeout(pollTimer);pollTimer=scheduleRoomPoll();
  window.scrollTo({top:$("roomView").offsetTop-80,behavior:"smooth"});
 }
 $("createForm").addEventListener("submit",async e=>{

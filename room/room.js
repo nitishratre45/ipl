@@ -111,9 +111,11 @@ function renderPlayerModal(d){
 function renderRoom(d){
  const r=d.room,me=d.members.find(m=>m.id===currentMember),host=!!me?.is_host,current=d.players.find(p=>p.id===d.state?.current_player_id);
  const waiting=r.status==="waiting";
- $("waitingLobby").hidden=!waiting;
+ const canJoinRoom=!me&&r.status!=="completed"&&d.members.length<10;
+ const showJoinLobby=waiting||canJoinRoom;
+ $("waitingLobby").hidden=!showJoinLobby;
  $("liveTabs").hidden=waiting;
- if(waiting){
+ if(showJoinLobby&&!$("quickJoin")){
   const invite=location.origin+location.pathname+"?id="+r.code;
   $("waitingLobby").innerHTML='<div class="wait-card invite-card"><div class="wait-title"><b>↗ Invite Friends</b><span>'+Math.max(0,10-d.members.length)+' teams free</span></div><p>Share this link. Friends enter their name first, then choose an available franchise.</p><div class="invite-row"><input readonly value="'+escapeHtml(invite)+'" id="inviteUrl"><button id="copyInvite" class="small-btn">▢</button><button id="whatsappInvite" class="small-btn whatsapp-btn">WhatsApp</button></div></div><div class="wait-card"><div class="wait-title"><b>♙ Join this auction</b><span>'+(me?escapeHtml(teamName(me.team_id))+" selected":"Step 1 · Enter name")+'</span></div>'+(me?'<p class="joined-note">✓ You joined as '+escapeHtml(teamName(me.team_id))+' · Share the invite link with friends.</p>':'<form id="quickJoin" class="quick-join-flow"><label class="join-name-field">1. Your display name<input id="quickJoinName" maxlength="24" autocomplete="nickname" placeholder="Enter your name" required></label><div class="join-team-heading">2. Choose an available franchise</div><div class="waiting-teams">'+TEAMS.map(t=>{const m=d.members.find(x=>x.team_id===t[0]);return '<button type="button" class="waiting-team '+(m?'taken':'')+'" data-wait-team="'+t[0]+'" '+(m?'disabled':'')+'><i style="--team-primary:'+t[2]+'"><span>'+t[0]+'</span><img src="'+t[4]+'" alt="'+t[0]+'" loading="lazy" onerror="this.style.display=&quot;none&quot;"></i><b>'+escapeHtml(t[1])+'</b><small>'+(m?'Taken · '+escapeHtml(m.display_name):'Available')+'</small></button>';}).join("")+'</div><div class="join-selected" id="joinSelected">Select a team to continue</div><button id="quickJoinBtn" class="primary-btn join-confirm" type="submit" disabled>Join Auction Room →</button></form>')+'</div>';
 

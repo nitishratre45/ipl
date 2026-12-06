@@ -533,3 +533,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .home-nav-link span{font-size:17px;color:#83e0d3}
 @media(max-width:600px){.topbar{height:58px;padding:0 9px;gap:6px}.room-nav-left{gap:5px}.nav-room-code{min-width:0;padding:7px 6px;font-size:10px;letter-spacing:.04em}.nav-online-pill{min-height:28px;padding:5px 7px;gap:5px;font-size:9px}.nav-online-pill i{width:6px;height:6px;flex-basis:6px}.nav-icon-btn{width:29px;height:29px;flex-basis:29px;border-radius:8px;font-size:13px}.topbar-actions{gap:5px}.sound-toggle{min-height:30px;padding:6px 7px;font-size:9px;border-radius:8px}.home-nav-link{min-height:30px;padding:5px 7px;gap:3px;font-size:9px;border-radius:8px}.home-nav-link span{font-size:15px}.pause-toggle{min-height:30px;padding:5px 6px;font-size:9px;border-radius:8px}}
 @media(max-width:390px){.topbar{padding-inline:6px;gap:4px}.room-nav-left{gap:3px}.nav-room-code{font-size:9px;padding-inline:4px}.nav-online-pill{padding-inline:5px;font-size:8px}.nav-icon-btn{width:26px;height:27px;flex-basis:26px}.topbar-actions{gap:3px}.sound-toggle{font-size:8px;padding-inline:5px}.home-nav-link{font-size:8px;padding-inline:5px}}
+
+
+/* Custom host kick confirmation modal */
+.kick-modal[hidden]{display:none!important}
+.kick-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#020711c9;backdrop-filter:blur(9px);animation:kickFadeIn .18s ease}
+.kick-modal-card{position:relative;width:min(100%,390px);padding:25px 22px 20px;border:1px solid #ef626255;border-radius:20px;background:radial-gradient(ellipse at 10% 0,#8b34352a,transparent 48%),linear-gradient(155deg,#182337,#0d1523 75%);box-shadow:0 24px 80px #000b,inset 0 1px #ffffff12;animation:kickPopIn .2s ease}
+.kick-modal-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border:1px solid #ffffff1c;border-radius:9px;background:#ffffff09;color:#b8c6d9;font-size:21px;cursor:pointer}
+.kick-modal-icon{width:46px;height:46px;display:grid;place-items:center;margin-bottom:15px;border:1px solid #ef646455;border-radius:14px;background:#ef44441a;color:#ff8585;font-size:23px;font-weight:900}
+.kick-modal-kicker{color:#ff9b8e;font-size:9px;font-weight:900;letter-spacing:.18em}
+.kick-modal-card h2{margin:6px 0 7px;color:#fff;font:900 27px/1.05 "Barlow Condensed",sans-serif}
+.kick-modal-card>p{margin:0;color:#aab9ce;font-size:12px;line-height:1.6}
+.kick-member-preview{display:flex;align-items:center;gap:11px;margin:18px 0 12px;padding:12px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff08}
+.kick-member-avatar{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#ef44441b;color:#ff9b8e;font-size:19px}
+.kick-member-preview>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.kick-member-preview b{overflow:hidden;color:#f3f6fb;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.kick-member-preview small{color:#91a4bd;font-size:10px}
+.kick-offline-tag{padding:4px 7px;border:1px solid #ef444455;border-radius:6px;background:#ef444414;color:#ff9292;font-size:8px;font-weight:900;letter-spacing:.08em}
+.kick-modal-warning{padding:10px 11px;border-left:2px solid #e9a34d;border-radius:0 8px 8px 0;background:#e9a34d10;color:#d6bd9b;font-size:10px;line-height:1.5}
+.kick-modal-actions{display:flex;gap:9px;margin-top:19px}
+.kick-modal-actions button{flex:1;min-height:42px;border-radius:10px;font-size:11px;font-weight:900;cursor:pointer;transition:.16s ease}
+.kick-cancel-btn{border:1px solid #ffffff24;background:#ffffff09;color:#d7e2f2}
+.kick-cancel-btn:hover{background:#ffffff14}
+.kick-confirm-btn{border:1px solid #f05a5a;background:linear-gradient(135deg,#ef5555,#bd303b);color:#fff;box-shadow:0 5px 18px #df42422b}
+.kick-confirm-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.kick-confirm-btn:disabled{opacity:.6;cursor:wait;transform:none}
+body.modal-open{overflow:hidden}
+@keyframes kickFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes kickPopIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.kick-modal{padding:14px}.kick-modal-card{padding:22px 17px 17px;border-radius:17px}.kick-modal-actions button{min-height:44px}}

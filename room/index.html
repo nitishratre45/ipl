@@ -5,7 +5,7 @@
 <title>IPL Auction Rooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="room.css?v=auction-pause-resume-20261206">
+<link rel="stylesheet" href="room.css?v=auction-result-layout-sound-20261206">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
 <section id="waitingLobby" class="waiting-lobby" hidden></section><div id="liveTabs" class="room-tabs" hidden><button class="active" type="button" role="tab" aria-selected="true" data-room-tab="activity">◉ Activity</button><button type="button" role="tab" aria-selected="false" data-room-tab="squad">♧ Squad</button><button type="button" role="tab" aria-selected="false" data-room-tab="community">♙ Community</button><button type="button" role="tab" aria-selected="false" data-room-tab="settings">⚙ Settings</button></div><div class="room-layout">
 <div class="main-column">
 <div class="auction-stage" id="auctionStage"><div class="stage-label">AUCTION ROOM</div><div class="empty-stage"><div class="stage-ball">🏏</div><h3>Waiting for the auction</h3><p>Host can add the player list and start the auction when everyone is ready.</p></div></div>
+<div id="auctionResultBanner" class="auction-result-banner" role="status" aria-live="polite" hidden></div>
 <div class="host-tools" id="hostTools" hidden>
 <div class="tools-head"><div><span class="kicker">HOST CONTROL</span><h3>Auction controls</h3><small class="hint">IPL 2027 squads load automatically · no manual player entry</small></div><span class="host-pill">ROOM HOST</span></div>
 <div class="timer-setting"><label for="auctionTimerSelect">Bidding timer</label><select id="auctionTimerSelect"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option></select><span>Resets after every valid bid</span></div>
@@ -51,5 +52,5 @@
 <div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><button id="openPlayers" class="small-btn player-list-open">Players & Results ↗</button><div id="playerList" class="player-list" hidden><div class="empty">Players will appear here.</div></div></div></aside>
 </div><div id="playersModal" class="players-modal" hidden><div class="players-modal-card"><button id="closePlayers" class="modal-close" aria-label="Close">×</button><div class="modal-tabs"><button class="active" data-player-tab="upcoming">Upcoming <b id="upcomingCount">0</b></button><button data-player-tab="sold">Sold <b id="modalSoldCount">0</b></button><button data-player-tab="unsold">Unsold <b id="unsoldCount">0</b></button><button data-player-tab="leaderboard">Leaderboard <b id="leaderboardCount">0</b></button></div><div id="playersModalBody" class="players-modal-body"></div></div></div></section>
 </main>
-<script src="room.js?v=fix-unsoldbtn-reference-20261206"></script>
+<script src="room.js?v=auction-result-layout-sound-20261206"></script>
 </body></html>

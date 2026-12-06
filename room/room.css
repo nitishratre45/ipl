@@ -270,3 +270,61 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
  .side-card{display:block!important;padding:11px;border-radius:12px;background:#15171b;border-color:#292c32}
  .side-card .side-head h3{font-size:16px}.players-modal-card{max-height:88dvh}.players-modal-body{grid-template-columns:1fr}
 }
+
+
+/* Desktop / laptop auction room layout */
+@media(min-width:681px){
+ html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+ body{background:radial-gradient(ellipse at 18% 0,#263d6528,transparent 38%),#090c12}
+ .topbar{height:64px;padding:0 max(28px,calc((100% - 1320px)/2));background:#0b0e14ed;border-bottom:1px solid #ffffff12}
+ .shell{width:min(1320px,calc(100% - 56px));padding:28px 0 56px}
+ .page-intro{max-width:850px;margin-bottom:22px}
+ .page-intro h1{font-size:clamp(46px,4.5vw,62px)}
+ .room-view{margin:18px auto 0;display:block}
+ .room-banner{padding:17px 22px;margin-bottom:12px;background:linear-gradient(110deg,#171f2d,#111722);border-color:#ffffff18}
+ .room-banner h2{font-size:29px}
+ .room-tabs{position:sticky;top:68px;z-index:12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 13px;padding:6px;background:#11151c;border:1px solid #ffffff17;border-radius:12px}
+ .room-tabs button{padding:12px 10px;font-size:12px;border-radius:8px;transition:background .18s,color .18s}
+ .room-tabs button:hover{background:#ffffff0b;color:#fff}
+ .room-tabs button.active{background:#153d2a;color:#31df8d}
+ .room-layout{display:grid!important;grid-template-columns:minmax(0,1.62fr) minmax(330px,.88fr)!important;align-items:start;gap:14px;overflow:visible!important}
+ .main-column,.side-column{display:flex!important;flex-direction:column;gap:13px;min-width:0}
+ .auction-stage{min-height:205px;padding:19px 22px;background:radial-gradient(ellipse at 50% 0,#254b7828,transparent 68%),linear-gradient(145deg,#151d29,#10151d);border-color:#ffffff18}
+ .active-player{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 18px;text-align:left;padding:20px 8px 8px}
+ .active-player .role,.active-player p{grid-column:1}
+ .active-player h2{grid-column:1;font-size:clamp(36px,3vw,48px);margin:3px 0}
+ .base-price{grid-column:2;grid-row:1/4;align-self:center;font-size:17px;padding:13px 18px;border-radius:11px}
+ .empty-stage{padding:28px 10px}
+ .host-tools,.bid-panel,.history-panel,.chat-panel,.side-card{padding:18px 19px;background:linear-gradient(145deg,#151b25,#10151d);border-color:#ffffff18;border-radius:13px}
+ .host-tools{max-height:none;overflow:visible}
+ .host-tools .tools-head{position:static;background:transparent;padding:0;margin:0 0 12px}
+ .host-tools .tools-head h3{font-size:23px}
+ .host-tools .tool-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .host-tools .tool-actions>*{width:100%;min-height:42px;padding:11px 10px;font-size:11px}
+ .bid-panel{padding:17px 20px}
+ .bid-panel strong{font-size:34px}
+ .bid-btn{min-width:190px;padding:15px 20px;font-size:13px}
+ .history-panel{min-height:420px;max-height:640px;display:flex;flex-direction:column;overflow:hidden}
+ .history-panel .panel-head{flex:0 0 auto;margin-bottom:12px}
+ .activity-feed{flex:1;min-height:180px;max-height:390px;overflow:auto;padding:3px 4px}
+ .activity-item{padding:11px 9px;font-size:11px;border-bottom:1px solid #ffffff10}
+ .activity-icon{width:22px;flex-basis:22px}
+ .bid-row-item{padding:11px 3px;font-size:11px}
+ .chat-panel{display:block;padding:17px 19px}
+ .chat-messages{height:220px;max-height:260px}
+ .chat-form input{padding:13px 14px;font-size:12px}
+ .side-card{padding:17px}
+ .side-head h3{font-size:22px}
+ .members-list,.squad-summary,.player-list{max-height:420px;overflow:auto;overscroll-behavior:contain}
+ .member-item,.player-item,.squad-item{padding:11px 3px;font-size:11px}
+ .team-badge{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+ .player-list-open{margin-top:10px;padding:12px 14px;font-size:11px}
+ .players-modal-card{width:min(900px,92vw);max-height:86vh}
+ .players-modal-body{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px;gap:9px}
+}
+@media(min-width:681px) and (max-width:1050px){
+ .shell{width:calc(100% - 36px)}
+ .room-layout{grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr)!important}
+ .host-tools .tool-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .players-modal-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

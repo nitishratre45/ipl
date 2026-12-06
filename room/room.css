@@ -67,3 +67,6 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
 .chat-form input:focus{border-color:#77a4ff}
 .chat-form .primary-btn{white-space:nowrap}
 @media(max-width:760px){.chat-panel{padding:16px}.chat-messages{height:210px}.chat-form .primary-btn{padding:11px 13px}.member-actions{gap:5px}}
+
+.lobby-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.lobby-actions{width:100%}.lobby-actions>*{flex:1}.lobby-actions .small-btn{flex:0 0 auto}}

@@ -5,7 +5,7 @@
 <title>CRICZONE IPL | Live Auction Rooms</title><meta name="description" content="Create or join a live IPL auction room, pick your franchise and build your champion squad with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="room.css?v=criczone-lobby-timeout-dc-logo-v2">
+<link rel="stylesheet" href="room.css?v=criczone-two-lobby-tabs-v1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 </head>
 <body>
@@ -14,7 +14,15 @@
 <main class="shell">
 <section class="home-hero" id="homeHero"><div class="hero-copy"><div class="eyebrow"><span class="hero-live-dot"></span> IPL 2027 · MULTIPLAYER AUCTION</div><h1>BUILD YOUR<br><span>CHAMPION SQUAD.</span></h1><p>Pick your franchise, compete with friends and experience the thrill of an IPL auction — live, together.</p><div class="hero-actions"><button class="primary-btn" id="createRoomFromLobby">Create a room <b>→</b></button><button class="secondary-btn" id="joinRoomFromLobby">Join with Room ID</button></div><div class="hero-trust"><span>✓ 10 IPL franchises</span><span>✓ Live bidding</span><span>✓ Free to play</span></div></div><div class="hero-side"><img class="hero-auction-art" src="../assets/auction-hero-art.svg" alt="Illustration of an IPL auction trophy and cricket ball"><div class="hero-stat-card"><span class="hero-stat-icon">◎</span><span class="hero-stat-label">PLAYERS ONLINE NOW</span><strong id="onlineUserCount">—</strong><small><i class="hero-live-dot"></i> Live community</small></div><div class="hero-side-note"><b>Your team. Your strategy.</b><span>Build a squad that can win it all.</span></div></div><div class="hero-decoration hero-decoration-one"></div><div class="hero-decoration hero-decoration-two"></div></section>
 
-<section class="panel active home-lobby-panel" id="onlinePanel"><div class="panel-head"><div><span class="kicker">PLAY ONLINE</span><h2>Find your auction</h2><p class="lobby-subtitle">Jump into a live auction or join a room that is getting ready.</p></div></div><div id="onlineRooms" class="public-list"><div class="empty">Loading public rooms…</div></div></section>
+<section class="panel active home-lobby-panel" id="onlinePanel">
+<div class="lobby-top"><div class="lobby-title"><button class="lobby-back" type="button" onclick="history.length>1?history.back():location.href='../'" aria-label="Back">‹</button><div><h2>Live Auction Rooms</h2><p><b id="availableRoomCount">0</b> rooms available</p></div></div><div class="lobby-actions"><button type="button" class="lobby-refresh" id="refreshOnlineRooms" aria-label="Refresh rooms">↻</button><button type="button" class="lobby-create" id="lobbyCreateBtn">⚡ Create</button></div></div>
+<div class="lobby-categories" role="group" aria-label="Room category"><button class="active" type="button" data-lobby-category="all">All</button><button type="button" data-lobby-category="cricket">🏏 Cricket</button></div>
+<div class="lobby-status-tabs" role="tablist" aria-label="Auction status"><button type="button" class="active" role="tab" aria-selected="true" data-lobby-status="live">🔴 Live Auctions <b id="liveRoomCount">0</b></button><button type="button" role="tab" aria-selected="false" data-lobby-status="waiting">♧ Waiting for Players <b id="waitingRoomCount">0</b></button></div>
+<button type="button" class="find-room-banner" id="findBestRoom"><strong>Find the best room for me</strong><span>We’ll pick a room you can join right now.</span></button>
+<label class="lobby-name-field">Your Name<input id="lobbyDisplayName" maxlength="24" placeholder="Enter your name" autocomplete="name"></label>
+<div id="onlineRooms" class="lobby-room-list"><div class="empty">Loading auction rooms…</div></div>
+<div class="lobby-footer-note">CRICZONE IPL · Build your champion squad</div>
+</section>
 <section class="panel" id="createPanel">
 <div class="panel-head"><div><span class="kicker">START A NEW ROOM</span><h2>Set up your auction</h2></div><span class="step">01 / ROOM SETUP</span></div>
 <form id="createForm" class="form-grid">
@@ -54,5 +62,5 @@
 <div class="side-card"><div class="side-head"><h3>Player list</h3><span id="playerCount">0 PLAYERS</span></div><button id="openPlayers" class="small-btn player-list-open">Players & Results ↗</button><div id="playerList" class="player-list" hidden><div class="empty">Players will appear here.</div></div></div><div id="memberCount" hidden></div><div id="membersList" hidden></div><div class="side-card telegram-community-card"><a class="telegram-card" href="https://t.me/criczonecore" target="_blank" rel="noopener noreferrer"><span class="telegram-icon">➤</span><span class="telegram-copy"><b>Telegram</b><small>CRICZONE · Chat &amp; updates</small></span><span class="telegram-external" aria-hidden="true">↗</span></a></div></aside>
 </div><div id="kickConfirmModal" class="kick-modal" hidden><div class="kick-modal-card" role="dialog" aria-modal="true" aria-labelledby="kickModalTitle"><button type="button" id="kickConfirmClose" class="kick-modal-close" aria-label="Close">×</button><div class="kick-modal-icon">↗</div><span class="kick-modal-kicker">HOST CONTROL</span><h2 id="kickModalTitle">Remove player?</h2><p>You are about to remove this participant from the auction room.</p><div class="kick-member-preview"><span class="kick-member-avatar">♟</span><span><b id="kickMemberName">Participant</b><small id="kickMemberMeta">Team · Offline</small></span><span class="kick-offline-tag">OFFLINE</span></div><div class="kick-modal-warning">They will lose access to this room and will need to join again.</div><div class="kick-modal-actions"><button type="button" id="kickCancel" class="kick-cancel-btn">Cancel</button><button type="button" id="kickConfirmAction" class="kick-confirm-btn">Yes, kick player</button></div></div></div></div></section>
 </main>
-<script src="room.js?v=criczone-lobby-timeout-dc-logo-v2"></script>
+<script src="room.js?v=criczone-two-lobby-tabs-v1"></script>
 </body></html>

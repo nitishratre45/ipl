@@ -7,7 +7,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="room.css?v=mega-auction-link-v2">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-</head>
+<style>
+#megaRetentionPanel{border:1px solid #d9a65c55;background:#101b2b;border-radius:14px;padding:14px;margin-top:8px}
+#megaRetentionPanel[hidden]{display:none!important}
+#megaRetentionPanel .field-title{font-weight:900;color:#f2bd7d}
+#megaRetentionPanel .field-hint{font-size:12px;color:#9aabc3;margin:6px 0 10px}
+.retention-summary{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#0a1422;border-radius:9px;padding:10px;font-size:12px;color:#f2bd7d;margin-bottom:10px}
+.retention-player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:340px;overflow:auto}
+.retention-player{display:flex!important;align-items:center;gap:8px;padding:9px!important;margin:0!important;background:#ffffff08;border:1px solid #ffffff18;border-radius:9px;cursor:pointer}
+.retention-player.selected{border-color:#f2bd7d;background:#f2bd7d18}
+.retention-player input{width:auto!important;margin:0!important;accent-color:#f2bd7d}
+.retention-player span{min-width:0;flex:1}
+.retention-player b,.retention-player small{display:block;overflow-wrap:anywhere}
+.retention-player b{font-size:12px;color:#fff}
+.retention-player small{font-size:10px;color:#9aabc3;margin-top:3px}
+.retention-player strong{font-size:11px;color:#f2bd7d;white-space:nowrap}
+@media(max-width:560px){.retention-player-grid{grid-template-columns:1fr}}
+</style></head>
 <body>
 
 <header class="topbar"><a class="brand" id="homeBrand" href="../"><img src="../assets/criczone-ipl-logo.svg" alt="CRICZONE IPL"><span class="brand-caption">LIVE AUCTION HUB<small>BUILD YOUR CHAMPION SQUAD</small></span></a><div class="room-nav-left" id="roomNavLeft" hidden><button type="button" class="nav-room-code" id="navRoomCode" title="Copy room ID">ROOM</button><span class="nav-online-pill"><i></i><b id="navOnlineCount">0/10</b></span><a class="nav-icon-btn nav-whatsapp" id="navWhatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Invite on WhatsApp" title="Invite on WhatsApp">◉</a><button type="button" class="nav-icon-btn" id="navShare" aria-label="Share room" title="Share room">⌯</button></div><div class="topbar-actions"><button class="pause-toggle" id="auctionPauseToggle" type="button" hidden>⏸ Stop</button><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sound On</button><a class="back-link home-nav-link" id="homeNavLink" href="../"><span aria-hidden="true">⌂</span> <b>Home</b></a></div></header>

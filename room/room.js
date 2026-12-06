@@ -4,7 +4,7 @@ const TEAMS=[
 ["DC","Delhi Capitals","#173d8d","#ef4549","https://documents.iplt20.com/ipl/DC/Logos/LogoOutline/DCoutline.png"],
 ["GT","Gujarat Titans","#061b31","#bda15d","https://documents.iplt20.com/ipl/GT/Logos/Logooutline/GToutline.png"],
 ["KKR","Kolkata Knight Riders","#54258b","#f4c52e","https://documents.iplt20.com/ipl/KKR/Logos/Logooutline/KKRoutline.png"],
-["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://documents.iplt20.com/ipl/LSG/Logos/Logooutline/LSGoutline.png"],
+["LSG","Lucknow Super Giants","#bd0042","#f4a342","https://d13ir53smqqeyp.cloudfront.net/flags/cr-flags/FC-LSG1%402x.png"],
 ["MI","Mumbai Indians","#075d91","#e8ce83","https://documents.iplt20.com/ipl/MI/Logos/Logooutline/MIoutline.png"],
 ["PBKS","Punjab Kings","#e50919","#ffdfb0","https://documents.iplt20.com/ipl/PBKS/Logos/Logooutline/PBKSoutline.png"],
 ["RR","Rajasthan Royals","#ed0870","#162d6c","https://documents.iplt20.com/ipl/RR/Logos/Logooutline/RRoutline.png"],

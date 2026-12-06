@@ -71,7 +71,7 @@ function connectRoomSocket(){
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
  // WebSocket is primary; frequent authoritative polling is the fallback for missed pushes.
- const delay=document.hidden?15000:(latestData?.room?.status==="live"?1800:8000);
+ const delay=document.hidden?60000:(latestData?.room?.status==="live"?5000:10000);
  pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
 }
 document.addEventListener("visibilitychange",()=>{

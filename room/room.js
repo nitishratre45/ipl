@@ -61,7 +61,8 @@ function connectRoomSocket(){
 }
 function scheduleRoomPoll(){
  if(pollTimer)clearTimeout(pollTimer);
- const delay=document.hidden?30000:(latestData?.room?.status==="live"?15000:12000);
+ // WebSocket pushes changes immediately; polling is a low-frequency safety net.
+ const delay=document.hidden?60000:(latestData?.room?.status==="live"?30000:45000);
  pollTimer=setTimeout(async()=>{if(!document.hidden)await loadRoom(true);scheduleRoomPoll();},delay);
 }
 document.addEventListener("visibilitychange",()=>{

@@ -1,5 +1,6 @@
 const TEAMS=["CSK","MI","RCB","KKR","SRH","RR","DC","PBKS","GT","LSG"];
-const PURSE_LAKH=12000;
+const PURSE_LAKH=13000;
+const RETENTION_DEDUCTION_LAKH={CSK:200,DC:550,GT:0,KKR:600,LSG:0,MI:0,PBKS:0,RR:0,RCB:0,SRH:0};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type"}});
 const fail=(message,status=400)=>json({error:message},status);
 const code=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Array(6);crypto.getRandomValues(bytes);return [...bytes].map(b=>chars[b%chars.length]).join("")};
@@ -34,7 +35,7 @@ export default {async fetch(request,env){
   if(path==="/api/health")return json({ok:true,service:"ipl-auction-rooms",rosters:!!env.IPL_2027_AUCTION_KV});
   if(path==="/api/teams"&&request.method==="GET"){
    const squads=await loadSquads(env);
-   return json({teams:TEAMS.map(t=>({id:t,name:squads[t]?.team?.name||t,players:squads[t]?.players?.length||0,retainedValueLakh:(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0)}))});
+   return json({teams:TEAMS.map(t=>({id:t,name:squads[t]?.team?.name||t,players:squads[t]?.players?.length||0,retainedValueLakh:(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeductionLakh:RETENTION_DEDUCTION_LAKH[t]||0,remainingPurseLakh:PURSE_LAKH-(squads[t]?.players||[]).reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0)-(RETENTION_DEDUCTION_LAKH[t]||0)}))});
   }
   if(path==="/api/rooms"&&request.method==="GET"){
    const {results=[]}=await env.DB.prepare("SELECT r.code,r.name,r.host_name,r.auction_type,r.status,r.created_at,(SELECT COUNT(*) FROM members m WHERE m.room_code=r.code) AS players_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.status='sold') AS squad_count,(SELECT COUNT(*) FROM players p WHERE p.room_code=r.code AND p.auction_serial_no IS NOT NULL) AS auction_pool_count FROM rooms r WHERE r.visibility='public' AND r.status IN ('waiting','live') ORDER BY CASE r.status WHEN 'live' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 50").all();
@@ -46,12 +47,13 @@ export default {async fetch(request,env){
    const squads=await loadSquads(env);
    const existing=squads[team]?.players||[];
    const retainedSpend=existing.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
-   const remaining=PURSE_LAKH-retainedSpend;
+   const retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction;
    let roomCode;for(let i=0;i<8;i++){roomCode=code();if(!await env.DB.prepare("SELECT code FROM rooms WHERE code=?").bind(roomCode).first())break;}
    const memberId=id();
    await env.DB.batch([
     env.DB.prepare("INSERT INTO rooms(code,name,host_name,visibility,team_id,auction_type,status,purse_total) VALUES(?,?,?,?,?,?,'waiting',?)").bind(roomCode,name,host,visibility,team,auctionType,PURSE_LAKH),
-    env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining) VALUES(?,?,?,?,1,?)").bind(memberId,roomCode,host,team,remaining),
+    env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?,?,1,?,?)").bind(memberId,roomCode,host,team,remaining,retentionDeduction),
     env.DB.prepare("INSERT INTO auction_state(room_code,current_bid) VALUES(?,0)").bind(roomCode)
    ]);
    await seedRosters(env,roomCode,squads);
@@ -68,8 +70,9 @@ export default {async fetch(request,env){
    const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    if(Number(count?.total||0)>=10)return fail("All 10 franchises are already occupied.");
    const memberId=id(),squads=await loadSquads(env),roster=squads[team]?.players||[];
-   const remaining=PURSE_LAKH-roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0);
-   try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining) VALUES(?,?,?, ?,0,?)").bind(memberId,roomCode,name,team,remaining).run();}
+   const retainedSpend=roster.reduce((n,p)=>n+Math.round(Number(p.winningBid||0)*100),0),retentionDeduction=RETENTION_DEDUCTION_LAKH[team]||0;
+   const remaining=PURSE_LAKH-retainedSpend-retentionDeduction;
+   try{await env.DB.prepare("INSERT INTO members(id,room_code,display_name,team_id,is_host,purse_remaining,retention_deduction) VALUES(?,?,?, ?,0,?,?)").bind(memberId,roomCode,name,team,remaining,retentionDeduction).run();}
    catch(e){return fail("This franchise or display name is already taken in this room.");}
    const members=await env.DB.prepare("SELECT COUNT(*) AS total FROM members WHERE room_code=?").bind(roomCode).first();
    const autoStarted=false;

@@ -669,3 +669,48 @@ body .topbar{background:linear-gradient(110deg,#0b1729 0%,#10243a 58%,#10313b 10
 .team-grid.checking-availability .team-card:not(.taken){opacity:.78}
 @keyframes joinTeamGlow{from{box-shadow:0 0 0 2px #49f0a922,0 0 8px #49f0a933}to{box-shadow:0 0 0 4px #49f0a955,0 0 22px #49f0a977}}
 @media(prefers-reduced-motion:reduce){.team-card.selected{animation:none}}
+
+
+/* Mobile overlap fix: keep room navigation in document flow and let result cards size naturally. */
+@media(max-width:680px){
+  .room-tabs{
+    position:relative!important;
+    top:auto!important;
+    z-index:1!important;
+    align-self:stretch;
+    margin:0 0 8px!important;
+  }
+  .auction-display{
+    height:auto!important;
+    min-height:0!important;
+    flex:0 0 auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    overflow:visible!important;
+    gap:8px!important;
+  }
+  .auction-display>.auction-stage{
+    flex:0 0 auto!important;
+    min-height:0!important;
+  }
+  .auction-display>.bid-panel{
+    flex:0 0 auto!important;
+    min-height:0!important;
+  }
+  .auction-display>.auction-result-banner{
+    position:relative!important;
+    inset:auto!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    transform:none;
+    overflow-wrap:anywhere;
+  }
+  .auction-display>.auction-result-banner.show{transform:none}
+  .room-layout{overflow:visible!important;min-height:0!important}
+  .main-column,.side-column{min-width:0!important}
+  .history-panel,.side-card,.host-tools,.chat-panel{min-width:0;max-width:100%}
+}
